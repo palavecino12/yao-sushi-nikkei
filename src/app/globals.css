@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Colores y tipografías de la marca: generan clases como `bg-bordo` o `font-display`. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bordo: #800000;
+  --color-sol: #e32227;
+  --color-paper: #f1f1f0;
+  --color-blush: #f4dfe0;
+  --color-ink: #120d0c;
+  --font-display: var(--font-lilita), sans-serif;
+  --font-sans: var(--font-poppins), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem; /* alto del header fijo */
+  }
+
+  body {
+    background: var(--color-paper) url("/images/textures/papel.webp");
+    background-size: 2400px auto;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sol);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Letras blancas con borde grueso, como los títulos del menú. */
+  .title-sticker {
+    position: relative;
+    font-family: var(--font-display);
+    line-height: 1;
+    color: #fff;
+    -webkit-text-stroke: 0.26em var(--color-bordo);
+    paint-order: stroke fill;
+  }
+
+  /* Variante para fondos bordó: el borde pasa a ser negro para que se vea. */
+  .title-sticker-light {
+    -webkit-text-stroke-color: var(--color-ink);
+  }
+
+  .button-solid,
+  .button-outline {
+    border: 2px solid var(--color-bordo);
+    border-radius: 999px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 700;
+  }
+
+  .button-solid {
+    background: var(--color-bordo);
+    color: #fff;
+  }
+
+  .button-outline {
+    background: #fff;
+    color: var(--color-bordo);
+  }
+
+  .button-solid:hover {
+    background: var(--color-ink);
+  }
+
+  .button-outline:hover {
+    background: var(--color-blush);
+  }
+}
+
+/* Animaciones: solo si la persona no pidió reducir el movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sun {
+    animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hero-title {
+    animation: stamp 0.5s 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .hero-roll {
+    animation: rise 1s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .cloud {
+    animation: drift 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 4rem; }
+  }
+
+  @keyframes stamp {
+    from { opacity: 0; scale: 1.25; }
+  }
+
+  @keyframes drift {
+    to { translate: 1.5rem 0; }
+  }
 }

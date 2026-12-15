@@ -4,7 +4,7 @@ import { pokeBase, pokeIngredients } from "@/data/poke";
 
 export function Poke() {
   return (
-    <section id="poke" className="overflow-hidden bg-blush px-4 py-16">
+    <section id="poke" className="screen-section bg-blush px-4 py-16">
       <SectionTitle className="text-center">Yao Poke</SectionTitle>
       <p className="mt-6 text-center font-display text-2xl text-bordo">
         Todas incluyen base de arroz

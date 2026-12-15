@@ -15,6 +15,13 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 4rem; /* alto del header fijo */
+    scroll-snap-type: y mandatory;
+  }
+
+  /* Cada apartado de la home ocupa una pantalla y el scroll cae justo en su inicio. */
+  main > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   body {
@@ -31,6 +38,25 @@
 }
 
 @layer components {
+  /* Pantalla completa: alto debajo del header. Si el contenido no entra, scrollea adentro. */
+  .screen-section {
+    height: calc(100svh - 4rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  .screen-section::-webkit-scrollbar,
+  .screen-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .screen-scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
   /* Letras blancas con borde grueso, como los títulos del menú. */
   .title-sticker {
     position: relative;

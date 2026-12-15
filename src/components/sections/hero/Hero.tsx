@@ -6,7 +6,7 @@ import { Wave } from "@/components/ui/Wave";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
+    <section className="relative isolate flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
       <Wave className="text-bordo" />
 
       <Cloud variant={2} className="left-[-3rem] top-24 w-36 sm:left-[4%] sm:w-56" />
@@ -50,7 +50,7 @@ export function Hero() {
         className="hero-roll absolute right-[-1rem] top-[54%] z-10 hidden w-72 lg:block xl:right-[6%] xl:w-80"
       />
 
-      <Landscape className="mx-auto mt-auto max-w-2xl pt-4 opacity-75" />
+      <Landscape eager className="mx-auto mt-auto max-w-2xl pt-4 opacity-75" />
     </section>
   );
 }

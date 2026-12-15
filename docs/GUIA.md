@@ -6,10 +6,19 @@
       app/                 Rutas (App Router)
         layout.tsx         Lo que se repite en todas las páginas: <html>, fuentes, header, footer
         page.tsx           La ruta "/": solo ordena las secciones
+        template.tsx       Animación de entrada al cambiar de página
         globals.css        Colores de marca, estilos base y animaciones
       components/
         layout/            Header, menú móvil, footer
-        sections/          Una sección de la home por archivo
+        motion/            Configuración global de Motion
+        sections/          Una carpeta por apartado de la home:
+          hero/
+          tables/          Tables.tsx, CustomTables.tsx, TablesCarousel.tsx, TableCard.tsx
+          rolls/
+          poke/
+          starters/
+          branches/
+          contact/
         ui/                Piezas reutilizables: título, onda, nube, paisaje, lista de precios
       data/                Contenido: productos, precios, enlaces
       lib/                 Funciones sin interfaz (formatear precios)
@@ -19,7 +28,7 @@
 
 1. `app/page.tsx` y `app/layout.tsx`
 2. `data/tables.ts` y `components/ui/PriceList.tsx`
-3. `components/sections/Tables.tsx`
+3. `components/sections/tables/Tables.tsx` y `TablesCarousel.tsx`
 4. `components/layout/MobileMenu.tsx`
 
 ## Conceptos
@@ -69,7 +78,7 @@ No hay `tailwind.config`: los colores se declaran en `@theme` dentro de `globals
 | Cargar WhatsApp o Instagram | `data/site.ts` |
 | Cambiar la fuente de títulos | el bloque `displayFont` en `app/layout.tsx` |
 | Cambiar un color de marca | `@theme` en `app/globals.css` |
-| Agregar una sección | crearla en `components/sections/`, sumarla en `page.tsx` y en `data/navigation.ts` |
+| Agregar una sección | crear su carpeta en `components/sections/`, sumarla en `page.tsx` y en `data/navigation.ts` |
 
 ## Ejercicio para practicar
 Agregá una salsa nueva en `data/rolls.ts` y mirá cómo aparece sin tocar ningún componente.

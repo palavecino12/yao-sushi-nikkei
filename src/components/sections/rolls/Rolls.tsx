@@ -8,7 +8,7 @@ const showcasePhotos = [1, 2, 3, 4, 5].map((n) => `/rolls/roll-${n}.png`);
 
 export function Rolls() {
   return (
-    <section id="rolls" className="relative overflow-hidden py-16">
+    <section id="rolls" className="screen-section relative py-16">
       <Cloud variant={1} className="right-[-2rem] top-6 w-40 opacity-40 sm:w-64" />
 
       <div className="relative mx-auto max-w-6xl px-4">

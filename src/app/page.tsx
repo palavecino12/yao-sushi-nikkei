@@ -1,10 +1,11 @@
-import { Branches } from "@/components/sections/Branches";
-import { Contact } from "@/components/sections/Contact";
-import { Hero } from "@/components/sections/Hero";
-import { Poke } from "@/components/sections/Poke";
-import { Rolls } from "@/components/sections/Rolls";
-import { Starters } from "@/components/sections/Starters";
-import { Tables } from "@/components/sections/Tables";
+import { Branches } from "@/components/sections/branches/Branches";
+import { Contact } from "@/components/sections/contact/Contact";
+import { Hero } from "@/components/sections/hero/Hero";
+import { Poke } from "@/components/sections/poke/Poke";
+import { Rolls } from "@/components/sections/rolls/Rolls";
+import { Starters } from "@/components/sections/starters/Starters";
+import { CustomTables } from "@/components/sections/tables/CustomTables";
+import { Tables } from "@/components/sections/tables/Tables";
 
 // La página solo decide el orden: cada sección vive en su propio archivo.
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
     <main>
       <Hero />
       <Tables />
+      <CustomTables />
       <Rolls />
       <Poke />
       <Starters />

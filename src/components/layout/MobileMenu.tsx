@@ -1,7 +1,7 @@
 "use client";
 
-// Es el único Client Component del sitio: necesita estado (abierto/cerrado)
-// y eventos del navegador (clic y teclado).
+// Client Component: necesita estado (abierto/cerrado) y eventos del navegador
+// (clic y teclado).
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sections } from "@/data/navigation";

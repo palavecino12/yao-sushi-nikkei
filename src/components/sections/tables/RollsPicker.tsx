@@ -1,0 +1,369 @@
+"use client";
+
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { rollPhotos, rolls, type Roll } from "@/data/rolls";
+
+const rollCards = rolls.map((roll, index) => ({
+  ...roll,
+  image: rollPhotos[index % rollPhotos.length],
+}));
+
+type RollsPickerProps = {
+  counts: Record<string, number>;
+  canAdd: boolean;
+  isClosing: boolean;
+  enterDelay?: number;
+  onAdd: (rollName: string) => void;
+  onRemove: (rollName: string) => void;
+};
+
+/** Carrusel horizontal de rolls con contador para armar la tabla. */
+export function RollsPicker({
+  counts,
+  canAdd,
+  isClosing,
+  enterDelay = 0,
+  onAdd,
+  onRemove,
+}: RollsPickerProps) {
+  const reduceMotion = useReducedMotion();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const positionsRef = useRef<number[]>([]);
+  const activeIndexRef = useRef(0);
+  const layoutVersion = useMotionValue(0);
+  const { scrollX } = useScroll({ container: scrollerRef });
+  // Las tarjetas acompañan el scroll con un leve retardo y se asientan suaves.
+  const smoothScrollX = useSpring(scrollX, {
+    stiffness: 120,
+    damping: 20,
+    mass: 0.6,
+  });
+  const cardScrollX = reduceMotion ? scrollX : smoothScrollX;
+
+  // Medimos las posiciones de snap para centrar la primera y la última tarjeta,
+  // y animamos con un índice fraccional continuo igual que el carrusel de rolls.
+  const progress = useTransform(() => {
+    layoutVersion.get();
+    const positions = positionsRef.current;
+    if (positions.length === 0) return 0;
+
+    const x = cardScrollX.get();
+    if (x <= positions[0]) return 0;
+
+    for (let i = 0; i < positions.length - 1; i++) {
+      if (x <= positions[i + 1]) {
+        const span = positions[i + 1] - positions[i];
+        return span === 0 ? i : i + (x - positions[i]) / span;
+      }
+    }
+    return positions.length - 1;
+  });
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
+  function nearestIndex(x: number) {
+    const positions = positionsRef.current;
+    if (positions.length === 0) return 0;
+
+    let best = 0;
+    let bestDistance = Infinity;
+    for (let i = 0; i < positions.length; i++) {
+      const distance = Math.abs(x - positions[i]);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const list = listRef.current;
+    if (!scroller || !list) return;
+
+    function measure() {
+      const cards = Array.from(list!.children) as HTMLElement[];
+      if (cards.length === 0) return;
+
+      const viewport = scroller!.clientWidth;
+      const first = cards[0];
+      const last = cards[cards.length - 1];
+
+      // Centra la primera y la última aunque el ancho de pantalla cambie.
+      list!.style.paddingLeft = `${Math.max(0, viewport / 2 - first.offsetWidth / 2)}px`;
+      list!.style.paddingRight = `${Math.max(0, viewport / 2 - last.offsetWidth / 2)}px`;
+
+      positionsRef.current = cards.map(
+        (card) => card.offsetLeft + card.offsetWidth / 2 - viewport / 2,
+      );
+      layoutVersion.set(layoutVersion.get() + 1);
+    }
+
+    measure();
+    scroller.scrollTo({
+      left: positionsRef.current[activeIndexRef.current] ?? 0,
+      behavior: "instant",
+    });
+    setIsReady(true);
+
+    const observer = new ResizeObserver(() => {
+      const current = activeIndexRef.current;
+      measure();
+      scroller.scrollTo({
+        left: positionsRef.current[current] ?? 0,
+        behavior: "instant",
+      });
+    });
+    observer.observe(scroller);
+
+    return () => observer.disconnect();
+  }, [layoutVersion]);
+
+  useMotionValueEvent(scrollX, "change", (x) => {
+    const index = nearestIndex(x);
+    setActiveIndex((previous) => (previous === index ? previous : index));
+  });
+
+  function goTo(index: number) {
+    const target = Math.min(rollCards.length - 1, Math.max(0, index));
+    scrollerRef.current?.scrollTo({
+      left: positionsRef.current[target] ?? 0,
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    const moves: Record<string, number> = {
+      ArrowLeft: activeIndex - 1,
+      ArrowRight: activeIndex + 1,
+      Home: 0,
+      End: rollCards.length - 1,
+    };
+    if (event.key in moves) {
+      event.preventDefault();
+      goTo(moves[event.key]);
+    }
+  }
+
+  return (
+    <div className="relative mt-3 w-full">
+      <motion.div
+        initial={reduceMotion ? { opacity: 0 } : { x: "100%", opacity: 0 }}
+        animate={
+          isClosing
+            ? reduceMotion
+              ? { opacity: 0 }
+              : { x: "100%", opacity: 0 }
+            : { x: 0, opacity: 1 }
+        }
+        transition={{
+          duration: reduceMotion ? 0.15 : isClosing ? 0.22 : 0.5,
+          delay: reduceMotion || isClosing ? 0 : enterDelay,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
+        <div
+          ref={scrollerRef}
+          role="region"
+          aria-roledescription="carrusel"
+          aria-label="Rolls para armar la tabla"
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          className={`snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-6 pt-10 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            isReady ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <ul
+            ref={listRef}
+            className="flex w-max items-end gap-2 [--roll-w:min(38vw,9rem)]"
+          >
+            {rollCards.map((roll, index) => {
+              const count = counts[roll.name] ?? 0;
+              const hasPieces = count > 0;
+              const canRemove = count > 0 && !isClosing;
+              const canIncrement = canAdd && !isClosing;
+              const isActive = index === activeIndex;
+
+              return (
+                <li
+                  key={roll.name}
+                  className={`relative w-[var(--roll-w)] shrink-0 snap-center rounded-3xl p-2 transition-colors duration-200 motion-reduce:transition-none ${
+                    isActive ? "z-20" : "z-0"
+                  } ${hasPieces ? "bg-blush" : "bg-white/75"}`}
+                >
+                  <RollPickerCard
+                    roll={roll}
+                    index={index}
+                    progress={progress}
+                    isActive={isActive}
+                    isClosing={isClosing}
+                    canIncrement={canIncrement}
+                    canRemove={canRemove}
+                    count={count}
+                    onAdd={onAdd}
+                    onRemove={onRemove}
+                    onCenter={() => goTo(index)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+type RollPickerCardProps = {
+  roll: Roll & { image: string };
+  index: number;
+  progress: MotionValue<number>;
+  isActive: boolean;
+  isClosing: boolean;
+  count: number;
+  canIncrement: boolean;
+  canRemove: boolean;
+  onAdd: (rollName: string) => void;
+  onRemove: (rollName: string) => void;
+  onCenter: () => void;
+};
+
+/** Tarjeta individual: el marco queda derecho y solo el roll gira y se agranda. */
+function RollPickerCard({
+  roll,
+  index,
+  progress,
+  isActive,
+  isClosing,
+  count,
+  canIncrement,
+  canRemove,
+  onAdd,
+  onRemove,
+  onCenter,
+}: RollPickerCardProps) {
+  const reduceMotion = useReducedMotion();
+  const canPressRoll = !isClosing && (!isActive || canIncrement);
+
+  /*
+   * `offset` mide qué tan lejos del centro está este roll, en "tarjetas":
+   * 0 = es el protagonista, -1 / 1 = el vecino de cada lado.
+   */
+  const offset = useTransform(progress, (value) => value - index);
+
+  // Sin movimiento reducido: los vecinos quedan derechos y del mismo tamaño.
+  const depth = reduceMotion ? 0 : 1;
+  const rotate = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
+    14 * depth,
+    7 * depth,
+    0,
+    -7 * depth,
+    -14 * depth,
+  ]);
+  const rollScale = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
+    1 - 0.12 * depth,
+    1 - 0.04 * depth,
+    1 + 0.32 * depth,
+    1 - 0.04 * depth,
+    1 - 0.12 * depth,
+  ]);
+  const rollOpacity = useTransform(
+    offset,
+    [-1, -0.5, 0, 0.5, 1],
+    [0.6, 0.82, 1, 0.82, 0.6],
+  );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          if (isActive) {
+            if (canIncrement) onAdd(roll.name);
+          } else {
+            onCenter();
+          }
+        }}
+        disabled={!canPressRoll}
+        aria-label={
+          isActive
+            ? `Agregar una pieza de ${roll.name}`
+            : `Centrar ${roll.name}`
+        }
+        className="block w-full rounded-2xl text-center transition-transform duration-150 enabled:cursor-pointer enabled:active:scale-[0.98] disabled:cursor-not-allowed motion-reduce:transition-none motion-reduce:active:scale-100"
+      >
+        <div className="relative aspect-square w-full">
+          <motion.div
+            style={{
+              scale: rollScale,
+              rotate,
+              opacity: rollOpacity,
+              transformOrigin: "center bottom",
+            }}
+            className="pointer-events-none absolute inset-0 z-10"
+          >
+            {/* Sombra de contacto debajo del roll, suave y sin recortar la imagen. */}
+            <div
+              aria-hidden
+              className="absolute bottom-[15%] left-1/2 h-[7%] w-[58%] -translate-x-1/2 rounded-[50%] bg-ink/20 blur-sm"
+            />
+            <Image
+              src={roll.image}
+              alt={`Roll ${roll.name}`}
+              fill
+              sizes="(min-width: 1024px) 144px, 38vw"
+              draggable={false}
+              className="scale-[1.15] object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
+            />
+          </motion.div>
+        </div>
+
+        <p className="-mt-2 mb-1 flex min-h-12 items-center justify-center text-center text-sm font-bold leading-tight sm:text-base">
+          {roll.name}
+        </p>
+      </button>
+
+      <div className="mt-2 flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => onRemove(roll.name)}
+          disabled={!canRemove}
+          aria-label={`Quitar una pieza de ${roll.name}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-bordo bg-white font-display text-2xl leading-none text-bordo disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
+        >
+          −
+        </button>
+        <span className="w-8 text-center font-display text-2xl leading-none tabular-nums sm:text-3xl">
+          {count}
+        </span>
+        <button
+          type="button"
+          onClick={() => onAdd(roll.name)}
+          disabled={!canIncrement}
+          aria-label={`Agregar una pieza de ${roll.name}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-bordo bg-bordo font-display text-2xl leading-none text-white disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
+        >
+          +
+        </button>
+      </div>
+    </>
+  );
+}

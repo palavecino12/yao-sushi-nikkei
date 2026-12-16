@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
 
 type TableBoardProps = {
   pieces: number; // cantidad de contornos a dibujar
   image: string; // foto de la tabla vacía
+  filled?: Record<number, string>; // índice de lugar -> imagen del roll
 };
 
 type BoardArea = {
@@ -26,7 +29,7 @@ type Slot = {
   column: number;
 };
 
-type ShapeName = "nigiri" | "maki" | "rollo" | "gunkan" | "tamago";
+type ShapeName = "maki" | "rollo" | "gunkan" | "tamago";
 
 type ShapeDef = {
   width: number;
@@ -56,12 +59,6 @@ function roundedRectPath(width: number, height: number, radius: number) {
 // Siluetas aproximadas a las piezas de las tablas llenas. Todas están centradas
 // en (0, 0) y se escalan según la celda que les toca.
 const SHAPES: Record<ShapeName, ShapeDef> = {
-  // Nigiri: cápsula alargada, con un extremo apenas más angosto.
-  nigiri: {
-    width: 100,
-    height: 48,
-    path: "M -47 -6 C -45 -17 -34 -23 -18 -23 C 0 -23 20 -22 36 -17 C 46 -14 50 -4 48 6 C 45 17 32 23 14 23 C -4 23 -26 23 -40 16 C -49 11 -51 2 -47 -6 Z",
-  },
   // Maki: círculo levemente irregular, como un corte de rollo.
   maki: {
     width: 92,
@@ -92,13 +89,22 @@ const SHAPES: Record<ShapeName, ShapeDef> = {
 const NARROW_BOARD: BoardArea = { x: 315, y: 107, width: 394, height: 813 };
 const WIDE_BOARD: BoardArea = { x: 251, y: 108, width: 521, height: 813 };
 
+// Escala de las piezas de sushi agregadas respecto de la celda.
+// 1 = ocupa toda la celda; más de 1 las agranda.
+const FILLED_PIECE_SCALE = 1.9;
+
 // Grillas que aprovechan el tablero real de cada tabla de la carta.
 const PRESET_GRIDS: Record<number, Grid> = {
   15: { columns: 3, rows: 5 },
   30: { columns: 5, rows: 6 },
   45: { columns: 5, rows: 9 },
   60: { columns: 6, rows: 10 },
-  100: { columns: 10, rows: 10 },
+};
+
+// Para la tabla de 100 se reparten las piezas en 11 filas apretadas, con una
+// fila de 10 en el medio para que no quede una pieza sola al final.
+const ROW_DISTRIBUTIONS: Record<number, number[]> = {
+  100: [9, 9, 9, 9, 9, 10, 9, 9, 9, 9, 9],
 };
 
 function getGrid(pieces: number, board: BoardArea): Grid {
@@ -112,19 +118,30 @@ function getGrid(pieces: number, board: BoardArea): Grid {
 }
 
 function getSlots(pieces: number, board: BoardArea): Slot[] {
-  const { columns, rows } = getGrid(pieces, board);
-  const paddingX = board.width * 0.055;
-  const paddingY = board.height * 0.035;
-  const cellWidth = (board.width - paddingX * 2) / columns;
+  const distribution = ROW_DISTRIBUTIONS[pieces];
+  const { columns, rows } = distribution
+    ? { columns: Math.max(...distribution), rows: distribution.length }
+    : getGrid(pieces, board);
+  // Las tablas llenas (como la de 100) aprovechan casi todo el tablero.
+  const dense = pieces >= 100;
+  const paddingX = board.width * (dense ? 0.012 : 0.03);
+  const paddingY = board.height * (dense ? 0.01 : 0.015);
+  const usableWidth = board.width - paddingX * 2;
   const cellHeight = (board.height - paddingY * 2) / rows;
 
   const slots: Slot[] = [];
   let remaining = pieces;
 
   for (let row = 0; row < rows && remaining > 0; row++) {
-    const rowCount = Math.min(columns, remaining);
+    const rowCount = Math.min(distribution ? distribution[row] : columns, remaining);
+    // Cada fila se reparte en todo el ancho; la de 10 usa piezas apenas más angostas.
+    const cellWidth = usableWidth / rowCount;
+    // Un leve desfase alternado para que las filas no queden perfectamente alineadas.
+    const rowShift = distribution
+      ? (row % 2 === 0 ? 1 : -1) * board.width * 0.008
+      : 0;
     const rowWidth = rowCount * cellWidth;
-    const startX = board.x + (board.width - rowWidth) / 2 + cellWidth / 2;
+    const startX = board.x + (board.width - rowWidth) / 2 + cellWidth / 2 + rowShift;
     const cy = board.y + paddingY + cellHeight * (row + 0.5);
 
     for (let column = 0; column < rowCount; column++) {
@@ -149,12 +166,9 @@ function pseudoRandom(seed: number) {
   return value - Math.floor(value);
 }
 
-// Sigue una distribución parecida a las tablas llenas: arriba nigiris y
-// después una mezcla de makis, rollos, gunkan y tamago.
-function getShapeName(pieces: number, slot: Slot, rows: number): ShapeName {
-  const isNigiriRow = slot.row === 0 || (rows >= 9 && slot.row === 1);
-  if (isNigiriRow) return "nigiri";
-
+// Mezcla las formas redondeadas para que no queden piezas finitas ni
+// demasiado repetidas entre filas y columnas.
+function getShapeName(pieces: number, slot: Slot): ShapeName {
   const palettes: ShapeName[][] = [
     ["maki", "rollo", "maki", "gunkan", "tamago"],
     ["rollo", "maki", "rollo", "maki", "gunkan"],
@@ -165,14 +179,38 @@ function getShapeName(pieces: number, slot: Slot, rows: number): ShapeName {
 }
 
 /**
- * Tabla vacía con los lugares de las piezas dibujados como contornos punteados.
- * Recibe la cantidad de piezas y dibuja exactamente esa cantidad de lugares,
- * con formas de pieza variadas según la fila y la posición.
+ * Busca la orientación de la silueta de pieza que mejor aprovecha la celda.
+ * En grillas altas y angostas (como la de 100) conviene girarla 90° para que
+ * ocupe más alto y las filas queden más apretadas.
  */
-export function TableBoard({ pieces, image }: TableBoardProps) {
+function fitShape(
+  shape: ShapeDef,
+  cellWidth: number,
+  cellHeight: number,
+  dense: boolean,
+) {
+  const maxWidth = cellWidth * (dense ? 0.98 : 0.92);
+  const maxHeight = cellHeight * (dense ? 0.94 : 0.86);
+  const uprightScale = Math.min(maxWidth / shape.width, maxHeight / shape.height);
+  const sidewaysScale = Math.min(maxWidth / shape.height, maxHeight / shape.width);
+  const isSideways = sidewaysScale > uprightScale * 1.03;
+
+  return {
+    isSideways,
+    scale: isSideways ? sidewaysScale : uprightScale,
+  };
+}
+
+/**
+ * Tabla vacía con las siluetas de pieza dibujadas como contornos punteados.
+ * Recibe la cantidad de piezas y dibuja exactamente esa cantidad de lugares,
+ * con formas variadas según la fila y la posición. Los lugares que están en
+ * `filled` se dibujan con la foto del roll correspondiente.
+ */
+export function TableBoard({ pieces, image, filled }: TableBoardProps) {
   const total = Math.max(0, Math.floor(pieces));
   const board = total > 0 && total <= 15 ? NARROW_BOARD : WIDE_BOARD;
-  const grid = getGrid(total, board);
+  const dense = total >= 100;
   const slots = getSlots(total, board);
 
   return (
@@ -192,19 +230,48 @@ export function TableBoard({ pieces, image }: TableBoardProps) {
         className="pointer-events-none absolute inset-0 h-full w-full scale-[1.26] text-blush"
       >
         {slots.map((slot, index) => {
-          const shapeName = getShapeName(total, slot, grid.rows);
+          const shapeName = getShapeName(total, slot);
           const shape = SHAPES[shapeName];
 
-          // Cada forma entra con aire en su celda sin deformarse.
-          const maxWidth = slot.cellWidth * 0.78;
-          const maxHeight = slot.cellHeight * 0.68;
-          const scale = Math.min(maxWidth / shape.width, maxHeight / shape.height);
-          const angle = (pseudoRandom(total * 97 + slot.row * 31 + slot.column * 17) - 0.5) * 14;
+          const { isSideways, scale } = fitShape(
+            shape,
+            slot.cellWidth,
+            slot.cellHeight,
+            dense,
+          );
+          // Un leve giro aleatorio para que la tabla no se vea mecánica.
+          const jitter = (pseudoRandom(total * 97 + slot.row * 31 + slot.column * 17) - 0.5) * 10;
+          const rollImage = filled?.[index];
+
+          if (rollImage) {
+            // La pieza agregada se muestra completa y derecha, sin recortarla
+            // con la silueta. Es un poco más grande que el contorno vacío.
+            const imageSize =
+              Math.min(slot.cellWidth, slot.cellHeight) * FILLED_PIECE_SCALE;
+
+            return (
+              <g
+                key={index}
+                transform={`translate(${slot.cx} ${slot.cy}) rotate(${jitter})`}
+              >
+                <image
+                  href={rollImage}
+                  x={-imageSize / 2}
+                  y={-imageSize / 2}
+                  width={imageSize}
+                  height={imageSize}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              </g>
+            );
+          }
+
+          const rotation = jitter + (isSideways ? 90 : 0);
 
           return (
             <g
               key={index}
-              transform={`translate(${slot.cx} ${slot.cy}) rotate(${angle}) scale(${scale})`}
+              transform={`translate(${slot.cx} ${slot.cy}) rotate(${rotation}) scale(${scale})`}
             >
               <path
                 d={shape.path}

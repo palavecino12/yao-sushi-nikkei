@@ -1,20 +1,27 @@
 "use client";
 
 import {
+  animate,
   motion,
+  useMotionValue,
   useReducedMotion,
   useTransform,
   type MotionValue,
 } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 type TableCardFrameProps = {
   index: number;
   progress: MotionValue<number>; // índice fraccional continuo del carrusel
   isActive: boolean;
   onSelect: () => void;
+  onActivate?: () => void;
   shape: string;
   heightPercent: number; // alto relativo de la tabla dentro de la tarjeta (0 a 1)
+  layoutId?: string;
+  returnFromHorizontal?: boolean; // vuelve del armado: rota y baja a la vez
   children: ReactNode;
 };
 
@@ -27,11 +34,15 @@ export function TableCardFrame({
   progress,
   isActive,
   onSelect,
+  onActivate,
   shape,
   heightPercent,
+  layoutId,
+  returnFromHorizontal = false,
   children,
 }: TableCardFrameProps) {
   const reduceMotion = useReducedMotion();
+  const pressRef = useRef<{ x: number; y: number; scrollLeft: number } | null>(null);
 
   /*
    * `offset` mide qué tan lejos del centro está esta tabla, en "tablas":
@@ -54,7 +65,7 @@ export function TableCardFrame({
 
   // Las tablas vecinas se inclinan con la esquina superior hacia el centro y
   // se enderezan de forma progresiva al llegar al medio.
-  const rotate = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
+  const neighborRotate = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
     12 * depth,
     6 * depth,
     0,
@@ -62,12 +73,83 @@ export function TableCardFrame({
     -12 * depth,
   ]);
 
+  // Al volver del armado la tabla arranca horizontal (90°) y se endereza
+  // mientras la animación compartida la baja hasta su lugar en el carrusel.
+  const returnRotate = useMotionValue(returnFromHorizontal && !reduceMotion ? 90 : 0);
+  useEffect(() => {
+    if (!returnFromHorizontal || reduceMotion) return;
+    const controls = animate(returnRotate, 0, {
+      duration: 0.55,
+      ease: EASE,
+    });
+    return () => controls.stop();
+  }, [reduceMotion, returnFromHorizontal, returnRotate]);
+
+  const rotate = useTransform(
+    [neighborRotate, returnRotate],
+    ([neighbor, comeback]) => (neighbor as number) + (comeback as number),
+  );
+
+  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const scroller = event.currentTarget.closest<HTMLElement>("[data-carousel-scroller]");
+    pressRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      scrollLeft: scroller?.scrollLeft ?? 0,
+    };
+  }
+
+  // Se actúa recién al soltar y solo si fue un toque, no un arrastre del carrusel.
+  function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    const press = pressRef.current;
+    pressRef.current = null;
+    if (!press) return;
+
+    const scroller = event.currentTarget.closest<HTMLElement>("[data-carousel-scroller]");
+    const scrollDelta = Math.abs((scroller?.scrollLeft ?? 0) - press.scrollLeft);
+    const distance = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    if (distance > 10 || scrollDelta > 6) return;
+
+    if (isActive) {
+      onActivate?.();
+    } else {
+      onSelect();
+    }
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (isActive) {
+      onActivate?.();
+    } else {
+      onSelect();
+    }
+  }
+
   return (
     <div
-      onClick={isActive ? undefined : onSelect}
-      className={`flex h-[min(41svh,23rem)] w-fit items-end justify-center sm:w-full ${isActive ? "" : "cursor-pointer"}`}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => {
+        pressRef.current = null;
+      }}
+      onKeyDown={handleKeyDown}
+      role={onActivate ? "button" : undefined}
+      tabIndex={onActivate ? (isActive ? 0 : -1) : undefined}
+      aria-label={onActivate && isActive ? "Armar esta tabla" : undefined}
+      className={`flex h-[min(41svh,23rem)] w-fit items-end justify-center sm:w-full ${
+        isActive && !onActivate ? "" : "cursor-pointer"
+      }`}
     >
       <motion.div
+        layoutId={layoutId}
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { layout: { duration: 0.55, ease: EASE } }
+        }
         style={{
           height: `${heightPercent * 100}%`,
           scale,

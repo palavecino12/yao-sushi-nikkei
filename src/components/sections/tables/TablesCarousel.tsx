@@ -12,7 +12,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
 import { EmptyTableCard } from "./EmptyTableCard";
@@ -21,16 +21,34 @@ import { TableCard } from "./TableCard";
 type TablesCarouselProps = {
   tables: SushiTable[];
   variant?: "daily" | "custom";
+  initialPieces?: number;
+  onSelectTable?: (pieces: number) => void;
+  filledByPieces?: Record<number, Record<number, string>>;
+  leavingPieces?: number | null;
+  returning?: boolean;
 };
 
-export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProps) {
+export function TablesCarousel({
+  tables,
+  variant = "daily",
+  initialPieces,
+  onSelectTable,
+  filledByPieces,
+  leavingPieces = null,
+  returning = false,
+}: TablesCarouselProps) {
   const isCustom = variant === "custom";
   const carouselLabel = isCustom ? "Tablas para armar" : "Tablas combinadas del día";
+  const isLeaving = leavingPieces !== null;
   const reduceMotion = useReducedMotion();
+  const initialIndex = Math.max(
+    0,
+    tables.findIndex((table) => table.pieces === initialPieces),
+  );
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const positionsRef = useRef<number[]>([]);
-  const activeIndexRef = useRef(0);
+  const activeIndexRef = useRef(initialIndex);
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
   // Las tablas acompañan el scroll con un leve retardo y se asientan suaves.
@@ -46,7 +64,7 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
   const progress = useTransform(() => {
     layoutVersion.get();
     const positions = positionsRef.current;
-    if (positions.length === 0) return 0;
+    if (positions.length === 0) return activeIndexRef.current;
 
     const x = cardScrollX.get();
     if (x <= positions[0]) return 0;
@@ -60,8 +78,8 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
     return positions.length - 1;
   });
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isReady, setIsReady] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
+  const [isReady, setIsReady] = useState(returning);
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
@@ -83,7 +101,7 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
     return best;
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     const list = listRef.current;
     if (!scroller || !list) return;
@@ -107,25 +125,30 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
     }
 
     measure();
-    scroller.scrollTo({
-      left: positionsRef.current[activeIndexRef.current] ?? 0,
-      behavior: "instant",
-    });
+
+    // Al volver del armado el carrusel se monta con la tabla elegida ya centrada.
+    // Saltamos los valores de scroll para que la tabla activa no arranque inclinada
+    // mientras el spring viaja desde 0 hasta su posición real.
+    function centerOn(index: number) {
+      const target = positionsRef.current[index] ?? 0;
+      scroller!.scrollTo({ left: target, behavior: "instant" });
+      scrollX.jump(target);
+      smoothScrollX.jump(target);
+    }
+
+    centerOn(activeIndexRef.current);
     setIsReady(true);
 
     // Si cambia el tamaño (por ejemplo, al girar el teléfono) se mantiene centrada la misma tabla.
     const observer = new ResizeObserver(() => {
       const current = activeIndexRef.current;
       measure();
-      scroller.scrollTo({
-        left: positionsRef.current[current] ?? 0,
-        behavior: "instant",
-      });
+      centerOn(current);
     });
     observer.observe(scroller);
 
     return () => observer.disconnect();
-  }, [layoutVersion]);
+  }, [layoutVersion, scrollX, smoothScrollX]);
 
   useMotionValueEvent(scrollX, "change", (x) => {
     const index = nearestIndex(x);
@@ -154,22 +177,51 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
   }
 
   return (
-    <div className="relative mt-2 w-full [--card-w:min(62vw,16rem)]">
+    <div className="relative z-10 mt-2 w-full [--card-w:min(62vw,16rem)]">
       <div
         ref={scrollerRef}
+        data-carousel-scroller
         role="region"
         aria-roledescription="carrusel"
         aria-label={carouselLabel}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 pt-4 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isReady ? "opacity-100" : "opacity-0"}`}
+        className={`snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          isReady ? "opacity-100" : "opacity-0"
+        } ${
+          // Al volver del armado la tabla baja desde arriba: extendemos el área
+          // de recorte del scroller para que no la corte en su borde superior.
+          isCustom && returning
+            ? "-mt-[100svh] pt-[calc(100svh+1rem)]"
+            : "pt-4"
+        }`}
       >
         {/* En mobile cada tabla ocupa su ancho real y el gap es menor; el padding lateral se mide en JS. */}
         <ul ref={listRef} className="flex w-max gap-6 sm:gap-1.5">
-          {tables.map((table, index) => (
-            <li
+          {tables.map((table, index) => {
+            const side = index < activeIndex ? -1 : 1;
+            const shouldLeave = isLeaving && index !== activeIndex;
+            const shouldEnter = returning && index !== activeIndex;
+
+            return (
+            <motion.li
               key={table.pieces}
               aria-label={`${table.pieces} piezas`}
+              initial={
+                shouldEnter
+                  ? { x: `${side * 38}%`, opacity: 0, scale: 0.97 }
+                  : false
+              }
+              animate={
+                shouldLeave
+                  ? { x: `${side * 48}%`, opacity: 0, scale: 0.96 }
+                  : { x: 0, opacity: 1, scale: 1 }
+              }
+              transition={{
+                duration: reduceMotion ? 0 : 0.4,
+                delay: reduceMotion ? 0 : shouldEnter ? 0.18 : 0,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className={`shrink-0 snap-center sm:w-[var(--card-w)] ${index === 0 ? "mr-6 sm:mr-0" : ""}`}
             >
               {isCustom ? (
@@ -179,6 +231,16 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
                   progress={progress}
                   isActive={index === activeIndex}
                   onSelect={() => goTo(index)}
+                  onActivate={
+                    onSelectTable ? () => onSelectTable(table.pieces) : undefined
+                  }
+                  filled={filledByPieces?.[table.pieces]}
+                  layoutId={
+                    index === activeIndex && onSelectTable
+                      ? `custom-table-${table.pieces}`
+                      : undefined
+                  }
+                  returnFromHorizontal={returning && index === activeIndex}
                 />
               ) : (
                 <TableCard
@@ -189,8 +251,9 @@ export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProp
                   onSelect={() => goTo(index)}
                 />
               )}
-            </li>
-          ))}
+            </motion.li>
+            );
+          })}
         </ul>
       </div>
 

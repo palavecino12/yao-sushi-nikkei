@@ -36,6 +36,10 @@ tienen animaciones cuidadas pero livianas. El objetivo por ahora es mostrar la c
 canales de pedido (WhatsApp/Instagram cuando estén cargados), sin fricción y pensada primero
 para celular.
 
+**Prioridad mobile**: este es un proyecto principalmente mobile. La carta de un restaurante
+se consulta mayormente desde el teléfono, así que las decisiones de diseño, tamaños, gestos y
+animaciones se piensan primero para celular y después se adaptan a pantallas grandes.
+
 A futuro la app va a sumar un **carrito dinámico** que reutilice los componentes y datos de la
 carta; el pedido armado por el cliente se va a traducir en un **mensaje de WhatsApp** con todo
 lo que eligió.
@@ -186,6 +190,7 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 | Cambiar la tipografía de títulos | bloque `displayFont` en `src/app/layout.tsx` |
 | Agregar o reordenar un apartado | carpeta en `src/components/sections/`, `src/app/page.tsx` y `src/data/navigation.ts` |
 | Cambiar una animación del carrusel | `src/components/sections/tables/TablesCarousel.tsx` y `TableCard.tsx` |
+| Ajustar la mesa/platos de Entradas por dispositivo | presets `MOBILE_SCENE` / `DESKTOP_SCENE` en `src/components/sections/starters/turntableGeometry.ts` |
 | Optimizar imágenes nuevas | `npm run optimize:images` (`scripts/optimize-images.mjs`) |
 
 ## Roadmap

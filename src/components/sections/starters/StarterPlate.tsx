@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import type { Starter } from "@/data/starters";
 
@@ -14,57 +9,75 @@ type StarterPlateProps = {
   index: number;
   total: number;
   progress: MotionValue<number>; // índice fraccional del plato que está en el foco
+  rotation: MotionValue<number>; // giro de la capa de la mesa, en grados
+  plateSize: number; // diámetro del plato protagonista, en píxeles
+  sideScale: number; // escala de los platos que no están en el foco
+  /** Radio de la órbita de los platos alrededor del centro de la mesa. */
+  orbitRadius: number;
+  /** Radio de la mesa: origen de coordenadas dentro de la capa giratoria. */
+  tableRadius: number;
+  /** Grados que separan a cada plato del siguiente. */
+  angleStep: number;
 };
 
-/** Radio del anillo de platos, como porcentaje del ancho de la mesa. */
-const RING_RADIUS = 30;
-
-/** Tamaño del plato, como porcentaje del ancho de la mesa. */
-const PLATE_SIZE = "34%";
-
-export function StarterPlate({ starter, index, total, progress }: StarterPlateProps) {
-  const reduceMotion = useReducedMotion();
+export function StarterPlate({
+  starter,
+  index,
+  total,
+  progress,
+  rotation,
+  plateSize,
+  sideScale,
+  orbitRadius,
+  tableRadius,
+  angleStep,
+}: StarterPlateProps) {
+  // Posición fija sobre la mesa: el plato 0 arranca arriba del todo y los
+  // demás se reparten alrededor del anillo. Al rotar la capa, todos giran.
+  const baseAngle = ((-90 + index * angleStep) * Math.PI) / 180;
+  const centerX = tableRadius + Math.cos(baseAngle) * orbitRadius;
+  const centerY = tableRadius + Math.sin(baseAngle) * orbitRadius;
 
   /*
-   * `offset` mide cuántos platos lo separan del foco, dando la vuelta al anillo:
-   * 0 = está en el foco, ±1 = vecino, ±2 = del otro lado de la mesa.
+   * `distance` mide cuántos pasos separan a este plato del foco, dando la
+   * vuelta por el anillo (los cinco platos están sobre la misma mesa).
    */
-  const offset = useTransform(progress, (value) => {
+  const distance = useTransform(progress, (value) => {
     const raw = value - index;
-    return ((((raw + total / 2) % total) + total) % total) - total / 2;
+    const wrapped = raw - total * Math.round(raw / total);
+    return Math.abs(wrapped);
   });
 
-  const depth = reduceMotion ? 0 : 1;
-  const scale = useTransform(offset, [-2.5, -1, 0, 1, 2.5], [
-    1 - 0.08 * depth,
-    1 - 0.02 * depth,
-    1 + 0.08 * depth,
-    1 - 0.02 * depth,
-    1 - 0.08 * depth,
-  ]);
-  const opacity = useTransform(offset, [-2.5, -1, 0, 1, 2.5], [
-    1 - 0.22 * depth,
-    1 - 0.06 * depth,
-    1,
-    1 - 0.06 * depth,
-    1 - 0.22 * depth,
-  ]);
+  const scale = useTransform(distance, (value) =>
+    value >= 1 ? sideScale : 1 - (1 - sideScale) * value,
+  );
 
-  // El primer plato arranca en el foco (las 3 en punto de la mesa).
-  const angle = (-index * 360) / total;
-  const radians = (angle * Math.PI) / 180;
-  // Redondeamos para que el HTML del servidor y el del cliente coincidan.
-  const left = (50 + RING_RADIUS * Math.cos(radians)).toFixed(2);
-  const top = (50 + RING_RADIUS * Math.sin(radians)).toFixed(2);
+  // El plato activo queda siempre por delante del resto.
+  const zIndex = useTransform(distance, (value) => (value < 0.5 ? 20 : 10));
+
+  // La capa gira con la mesa; el plato se contrarrota para que la comida
+  // quede siempre derecha mientras recorre la órbita.
+  const counterRotation = useTransform(rotation, (value) => -value);
 
   return (
-    <div
+    /*
+     * El z-index va en el contenedor externo: los estilos de transformación
+     * crean stacking context y el plato activo queda por delante.
+     */
+    <motion.div
+      data-starter-index={index}
+      style={{
+        zIndex,
+        left: centerX,
+        top: centerY,
+        width: plateSize,
+        height: plateSize,
+      }}
       className="absolute -translate-x-1/2 -translate-y-1/2"
-      style={{ left: `${left}%`, top: `${top}%`, width: PLATE_SIZE, height: PLATE_SIZE }}
     >
       <motion.div
-        style={{ scale, opacity }}
-        className="relative size-full rounded-full shadow-[0_10px_16px_rgba(0,0,0,0.45)]"
+        style={{ scale, rotate: counterRotation }}
+        className="relative size-full rounded-full shadow-[0_12px_20px_rgba(0,0,0,0.45)]"
       >
         <div
           className="absolute"
@@ -79,12 +92,12 @@ export function StarterPlate({ starter, index, total, progress }: StarterPlatePr
             src={starter.image}
             alt=""
             fill
-            sizes="(min-width: 1024px) 40vw, 36vw"
+            sizes={`${Math.ceil(plateSize)}px`}
             draggable={false}
             className="pointer-events-none select-none object-contain"
           />
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

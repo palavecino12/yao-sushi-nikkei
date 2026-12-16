@@ -5,7 +5,7 @@ import { TablesCarousel } from "./TablesCarousel";
 
 export function Tables() {
   return (
-    <section id="tablas" className="flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
+    <section id="tablas" className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
       <Wave className="shrink-0 rotate-180 text-bordo" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-bordo py-4 text-center text-white">
         <div className="px-4">

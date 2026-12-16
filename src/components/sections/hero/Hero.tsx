@@ -6,7 +6,7 @@ import { Wave } from "@/components/ui/Wave";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
+    <section className="relative isolate flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
       <Wave className="text-bordo" />
 
       <Cloud variant={2} className="left-[-3rem] top-24 w-36 sm:left-[4%] sm:w-56" />

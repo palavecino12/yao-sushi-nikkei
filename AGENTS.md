@@ -129,7 +129,7 @@ Reglas de esta etapa:
 - Los `id` de las secciones deben coincidir con `src/data/navigation.ts` (menú desktop y
   móvil) y con `src/app/page.tsx` debe incluir la sección en el orden correcto.
 - El header sticky mide `4rem`; las secciones descuentan ese alto con
-  `calc(100svh - 4rem)`.
+  `calc(100dvh - 4rem)`.
 - El scroll vertical usa `scroll-snap-type: y mandatory` en `html` y
   `scroll-snap-align: start` / `scroll-snap-stop: always` en cada sección hija de `main`,
   para que al scrollear se caiga derecho en cada apartado y no quede a la mitad.

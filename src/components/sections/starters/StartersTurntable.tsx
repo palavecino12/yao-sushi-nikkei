@@ -2,9 +2,11 @@
 
 // Client Component: la escena tiene el texto arriba y la mesa abajo. La mesa
 // y los platos son una sola pieza que gira con el scroll horizontal nativo
-// (un snap por plato, sin loop). El scroll vertical de la página no se toca:
-// el gesto táctil vertical sigue siendo del browser y el horizontal mueve
-// solo este carrusel.
+// (un snap por plato). El carrusel es infinito: las paradas se repiten en
+// varias copias y, al asentarse en una copia externa, se recentra en la
+// central con un salto equivalente a 360° de giro. El scroll vertical de la
+// página no se toca: el gesto táctil vertical sigue siendo del browser y el
+// horizontal mueve solo este carrusel.
 import {
   motion,
   useMotionValue,
@@ -33,6 +35,15 @@ import {
   type TurntableGeometry,
 } from "./turntableGeometry";
 
+/** Copias de las paradas para poder girar sin llegar a los bordes físicos. */
+const STOP_COPIES = 5;
+
+/** Copia central sobre la que se mantiene el carrusel tras cada recentrado. */
+const CENTER_COPY = Math.floor(STOP_COPIES / 2);
+
+/** Espera para recentrar cuando el scroll queda quieto, en milisegundos. */
+const RECENTER_DELAY = 150;
+
 /** Un arrastre con mouse más corto que esto vuelve al plato de partida. */
 const DRAG_THRESHOLD = 0.15;
 
@@ -55,6 +66,8 @@ type DragState = {
 export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const reduceMotion = useReducedMotion();
   const total = starters.length;
+  const stopCount = total * STOP_COPIES;
+  const centerStart = total * CENTER_COPY;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -63,6 +76,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef(0);
   const dragRef = useRef<DragState | null>(null);
+  const recenterTimerRef = useRef<number | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [geometry, setGeometry] = useState<TurntableGeometry | null>(null);
@@ -76,10 +90,12 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
 
   const { scrollX } = useScroll({ container: scrollerRef, axis: "x" });
 
+  // Progreso continuo, sin tope: cada 5 pasos la mesa gira 360° y la escena
+  // vuelve exactamente a la misma posición, lo que hace invisible el loop.
   const progress = useTransform(() => {
     const step = stepPx.get();
     if (step <= 0) return 0;
-    return Math.min(total - 1, Math.max(0, scrollX.get() / step));
+    return scrollX.get() / step;
   });
 
   // Con movimiento reducido la escena salta de plato en plato (sin giros ni
@@ -180,25 +196,69 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     };
   }, [measure]);
 
-  // Al cambiar la geometría se mantiene el mismo plato en el foco.
+  /**
+   * Vuelve a la copia central sin cambiar el plato activo. El salto de
+   * scroll equivale a múltiplos de 5 pasos = 360° de giro, así que la mesa
+   * queda exactamente en la misma postura.
+   */
+  const recenterIfNeeded = useCallback(() => {
+    const scroller = scrollerRef.current;
+    const step = stepPx.get();
+    if (!scroller || step <= 0) return;
+
+    const raw = Math.round(scroller.scrollLeft / step);
+    const min = centerStart;
+    const max = centerStart + total - 1;
+    if (raw >= min && raw <= max) return;
+
+    let normalized = raw;
+    while (normalized < min) normalized += total;
+    while (normalized > max) normalized -= total;
+    scroller.scrollTo({ left: normalized * step, behavior: "instant" });
+  }, [centerStart, stepPx, total]);
+
+  const scheduleRecenter = useCallback(() => {
+    if (recenterTimerRef.current !== null) {
+      window.clearTimeout(recenterTimerRef.current);
+    }
+    recenterTimerRef.current = window.setTimeout(() => {
+      recenterTimerRef.current = null;
+      if (dragRef.current) return;
+      recenterIfNeeded();
+    }, RECENTER_DELAY);
+  }, [recenterIfNeeded]);
+
   useEffect(() => {
+    return () => {
+      if (recenterTimerRef.current !== null) {
+        window.clearTimeout(recenterTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Al cambiar la geometría se mantiene el mismo plato en el foco, en la
+  // copia central de las paradas. Se hace antes de pintar para que el snap
+  // del browser no alcance a leer un paso viejo con la pista nueva.
+  useIsomorphicLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || !geometry) return;
 
     stepPx.set(geometry.step);
     scroller.scrollTo({
-      left: activeIndexRef.current * geometry.step,
+      left: (centerStart + activeIndexRef.current) * geometry.step,
       behavior: "instant",
     });
-  }, [geometry, stepPx]);
+  }, [centerStart, geometry, stepPx]);
 
   useMotionValueEvent(scrollX, "change", (x) => {
     const step = stepPx.get();
     if (step <= 0) return;
 
-    const index = Math.min(total - 1, Math.max(0, Math.round(x / step)));
+    const raw = Math.round(x / step);
+    const index = ((raw % total) + total) % total;
     activeIndexRef.current = index;
     setActiveIndex((previous) => (previous === index ? previous : index));
+    scheduleRecenter();
   });
 
   function goTo(index: number) {
@@ -207,22 +267,42 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     if (!scroller || step <= 0) return;
 
     const target = Math.min(total - 1, Math.max(0, index));
+    const targetRaw = centerStart + target;
     scroller.scrollTo({
-      left: target * step,
+      left: targetRaw * step,
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+  }
+
+  function moveBy(delta: number) {
+    const scroller = scrollerRef.current;
+    const step = stepPx.get();
+    if (!scroller || step <= 0) return;
+
+    const currentRaw = Math.round(scroller.scrollLeft / step);
+    const targetRaw = Math.min(
+      stopCount - 1,
+      Math.max(0, currentRaw + delta),
+    );
+    scroller.scrollTo({
+      left: targetRaw * step,
       behavior: reduceMotion ? "instant" : "smooth",
     });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const moves: Record<string, number> = {
-      ArrowLeft: activeIndexRef.current - 1,
-      ArrowRight: activeIndexRef.current + 1,
-      Home: 0,
-      End: total - 1,
-    };
-    if (event.key in moves) {
+    if (event.key === "ArrowLeft") {
       event.preventDefault();
-      goTo(moves[event.key]);
+      moveBy(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveBy(1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      goTo(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      goTo(total - 1);
     }
   }
 
@@ -279,16 +359,29 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
       moved < step * DRAG_THRESHOLD
         ? Math.round(drag.startLeft / step)
         : Math.round(scroller.scrollLeft / step);
-    const target = Math.min(total - 1, Math.max(0, rawIndex));
+    const clamped = Math.min(stopCount - 1, Math.max(0, rawIndex));
+    const logical = ((clamped % total) + total) % total;
+    const targetRaw = centerStart + logical;
+
+    // Si el arrastre terminó en una copia externa, pasamos primero a la
+    // parada equivalente de la copia central para que el snap no recorra
+    // media pista (el salto es invisible: son múltiplos de 360°).
+    const currentRaw = Math.round(scroller.scrollLeft / step);
+    if (currentRaw < centerStart || currentRaw > centerStart + total - 1) {
+      const currentLogical = ((currentRaw % total) + total) % total;
+      const currentCentral = centerStart + currentLogical;
+      scroller.scrollLeft += (currentCentral - currentRaw) * step;
+    }
+
     scroller.scrollTo({
-      left: target * step,
+      left: targetRaw * step,
       behavior: reduceMotion ? "instant" : "smooth",
     });
   }
 
   const active = starters[activeIndex];
   const trackWidth = geometry
-    ? geometry.width + (total - 1) * geometry.step
+    ? geometry.width + (stopCount - 1) * geometry.step
     : "100%";
   const isRowLayout = headerLayout.row;
   const headerPadding = isRowLayout
@@ -300,7 +393,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const infoAlignment = isRowLayout ? "items-end" : "items-center";
 
   return (
-    <div ref={containerRef} className="relative size-full overflow-hidden">
+    <div ref={containerRef} className="relative size-full">
       {/* Texto: título arriba y plato activo justo encima de la mesa. */}
       <div
         ref={headerRef}
@@ -387,7 +480,8 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
         /*
          * Mesa y platos como una sola pieza: el contenedor rota alrededor de
          * su centro y los platos van montados en posiciones fijas del anillo.
-         * El contenedor externo recorta lo que sobra por los costados y abajo.
+         * La sección recorta los costados y la máscara ondulada el borde
+         * inferior; acá la escena puede bajar hasta la curva roja.
          */
         <motion.div
           aria-hidden="true"
@@ -421,8 +515,9 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
       )}
 
       {/*
-        Scroller horizontal nativo: una parada invisible por plato, separadas
-        por el paso de la geometría. No hay loop ni scroll horizontal de página.
+        Scroller horizontal nativo: paradas invisibles repetidas en varias
+        copias para dar la vuelta sin cortes. Se extiende sobre la franja
+        inferior para que el gesto funcione también donde llega la mesa.
       */}
       <div
         ref={scrollerRef}
@@ -436,18 +531,18 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
         onPointerUp={(event) => endDrag(event, false)}
         onPointerCancel={(event) => endDrag(event, true)}
         style={{ top: geometry?.tableTop ?? 0 }}
-        className="absolute inset-x-0 bottom-0 z-20 touch-auto snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="absolute inset-x-0 -bottom-6 z-20 touch-auto snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] sm:-bottom-10 [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex h-full" style={{ width: trackWidth }}>
-          {starters.map((starter) => (
+          {Array.from({ length: stopCount }, (_, stop) => (
             <div
-              key={starter.name}
+              key={stop}
               aria-hidden="true"
               className="h-full shrink-0 snap-start snap-always"
               style={{ width: geometry?.step ?? 1 }}
             />
           ))}
-          {/* Relleno final para que el último plato pueda alinearse en el foco. */}
+          {/* Relleno final para que la última parada pueda alinearse en el foco. */}
           <div
             aria-hidden="true"
             className="h-full shrink-0"

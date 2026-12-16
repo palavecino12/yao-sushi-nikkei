@@ -1,0 +1,65 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 01906f3..632fbb5 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -129,7 +129,7 @@ Reglas de esta etapa:
+ - Los `id` de las secciones deben coincidir con `src/data/navigation.ts` (menú desktop y
+   móvil) y con `src/app/page.tsx` debe incluir la sección en el orden correcto.
+ - El header sticky mide `4rem`; las secciones descuentan ese alto con
+-  `calc(100svh - 4rem)`.
++  `calc(100dvh - 4rem)`.
+ - El scroll vertical usa `scroll-snap-type: y mandatory` en `html` y
+   `scroll-snap-align: start` / `scroll-snap-stop: always` en cada sección hija de `main`,
+   para que al scrollear se caiga derecho en cada apartado y no quede a la mitad.
+diff --git a/src/app/globals.css b/src/app/globals.css
+index c3ac8a0..2d044de 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -40,7 +40,7 @@
+ @layer components {
+   /* Pantalla completa: alto debajo del header. Si el contenido no entra, scrollea adentro. */
+   .screen-section {
+-    height: calc(100svh - 4rem);
++    height: calc(100dvh - 4rem);
+     overflow-y: auto;
+     overflow-x: hidden;
+     scrollbar-width: none;
+diff --git a/src/components/sections/hero/Hero.tsx b/src/components/sections/hero/Hero.tsx
+index d99da2b..b92a71b 100644
+--- a/src/components/sections/hero/Hero.tsx
++++ b/src/components/sections/hero/Hero.tsx
+@@ -6,7 +6,7 @@ import { Wave } from "@/components/ui/Wave";
+ 
+ export function Hero() {
+   return (
+-    <section className="relative isolate flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
++    <section className="relative isolate flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
+       <Wave className="text-bordo" />
+ 
+       <Cloud variant={2} className="left-[-3rem] top-24 w-36 sm:left-[4%] sm:w-56" />
+diff --git a/src/components/sections/starters/Starters.tsx b/src/components/sections/starters/Starters.tsx
+index f60e953..a16690d 100644
+--- a/src/components/sections/starters/Starters.tsx
++++ b/src/components/sections/starters/Starters.tsx
+@@ -4,7 +4,7 @@ import { StartersTurntable } from "./StartersTurntable";
+ 
+ export function Starters() {
+   return (
+-    <section id="entradas" className="flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
++    <section id="entradas" className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
+       <Wave className="shrink-0 rotate-180 text-bordo" />
+       <div className="relative min-h-0 flex-1 overflow-hidden bg-bordo text-white">
+         <StartersTurntable starters={starters} />
+diff --git a/src/components/sections/tables/Tables.tsx b/src/components/sections/tables/Tables.tsx
+index e1bf962..09d04ec 100644
+--- a/src/components/sections/tables/Tables.tsx
++++ b/src/components/sections/tables/Tables.tsx
+@@ -5,7 +5,7 @@ import { TablesCarousel } from "./TablesCarousel";
+ 
+ export function Tables() {
+   return (
+-    <section id="tablas" className="flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
++    <section id="tablas" className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
+       <Wave className="shrink-0 rotate-180 text-bordo" />
+       <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-bordo py-4 text-center text-white">
+         <div className="px-4">

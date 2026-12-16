@@ -40,7 +40,7 @@
 @layer components {
   /* Pantalla completa: alto debajo del header. Si el contenido no entra, scrollea adentro. */
   .screen-section {
-    height: calc(100svh - 4rem);
+    height: calc(100dvh - 4rem);
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;

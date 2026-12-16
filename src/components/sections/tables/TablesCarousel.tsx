@@ -15,9 +15,17 @@ import {
 import { useEffect, useRef, useState } from "react";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
+import { EmptyTableCard } from "./EmptyTableCard";
 import { TableCard } from "./TableCard";
 
-export function TablesCarousel({ tables }: { tables: SushiTable[] }) {
+type TablesCarouselProps = {
+  tables: SushiTable[];
+  variant?: "daily" | "custom";
+};
+
+export function TablesCarousel({ tables, variant = "daily" }: TablesCarouselProps) {
+  const isCustom = variant === "custom";
+  const carouselLabel = isCustom ? "Tablas para armar" : "Tablas combinadas del día";
   const reduceMotion = useReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -151,7 +159,7 @@ export function TablesCarousel({ tables }: { tables: SushiTable[] }) {
         ref={scrollerRef}
         role="region"
         aria-roledescription="carrusel"
-        aria-label="Tablas combinadas del día"
+        aria-label={carouselLabel}
         tabIndex={0}
         onKeyDown={handleKeyDown}
         className={`snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 pt-4 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isReady ? "opacity-100" : "opacity-0"}`}
@@ -164,31 +172,49 @@ export function TablesCarousel({ tables }: { tables: SushiTable[] }) {
               aria-label={`${table.pieces} piezas`}
               className={`shrink-0 snap-center sm:w-[var(--card-w)] ${index === 0 ? "mr-6 sm:mr-0" : ""}`}
             >
-              <TableCard
-                table={table}
-                index={index}
-                progress={progress}
-                isActive={index === activeIndex}
-                onSelect={() => goTo(index)}
-              />
+              {isCustom ? (
+                <EmptyTableCard
+                  table={table}
+                  index={index}
+                  progress={progress}
+                  isActive={index === activeIndex}
+                  onSelect={() => goTo(index)}
+                />
+              ) : (
+                <TableCard
+                  table={table}
+                  index={index}
+                  progress={progress}
+                  isActive={index === activeIndex}
+                  onSelect={() => goTo(index)}
+                />
+              )}
             </li>
           ))}
         </ul>
       </div>
 
-      <TableInfo table={tables[activeIndex]} />
+      <TableInfo table={tables[activeIndex]} variant={variant} />
     </div>
   );
 }
 
 /** Piezas y precio de la tabla activa. Se anima aparte del carrusel. */
-function TableInfo({ table }: { table: SushiTable }) {
+function TableInfo({
+  table,
+  variant,
+}: {
+  table: SushiTable;
+  variant: "daily" | "custom";
+}) {
   const reduceMotion = useReducedMotion();
+  const isCustom = variant === "custom";
+  const price = isCustom ? table.customPrice : table.dailyPrice;
 
   return (
     <div className="mx-auto mt-3 flex min-h-28 max-w-xl justify-center">
       <motion.div
-        key={table.pieces}
+        key={`${variant}-${table.pieces}`}
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
@@ -198,13 +224,21 @@ function TableInfo({ table }: { table: SushiTable }) {
         className="flex flex-col items-center text-center"
       >
         <p className="flex items-baseline gap-2 leading-none">
-          <span className="title-sticker title-sticker-light text-5xl sm:text-6xl">
+          <span
+            className={`title-sticker text-5xl sm:text-6xl ${
+              isCustom ? "" : "title-sticker-light"
+            }`}
+          >
             {table.pieces}
           </span>
           <span className="font-display text-2xl">piezas</span>
         </p>
-        <p className="mt-2 rounded-full bg-white px-5 py-1 font-display text-2xl leading-tight text-bordo sm:text-3xl">
-          {formatPrice(table.dailyPrice)}
+        <p
+          className={`mt-2 rounded-full bg-white px-5 py-1 font-display text-2xl leading-tight text-bordo sm:text-3xl ${
+            isCustom ? "border-2 border-bordo" : ""
+          }`}
+        >
+          {formatPrice(price)}
         </p>
       </motion.div>
     </div>

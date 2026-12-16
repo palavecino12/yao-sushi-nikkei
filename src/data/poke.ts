@@ -1,6 +1,11 @@
-export const pokeBase = { name: "Base de arroz", image: "/poke/arroz.png" };
+export type PokeIngredient = {
+  name: string;
+  image: string;
+};
 
-export const pokeIngredients = [
+export const pokeBase: PokeIngredient = { name: "Base de arroz", image: "/poke/arroz.png" };
+
+export const pokeIngredients: PokeIngredient[] = [
   { name: "Langostinos", image: "/poke/langostino.png" },
   { name: "Palta", image: "/poke/palta.png" },
   { name: "Kanikama", image: "/poke/kanikama.png" },

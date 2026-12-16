@@ -1,26 +1,20 @@
-import { PriceList } from "@/components/ui/PriceList";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { sushiTables } from "@/data/tables";
+import { TablesCarousel } from "./TablesCarousel";
 
 export function CustomTables() {
   return (
-    <section id="tablas-armadas" className="screen-section px-4 text-center">
-      <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center py-8">
-        <SectionTitle>Tablas para armar</SectionTitle>
-        <p className="mt-4">Elegí cuántas piezas y armamos la tabla a tu gusto.</p>
-
-        <div className="mt-8 w-full text-left">
-          <PriceList
-            title="Precios"
-            items={sushiTables.map((t) => ({ label: `${t.pieces} piezas`, price: t.customPrice }))}
-          />
+    <section id="tablas-armadas" className="screen-section text-center">
+      <div className="mx-auto flex min-h-full w-full flex-col items-center justify-center py-8">
+        <div className="px-4">
+          <SectionTitle>Tablas para armar</SectionTitle>
+          <p className="mx-auto mt-3 max-w-md text-sm sm:text-base">
+            Elegí cuántas piezas y armamos la tabla a tu gusto.
+          </p>
         </div>
 
-        <p className="mt-8 rounded-3xl border-2 border-bordo bg-white p-6">
-          <strong className="text-bordo">Las piezas son a elección del sushiman.</strong>
-          <br />
-          Trabajamos con salmón, langostino y kanikama, distribuidos en partes iguales.
-        </p>
+        <TablesCarousel tables={sushiTables} variant="custom" />
+
       </div>
     </section>
   );

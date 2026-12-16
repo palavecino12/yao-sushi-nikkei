@@ -3,6 +3,10 @@ export type Roll = {
   description: string;
 };
 
+// Fotos de rolls disponibles. Todavía no sabemos qué roll del menú muestra cada
+// una, así que las tarjetas las usan en ciclo hasta confirmar el mapeo real.
+export const rollPhotos = [1, 2, 3, 4, 5].map((n) => `/rolls/roll-${n}.png`);
+
 export const rolls: Roll[] = [
   { name: "Yao Mex", description: "Queso finlandia, kanikama y mango, coronado de doritos" },
   { name: "Cevichado Roll", description: "Kanikama, palta y ceviche de salmón" },

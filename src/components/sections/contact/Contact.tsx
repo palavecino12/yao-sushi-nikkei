@@ -1,12 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Landscape } from "@/components/ui/Landscape";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { site } from "@/data/site";
-
-const channels = [
-  { label: "Pedir por WhatsApp", url: site.whatsappUrl },
-  { label: "Seguinos en Instagram", url: site.instagramUrl },
-].filter((channel) => channel.url);
 
 export function Contact() {
   return (
@@ -19,15 +15,23 @@ export function Contact() {
           esperamos
         </SectionTitle>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {channels.length > 0 ? (
-            channels.map((channel) => (
-              <a key={channel.label} href={channel.url} target="_blank" rel="noopener noreferrer" className="button-solid">
-                {channel.label}
-              </a>
-            ))
-          ) : (
-            <p className="max-w-md text-lg">Muy pronto vas a poder hacer tu pedido desde acá.</p>
+        <p className="mt-6 max-w-md text-base sm:text-lg">
+          Elegí tu sucursal y hacé tu pedido por WhatsApp. Tenemos delivery y take away.
+        </p>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/sucursales" className="button-solid">
+            Elegí tu sucursal
+          </Link>
+          {site.instagramUrl && (
+            <a
+              href={site.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button-outline"
+            >
+              Seguinos en Instagram
+            </a>
           )}
         </div>
 

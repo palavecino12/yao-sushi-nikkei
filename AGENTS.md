@@ -79,25 +79,28 @@ lo que eligió.
 ```
 src/
   app/
-    layout.tsx          molde de todas las páginas: <html>, fuentes, header, footer
-    page.tsx            única ruta "/": ordena las secciones de la home
+    layout.tsx          molde de todas las páginas: <html>, fuentes, header y providers
+    page.tsx            portada "/": una pantalla sin scroll con dos accesos
+    menu/page.tsx       carta "/menu": ordena las secciones con scroll-snap
+    sucursales/page.tsx sucursales "/sucursales": tarjetas, WhatsApp y mapa
     template.tsx        animación de entrada al navegar
     globals.css         tokens de marca, estilos base, animaciones y utilidades
   components/
-    layout/             SiteHeader, SiteFooter, MobileMenu (DesktopNav sin usar por ahora)
-    motion/             MotionProvider (configuración de Motion, sin montar por ahora)
+    layout/             SiteHeader (portada / interior con flechita), SiteFooter,
+                        DesktopNav
+    motion/             MotionProvider (MotionConfig montado en layout)
     sections/           una carpeta por apartado:
-      hero/
+      hero/             Hero (logo, título, botones, nubes y paisaje)
       tables/           Tables, CustomTables, TablesCarousel, TableCard
       rolls/
       poke/
       starters/
-      branches/
+      branches/         Branches, BranchCard, BranchActions (mapa + WhatsApp)
       contact/
     ui/                 piezas reutilizables: Wave, Cloud, Landscape, SectionTitle,
                         PriceList, Screen
-  data/                 contenido y precios (tables, rolls, poke, starters, site, navigation)
-  lib/                  utilidades sin interfaz (formatPrice)
+  data/                 contenido y precios (branches, tables, rolls, poke, starters, site, navigation)
+  lib/                  utilidades sin interfaz (formatPrice, whatsappUrl)
   fonts/                Lilita One y Poppins (licencia OFL)
 public/                 imágenes y recursos estáticos servidos tal cual
 docs/GUIA.md            guía corta de conceptos y tareas frecuentes
@@ -108,31 +111,50 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
   componentes propios (por ejemplo `tables/`).
 - El contenido **no se hardcodea en los componentes**: vive en `src/data/` y los componentes
   lo consumen con props o imports. Los precios se formatean con `formatPrice` (ARS, `es-AR`).
+- El footer se renderiza en cada página que lo necesita (`/menu`, `/sucursales`), no en el
+  layout: la portada tiene que quedar sin scroll.
 
-## Estado actual: una sola página
+## Estado actual: tres rutas
 
-Por el momento la app es **una única página** (`/`) con secciones de pantalla completa:
+1. **`/` — Portada**: una sola pantalla sin scroll con el hero centrado (logo, título y
+   botones), el paisaje al pie con las nubes cerca y dos botones
+   (**“Mirá nuestro menú”** → `/menu` y **“Nuestras 3 sucursales”** → `/sucursales`).
+2. **`/menu` — La carta**: secciones de pantalla completa en este orden:
+   1. `Tablas` — `id="tablas"` (tablas combinadas del día, con carrusel)
+   2. `Tablas para armar` — `id="tablas-armadas"` (lista de precios)
+   3. `Rolls` — `id="rolls"`
+   4. `Yao Poke` — `id="poke"`
+   5. `Entradas` — `id="entradas"`
+   6. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
+3. **`/sucursales` — Sucursales**: tarjetas con estilo de la carta; cada una muestra primero
+   el mapa embebido de Google Maps, debajo el título, dirección, localidad y badges de
+   Delivery/Take away, y al final el botón de WhatsApp propio y “Ver en Maps” con el enlace
+   de cada local.
 
-1. `Hero`
-2. `Tablas` — `id="tablas"` (tablas combinadas del día, con carrusel)
-3. `Tablas para armar` — `id="tablas-armadas"` (lista de precios)
-4. `Rolls` — `id="rolls"`
-5. `Yao Poke` — `id="poke"`
-6. `Entradas` — `id="entradas"`
-7. `Sucursales` — `id="sucursales"`
-8. `Contacto / Pedidos` — `id="contacto"`
+Header:
+
+- En la **portada**, `SiteHeader` muestra la marca (link a `/`) y en desktop la navegación
+  `Menú` / `Sucursales`. En mobile el header queda solo con la marca: los accesos están en
+  los botones del hero.
+- En **`/menu` y `/sucursales`** el header no tiene navegación: solo una flechita `←` para
+  volver a `/` (con `aria-label="Volver al inicio"`) y la marca YAO sin link.
 
 Reglas de esta etapa:
 
-- No agregar rutas nuevas ni convertirlo en multipágina salvo que se pida explícitamente.
-  Si en el futuro se agrega una ruta, sigue la convención de `src/app/<ruta>/page.tsx`.
-- Los `id` de las secciones deben coincidir con `src/data/navigation.ts` (menú desktop y
-  móvil) y con `src/app/page.tsx` debe incluir la sección en el orden correcto.
+- No agregar rutas nuevas salvo que se pida explícitamente. Si se agrega una, sigue la
+  convención de `src/app/<ruta>/page.tsx`.
+- Los `id` de las secciones del menú deben coincidir con `menuSections` en
+  `src/data/navigation.ts` y con `src/app/menu/page.tsx` (orden incluido).
 - El header sticky mide `4rem`; las secciones descuentan ese alto con
   `calc(100dvh - 4rem)`.
-- El scroll vertical usa `scroll-snap-type: y mandatory` en `html` y
-  `scroll-snap-align: start` / `scroll-snap-stop: always` en cada sección hija de `main`,
-  para que al scrollear se caiga derecho en cada apartado y no quede a la mitad.
+- La portada centra el bloque principal (logo, título y botones) y usa el paisaje como fondo
+  al pie: va detrás del contenido y se sale por los costados (`170vw` mobile, `145vw` tablet,
+  `110vw` desktop), recortado por la sección. Las nubes van en esa misma capa cerca del paisaje
+  y se mueven en línea recta y lento (`.hero-cloud`, solo con movimiento activo).
+- El scroll vertical con snap aplica **solo a la carta**: `html:has(.menu-snap)` activa
+  `scroll-snap-type: y mandatory` y `.menu-snap > section` define `scroll-snap-align: start`
+  / `scroll-snap-stop: always`. La portada y `/sucursales` scrollean normal (la portada no
+  scrollea).
 - Las secciones más altas que una pantalla usan `.screen-section` / `.screen-scroll` para
   tener scroll interno sin mostrar barra; las secciones cortas se centran y no scrollean.
 - La sección de Tablas combinadas no tiene scroll vertical y el carrusel es full-bleed (ocupa
@@ -154,12 +176,12 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
   alcance. El scroll horizontal y vertical debe seguir siendo scroll nativo para conservar la
   fluidez del touch.
 - Respetar siempre `prefers-reduced-motion`: usar `useReducedMotion()` y/o
-  `<MotionConfig reducedMotion="user">` (`MotionProvider` ya está creado, falta montarlo en
-  `layout.tsx` si se quiere aplicar globalmente). Sin movimiento reducido: evitar desplazamientos,
-  escalas, giros y blur; dejar como mucho cambios de opacidad o estado instantáneo.
+  `<MotionConfig reducedMotion="user">` (`MotionProvider` ya está montado en `layout.tsx`).
+  Sin movimiento reducido: evitar desplazamientos, escalas, giros y blur; dejar como mucho
+  cambios de opacidad o estado instantáneo.
 - Los componentes de servidor son el default: no agregar `"use client"` salvo que haga falta
   estado, efectos, eventos o APIs del navegador. Poner el límite cliente lo más abajo posible
-  del árbol (como `MobileMenu`, `TablesCarousel`, `TableCard`).
+  del árbol (como `SiteHeader` por `usePathname`, `TablesCarousel`, `TableCard`).
 - En el carrusel de tablas mantener: vecinas visibles a los costados, inclinación/giro
   progresivo al centro, sin blur actualmente, sombra con padding suficiente para no cortarse,
   navegación por teclado (`←`, `→`, `Home`, `End`) y clic en una tabla vecina para centrarla.
@@ -185,28 +207,29 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 | Quiero... | Toco... |
 | --- | --- |
 | Cambiar precios, productos o textos de carta | `src/data/` |
-| Cargar WhatsApp o Instagram | `src/data/site.ts` |
+| Cambiar direcciones, WhatsApp o links de Maps de sucursales | `src/data/branches.ts` |
+| Cargar Instagram | `src/data/site.ts` |
 | Cambiar un color de marca | `@theme inline` en `src/app/globals.css` |
 | Cambiar la tipografía de títulos | bloque `displayFont` en `src/app/layout.tsx` |
-| Agregar o reordenar un apartado | carpeta en `src/components/sections/`, `src/app/page.tsx` y `src/data/navigation.ts` |
+| Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `src/components/sections/hero/Hero.tsx` y `.hero-cloud` en `globals.css` |
+| Agregar o reordenar un apartado del menú | carpeta en `src/components/sections/`, `src/app/menu/page.tsx` y `menuSections` en `src/data/navigation.ts` |
 | Cambiar una animación del carrusel | `src/components/sections/tables/TablesCarousel.tsx` y `TableCard.tsx` |
 | Ajustar la mesa/platos de Entradas por dispositivo | presets `MOBILE_SCENE` / `DESKTOP_SCENE` en `src/components/sections/starters/turntableGeometry.ts` |
 | Optimizar imágenes nuevas | `npm run optimize:images` (`scripts/optimize-images.mjs`) |
 
 ## Roadmap
 
-- **Carrito y pedido por WhatsApp**: en una etapa futura, el cliente va a poder armar su
-  pedido con un carrito dinámico que reutilice los componentes y datos de la carta. Al
-  confirmar, la selección se transforma en un mensaje de WhatsApp con el detalle de lo
-  elegido (sin pasarela de pago en este alcance).
-- **Sucursales**: mostrar la información real de las 3 sucursales (direcciones, horarios y
-  cómo llegar).
+- **Carrito y pedido por WhatsApp**: en una etapa futura, el flujo arranca desde “Hacer
+  pedido” en el menú (o desde una sucursal), hace elegir la sucursal y vuelve al menú en modo
+  pedido reutilizando los mismos componentes. Con un carrito dinámico, al confirmar se arma
+  un mensaje de WhatsApp con el detalle y se envía al número de esa sucursal (sin pasarela de
+  pago en este alcance). Hoy cada sucursal ya tiene su botón de WhatsApp directo.
+- **Sucursales**: sumar horarios, fotos y (si hace falta) una página por sucursal.
 - **Armado interactivo de tablas**: hoy existe la lista de precios "Tablas para armar"; falta
   el armado/personalización interactiva como etapa posterior.
 
 ## Pendientes conocidos
 
-- Sucursales: direcciones y horarios reales de las 3 sucursales.
-- WhatsApp e Instagram: URLs vacías en `src/data/site.ts`.
+- Sucursales: horarios reales y confirmar el mapeo de cada link de Maps con su sucursal.
+- Instagram: URL vacía en `src/data/site.ts`.
 - Confirmar qué roll del menú corresponde a cada foto de `public/rolls/roll-*.png`.
-- `DesktopNav` y `MotionProvider` están creados pero todavía sin conectar.

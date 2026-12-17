@@ -7,12 +7,24 @@ import { Wave } from "@/components/ui/Wave";
 export function Hero() {
   return (
     <section className="relative isolate flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
-      <Wave className="text-bordo" />
+      <Wave className="relative z-10 text-bordo" />
 
-      <Cloud variant={2} className="left-[-3rem] top-24 w-36 sm:left-[4%] sm:w-56" />
-      <Cloud variant={3} className="right-[-4rem] top-[38%] w-44 sm:right-[3%] sm:w-64" />
+      {/* Fondo: paisaje gigante anclado al pie, saliéndose por los costados. */}
+      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <Cloud
+          variant={2}
+          className="hero-cloud bottom-[24dvh] left-[-2rem] w-36 sm:left-[4vw] sm:w-56"
+        />
+        <Cloud
+          variant={3}
+          className="hero-cloud bottom-[14dvh] right-[-3rem] w-44 sm:right-[4vw] sm:w-64"
+        />
+        <div className="absolute bottom-0 left-1/2 w-[170vw] max-w-none -translate-x-1/2 sm:w-[145vw] lg:w-[110vw]">
+          <Landscape eager className="opacity-75" />
+        </div>
+      </div>
 
-      <div className="relative z-10 flex flex-col items-center px-4 text-center">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-[26dvh] text-center sm:pb-[32dvh]">
         <Image
           src="/images/brand/logo-vtracer-color.svg"
           alt="Logo de YAO: un gato con vincha de sushiman sobre un sol rojo"
@@ -25,32 +37,11 @@ export function Hero() {
           <span className="title-sticker block text-[7rem] sm:text-[9rem]">YAO</span>
           <span className="title-sticker relative block text-5xl sm:text-6xl">Sushi Nikkei</span>
         </h1>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/#tablas" className="button-solid">Ver las tablas</Link>
-          <Link href="/#contacto" className="button-outline">Hacer un pedido</Link>
+        <div className="mt-7 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
+          <Link href="/menu" className="button-solid text-center">Mirá nuestro menú</Link>
+          <Link href="/sucursales" className="button-outline text-center">Nuestras 3 sucursales</Link>
         </div>
       </div>
-
-      <Image
-        src="/rolls/roll-3.png"
-        alt=""
-        width={1024}
-        height={1024}
-        sizes="(min-width: 1024px) 380px, 1px"
-        preload
-        className="hero-roll absolute left-[-2rem] top-[28%] z-10 hidden w-80 lg:block xl:left-[4%] xl:w-96"
-      />
-      <Image
-        src="/rolls/hotroll-2.png"
-        alt=""
-        width={1024}
-        height={1024}
-        sizes="(min-width: 1024px) 340px, 1px"
-        preload
-        className="hero-roll absolute right-[-1rem] top-[54%] z-10 hidden w-72 lg:block xl:right-[6%] xl:w-80"
-      />
-
-      <Landscape eager className="mx-auto mt-auto max-w-2xl pt-4 opacity-75" />
     </section>
   );
 }

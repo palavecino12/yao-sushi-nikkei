@@ -4,51 +4,66 @@
 
     src/
       app/                 Rutas (App Router)
-        layout.tsx         Lo que se repite en todas las páginas: <html>, fuentes, header, footer
-        page.tsx           La ruta "/": solo ordena las secciones
+        layout.tsx         Lo que se repite en todas las páginas: <html>, fuentes, header y providers
+        page.tsx           Portada "/": una pantalla sin scroll con dos accesos
+        menu/page.tsx      Carta "/menu": ordena las secciones con scroll-snap
+        sucursales/page.tsx Sucursales "/sucursales": tarjetas, WhatsApp y mapa
         template.tsx       Animación de entrada al cambiar de página
         globals.css        Colores de marca, estilos base y animaciones
       components/
-        layout/            Header, menú móvil, footer
-        motion/            Configuración global de Motion
-        sections/          Una carpeta por apartado de la home:
-          hero/
+        layout/            Header (portada / interior con flechita), nav, footer
+        motion/            Configuración global de Motion (montada en layout)
+        sections/          Una carpeta por apartado:
+          hero/            Hero (logo, título, botones, nubes y paisaje)
           tables/          Tables.tsx, CustomTables.tsx, TablesCarousel.tsx, TableCard.tsx
           rolls/
           poke/
           starters/
-          branches/
+          branches/        Branches.tsx, BranchCard.tsx, BranchActions.tsx
           contact/
         ui/                Piezas reutilizables: título, onda, nube, paisaje, lista de precios
-      data/                Contenido: productos, precios, enlaces
-      lib/                 Funciones sin interfaz (formatear precios)
+      data/                Contenido: productos, precios, sucursales, enlaces
+      lib/                 Funciones sin interfaz (formatear precios, links de WhatsApp)
       fonts/               Tipografías (Lilita One y Poppins, licencia OFL)
 
 ## Orden de lectura sugerido
 
-1. `app/page.tsx` y `app/layout.tsx`
-2. `data/tables.ts` y `components/ui/PriceList.tsx`
-3. `components/sections/tables/Tables.tsx` y `TablesCarousel.tsx`
-4. `components/layout/MobileMenu.tsx`
+1. `app/layout.tsx`, `app/page.tsx`, `app/menu/page.tsx` y `app/sucursales/page.tsx`
+2. `components/sections/hero/Hero.tsx` y `components/layout/SiteHeader.tsx`
+3. `data/branches.ts` y `components/sections/branches/BranchActions.tsx`
+4. `data/tables.ts` y `components/ui/PriceList.tsx`
+5. `components/sections/tables/Tables.tsx` y `TablesCarousel.tsx`
+6. `components/layout/DesktopNav.tsx`
 
 ## Conceptos
 
 ### App Router
 Las carpetas dentro de `app/` definen las URLs. `page.tsx` es el contenido de una ruta y
-`layout.tsx` la envuelve. Si algún día creás `app/menu/page.tsx`, existe `/menu`, con el
-mismo header y footer, sin configurar nada.
+`layout.tsx` la envuelve. Hoy hay tres rutas: `/`, `/menu` y `/sucursales`. El header se
+comparte desde el layout; el footer se incluye en las páginas que lo necesitan para que la
+portada quede sin scroll.
+
+`SiteHeader` cambia según la ruta: en `/` muestra la marca y en desktop la navegación `Menú` /
+`Sucursales` (en mobile no hay navegación en el header: los accesos están en el hero); en
+`/menu` y `/sucursales` no hay navegación, solo la flechita `←` para volver a `/` y la marca
+YAO.
 
 ### Server Components y Client Components
 En `app/`, todo componente es de servidor salvo que se indique lo contrario. Se convierte en
 HTML antes de llegar al navegador y su código no se envía como JavaScript.
 
 `"use client"` hace falta cuando hay estado (`useState`), efectos (`useEffect`), eventos
-(`onClick`) o APIs del navegador. Acá solo pasa en `MobileMenu.tsx`. `SiteHeader` sigue
-siendo de servidor aunque lo use: la marca "cliente" se pone lo más abajo posible del árbol.
+(`onClick`) o APIs del navegador. Pasa, por ejemplo, en `SiteHeader` (usa `usePathname`) y
+los carruseles. Los límites cliente se ponen lo más abajo posible del árbol.
 
 ### Renderizado estático
-Como la home no depende de cada visitante, `npm run build` la genera una sola vez
-(aparece con el símbolo ○). Si cambiás un precio, hay que volver a desplegar.
+Como las páginas no dependen de cada visitante, `npm run build` las genera una sola vez
+(aparece con el símbolo ○). Si cambiás un precio o una sucursal, hay que volver a desplegar.
+
+### Scroll por pantallas
+Solo la carta (`/menu`) usa `scroll-snap-type: y mandatory`. Se activa con
+`html:has(.menu-snap)` y las secciones hijas de `<main className="menu-snap">` llevan
+`scroll-snap-align: start`. La portada no scrollea y `/sucursales` scrollea normal.
 
 ### next/image
 - Genera tamaños más livianos según el dispositivo. Los PNG originales no se modifican.
@@ -58,9 +73,21 @@ Como la home no depende de cada visitante, `npm run build` la genera una sola ve
 - `alt=""` marca una imagen como decorativa.
 
 ### next/link
-`<Link>` navega sin recargar la página. Para sitios externos (WhatsApp) se usa `<a>`.
-El atributo `data-scroll-behavior="smooth"` en `<html>` le avisa a Next 16 que usamos
+`<Link>` navega sin recargar la página. Para sitios externos (WhatsApp, Google Maps) se usa
+`<a>`. El atributo `data-scroll-behavior="smooth"` en `<html>` le avisa a Next 16 que usamos
 desplazamiento suave.
+
+### Portada (hero)
+`Hero` centra logo, título y botones en el espacio libre. El paisaje (`Landscape`) es el fondo:
+va anclado al pie, detrás del contenido, y se sale por los costados (`170vw` en mobile,
+`145vw` en tablet y `110vw` en desktop), recortado por el `overflow-hidden` de la sección. Las
+nubes van en la misma capa de fondo, cerca de las pagodas, y usan `.hero-cloud` para moverse en
+línea recta y más lento (solo con movimiento activo).
+
+### Mapa de sucursales
+Cada tarjeta muestra primero un iframe de Google Maps con `output=embed` (carga diferida con
+`loading="lazy"`), después el título de la sucursal y los datos, y al final las acciones:
+WhatsApp y “Ver en Maps”, que abre el enlace propio de cada sucursal en una pestaña nueva.
 
 ### next/font
 `next/font/local` sirve las tipografías desde el propio proyecto y crea una variable CSS.
@@ -75,10 +102,12 @@ No hay `tailwind.config`: los colores se declaran en `@theme` dentro de `globals
 | Quiero... | Toco... |
 | --- | --- |
 | Cambiar un precio o un roll | `data/` |
-| Cargar WhatsApp o Instagram | `data/site.ts` |
+| Cambiar dirección, WhatsApp o link de Maps de una sucursal | `data/branches.ts` |
+| Cargar Instagram | `data/site.ts` |
 | Cambiar la fuente de títulos | el bloque `displayFont` en `app/layout.tsx` |
 | Cambiar un color de marca | `@theme` en `app/globals.css` |
-| Agregar una sección | crear su carpeta en `components/sections/`, sumarla en `page.tsx` y en `data/navigation.ts` |
+| Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `components/sections/hero/Hero.tsx` y `.hero-cloud` en `app/globals.css` |
+| Agregar una sección al menú | crear su carpeta en `components/sections/`, sumarla en `app/menu/page.tsx` y en `data/navigation.ts` |
 
 ## Ejercicio para practicar
 Agregá una salsa nueva en `data/rolls.ts` y mirá cómo aparece sin tocar ningún componente.
@@ -88,7 +117,7 @@ Agregá una salsa nueva en `data/rolls.ts` y mirá cómo aparece sin tocar ning�
 - `public/images/textures/papel.webp`: textura de papel extraída del PDF del menú, aclarada.
 
 ## Pendiente
-- Sucursales: direcciones y horarios.
-- WhatsApp e Instagram.
+- Sucursales: horarios y confirmar el mapeo de links de Maps.
+- Instagram.
 - Saber qué roll del menú muestra cada foto de `public/rolls/roll-*.png`.
-- Armado de tablas (etapa posterior).
+- Carrito y flujo de pedido por WhatsApp reutilizando el menú.

@@ -1,19 +1,20 @@
-import { sections } from "@/data/navigation";
+import Link from "next/link";
+import { mainNav } from "@/data/navigation";
 
-// Componente de servidor. Son anclas nativas (`<a href="#rolls">`): el navegador
-// se encarga de ir al apartado, sin depender de JavaScript.
+// Navegación de la portada. En `/menu` y `/sucursales` el header muestra
+// solamente la flechita para volver al inicio.
 export function DesktopNav() {
   return (
     <nav aria-label="Principal" className="hidden lg:block">
       <ul className="flex gap-1">
-        {sections.map((section) => (
-          <li key={section.id}>
-            <a
-              href={`#${section.id}`}
+        {mainNav.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
               className="block rounded-full px-4 py-2 text-sm font-medium hover:bg-white hover:text-bordo"
             >
-              {section.label}
-            </a>
+              {item.label}
+            </Link>
           </li>
         ))}
       </ul>

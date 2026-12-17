@@ -15,11 +15,15 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 4rem; /* alto del header fijo */
+  }
+
+  /* Solo la carta (`/menu`) scrollea de a una pantalla por vez. */
+  html:has(.menu-snap) {
     scroll-snap-type: y mandatory;
   }
 
-  /* Cada apartado de la home ocupa una pantalla y el scroll cae justo en su inicio. */
-  main > section {
+  /* Cada apartado de la carta ocupa una pantalla y el scroll cae justo en su inicio. */
+  .menu-snap > section {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -109,12 +113,13 @@
     animation: stamp 0.5s 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
 
-  .hero-roll {
-    animation: rise 1s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
   .cloud {
     animation: drift 9s ease-in-out infinite alternate;
+  }
+
+  /* En la portada las nubes viajan en línea recta y más despacio. */
+  .hero-cloud {
+    animation: drift 24s linear infinite alternate;
   }
 
   /* Piezas que suben y se desvanecen al vaciar la tabla. */

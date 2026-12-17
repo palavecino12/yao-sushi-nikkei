@@ -11,7 +11,15 @@ import {
   type MotionValue,
 } from "motion/react";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { rollPhotos, rolls, type Roll } from "@/data/rolls";
 
 const rollCards = rolls.map((roll, index) => ({
@@ -19,13 +27,27 @@ const rollCards = rolls.map((roll, index) => ({
   image: rollPhotos[index % rollPhotos.length],
 }));
 
+export type RollSourcePose = {
+  centerX: number;
+  centerY: number;
+  side: number; // tamaño real en pantalla, sin contar el giro
+  rotation: number; // grados
+};
+
+export type RollsPickerHandle = {
+  getRollPose: (rollName: string) => RollSourcePose | undefined;
+};
+
+type PoseGetter = () => RollSourcePose | undefined;
+
 type RollsPickerProps = {
   counts: Record<string, number>;
   canAdd: boolean;
   isClosing: boolean;
   enterDelay?: number;
-  onAdd: (rollName: string) => void;
+  onAdd: (rollName: string, source?: RollSourcePose) => void;
   onRemove: (rollName: string) => void;
+  ref?: Ref<RollsPickerHandle>;
 };
 
 /** Carrusel horizontal de rolls con contador para armar la tabla. */
@@ -36,12 +58,33 @@ export function RollsPicker({
   enterDelay = 0,
   onAdd,
   onRemove,
+  ref,
 }: RollsPickerProps) {
   const reduceMotion = useReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const positionsRef = useRef<number[]>([]);
   const activeIndexRef = useRef(0);
+  const poseGettersRef = useRef(new Map<string, PoseGetter>());
+
+  const registerPose = useCallback(
+    (rollName: string, getter: PoseGetter | null) => {
+      if (getter) {
+        poseGettersRef.current.set(rollName, getter);
+      } else {
+        poseGettersRef.current.delete(rollName);
+      }
+    },
+    [],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      getRollPose: (rollName) => poseGettersRef.current.get(rollName)?.(),
+    }),
+    [],
+  );
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
   // Las tarjetas acompañan el scroll con un leve retardo y se asientan suaves.
@@ -220,6 +263,7 @@ export function RollsPicker({
                     count={count}
                     onAdd={onAdd}
                     onRemove={onRemove}
+                    registerPose={registerPose}
                     onCenter={() => goTo(index)}
                   />
                 </li>
@@ -241,8 +285,9 @@ type RollPickerCardProps = {
   count: number;
   canIncrement: boolean;
   canRemove: boolean;
-  onAdd: (rollName: string) => void;
+  onAdd: (rollName: string, source?: RollSourcePose) => void;
   onRemove: (rollName: string) => void;
+  registerPose: (rollName: string, getter: PoseGetter | null) => void;
   onCenter: () => void;
 };
 
@@ -258,9 +303,11 @@ function RollPickerCard({
   canRemove,
   onAdd,
   onRemove,
+  registerPose,
   onCenter,
 }: RollPickerCardProps) {
   const reduceMotion = useReducedMotion();
+  const rollRef = useRef<HTMLDivElement>(null);
   const canPressRoll = !isClosing && (!isActive || canIncrement);
 
   /*
@@ -291,13 +338,42 @@ function RollPickerCard({
     [0.6, 0.82, 1, 0.82, 0.6],
   );
 
+  // Mide dónde está la imagen del roll en pantalla para que la pieza que viaja
+  // arranque o termine exactamente ahí (incluido su tamaño y su giro actuales).
+  const getSourcePose = useCallback((): RollSourcePose | undefined => {
+    const wrapper = rollRef.current;
+    if (!wrapper) return undefined;
+
+    const image = wrapper.querySelector("img") ?? wrapper;
+    const rect = image.getBoundingClientRect();
+    const rotation = rotate.get();
+    const radians = (rotation * Math.PI) / 180;
+    // El rect de un cuadrado girado es más grande que su lado real.
+    const bboxFactor =
+      Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians));
+    if (bboxFactor === 0) return undefined;
+
+    return {
+      centerX: rect.left + rect.width / 2,
+      centerY: rect.top + rect.height / 2,
+      side: rect.width / bboxFactor,
+      rotation,
+    };
+  }, [rotate]);
+
+  // Permite medir la pose de cada roll desde afuera (al devolver una pieza).
+  useEffect(() => {
+    registerPose(roll.name, getSourcePose);
+    return () => registerPose(roll.name, null);
+  }, [getSourcePose, registerPose, roll.name]);
+
   return (
     <>
       <button
         type="button"
         onClick={() => {
           if (isActive) {
-            if (canIncrement) onAdd(roll.name);
+            if (canIncrement) onAdd(roll.name, getSourcePose());
           } else {
             onCenter();
           }
@@ -312,6 +388,7 @@ function RollPickerCard({
       >
         <div className="relative aspect-square w-full">
           <motion.div
+            ref={rollRef}
             style={{
               scale: rollScale,
               rotate,
@@ -356,7 +433,7 @@ function RollPickerCard({
         </span>
         <button
           type="button"
-          onClick={() => onAdd(roll.name)}
+          onClick={() => onAdd(roll.name, getSourcePose())}
           disabled={!canIncrement}
           aria-label={`Agregar una pieza de ${roll.name}`}
           className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-bordo bg-bordo font-display text-2xl leading-none text-white disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"

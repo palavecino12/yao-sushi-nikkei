@@ -117,6 +117,31 @@
     animation: drift 9s ease-in-out infinite alternate;
   }
 
+  /* Piezas que suben y se desvanecen al vaciar la tabla. */
+  .piece-rise {
+    animation-name: piece-rise;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+    animation-fill-mode: both;
+  }
+
+  @keyframes piece-rise {
+    0% {
+      opacity: 1;
+      transform: translate3d(var(--rise-from-x), var(--rise-from-y), 0)
+        rotate(var(--rise-from-rotate)) scale(var(--rise-from-scale));
+    }
+
+    15% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--rise-to-x), var(--rise-to-y), 0)
+        rotate(var(--rise-to-rotate)) scale(var(--rise-to-scale));
+    }
+  }
+
   @keyframes rise {
     from { opacity: 0; translate: 0 4rem; }
   }

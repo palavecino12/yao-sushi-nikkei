@@ -6,6 +6,7 @@ type TableBoardProps = {
   pieces: number; // cantidad de contornos a dibujar
   image: string; // foto de la tabla vacía
   filled?: Record<number, string>; // índice de lugar -> imagen del roll
+  inFlight?: ReadonlySet<number>; // lugares cuya pieza todavía está viajando
 };
 
 type BoardArea = {
@@ -207,7 +208,7 @@ function fitShape(
  * con formas variadas según la fila y la posición. Los lugares que están en
  * `filled` se dibujan con la foto del roll correspondiente.
  */
-export function TableBoard({ pieces, image, filled }: TableBoardProps) {
+export function TableBoard({ pieces, image, filled, inFlight }: TableBoardProps) {
   const total = Math.max(0, Math.floor(pieces));
   const board = total > 0 && total <= 15 ? NARROW_BOARD : WIDE_BOARD;
   const dense = total >= 100;
@@ -241,19 +242,34 @@ export function TableBoard({ pieces, image, filled }: TableBoardProps) {
           );
           // Un leve giro aleatorio para que la tabla no se vea mecánica.
           const jitter = (pseudoRandom(total * 97 + slot.row * 31 + slot.column * 17) - 0.5) * 10;
+          // La pieza agregada se muestra completa y derecha, sin recortarla
+          // con la silueta. Es un poco más grande que el contorno vacío.
+          const imageSize =
+            Math.min(slot.cellWidth, slot.cellHeight) * FILLED_PIECE_SCALE;
           const rollImage = filled?.[index];
+          const isFlying = inFlight?.has(index) ?? false;
 
-          if (rollImage) {
-            // La pieza agregada se muestra completa y derecha, sin recortarla
-            // con la silueta. Es un poco más grande que el contorno vacío.
-            const imageSize =
-              Math.min(slot.cellWidth, slot.cellHeight) * FILLED_PIECE_SCALE;
+          return (
+            // Este grupo es también la referencia para medir en pantalla el
+            // destino de la pieza que viaja desde el carrusel. El rectángulo
+            // invisible fija el tamaño real de la pieza (aunque el lugar esté
+            // vacío) y viaja con la misma rotación que la imagen final.
+            <g
+              key={index}
+              data-slot-anchor={index}
+              data-slot-jitter={jitter}
+              transform={`translate(${slot.cx} ${slot.cy}) rotate(${jitter})`}
+            >
+              <rect
+                x={-imageSize / 2}
+                y={-imageSize / 2}
+                width={imageSize}
+                height={imageSize}
+                fill="none"
+                pointerEvents="none"
+              />
 
-            return (
-              <g
-                key={index}
-                transform={`translate(${slot.cx} ${slot.cy}) rotate(${jitter})`}
-              >
+              {rollImage && !isFlying ? (
                 <image
                   href={rollImage}
                   x={-imageSize / 2}
@@ -262,28 +278,21 @@ export function TableBoard({ pieces, image, filled }: TableBoardProps) {
                   height={imageSize}
                   preserveAspectRatio="xMidYMid meet"
                 />
-              </g>
-            );
-          }
-
-          const rotation = jitter + (isSideways ? 90 : 0);
-
-          return (
-            <g
-              key={index}
-              transform={`translate(${slot.cx} ${slot.cy}) rotate(${rotation}) scale(${scale})`}
-            >
-              <path
-                d={shape.path}
-                fill="currentColor"
-                fillOpacity={0.06}
-                stroke="currentColor"
-                strokeOpacity={0.85}
-                strokeWidth={4.5 / scale}
-                strokeDasharray={`${8 / scale} ${10 / scale}`}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              ) : (
+                <g transform={`rotate(${isSideways ? 90 : 0}) scale(${scale})`}>
+                  <path
+                    d={shape.path}
+                    fill="currentColor"
+                    fillOpacity={0.06}
+                    stroke="currentColor"
+                    strokeOpacity={0.85}
+                    strokeWidth={4.5 / scale}
+                    strokeDasharray={`${8 / scale} ${10 / scale}`}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              )}
             </g>
           );
         })}

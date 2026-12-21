@@ -121,13 +121,15 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
 1. **`/` — Portada y carta**: una sola página con scroll-snap, una pantalla por apartado:
    1. `Hero` — logo, título y paisaje al pie con las nubes cerca, más una indicación sutil
       (“Deslizá y mirá el menú” con chevron) que lleva a `#tablas`.
-   2. `Tablas` — `id="tablas"`: un apartado con selector **Combinada** / **Para armar**, carrusel
-      compartido y armado inline de la tabla.
-   3. `Rolls` — `id="rolls"`: pestañas **Rolls** / **Hot Rolls** con el carrusel o el showcase según
-      el modo y las salsas adicionales abajo.
-   4. `Yao Poke` — `id="poke"`
-   5. `Entradas` — `id="entradas"`
-   6. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
+   2. `Nuestro menú` — `id="menu"`: índice visual de las categorías.
+   3. `Entradas` — `id="entradas"`.
+   4. `Rolls` — `id="rolls"`: pestañas **Rolls** / **Hot Rolls** con el carrusel o el showcase según
+      el modo.
+   5. `Tablas` — `id="tablas"`: selector **Combinada** / **Para armar**, carrusel compartido y
+      armado inline de la tabla.
+   6. `Yao Poke` — `id="poke"`.
+   7. `Salsas adicionales` — `id="salsas"` (sección visual final, fuera del índice).
+   8. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales).
    `/menu` ya no es una página: `next.config.ts` la redirige a `/`.
 2. **`/sucursales` — Sucursales**: pantallas de alto completo con el look de las historias de
    Instagram (fondo remolino, estrellitas doradas, tarjetas rojas con el gato a caballo del
@@ -178,7 +180,34 @@ Reglas de esta etapa:
 - El apartado de Rolls mantiene el fondo papel y cambia entre **Rolls** y **Hot Rolls** con
   pestañas que son los propios títulos: la activa lleva el sticker y la pastilla se desliza con
   `layoutId`; el contenido sale y entra con un fade/desplazamiento direccional. Las salsas
-  adicionales quedan siempre abajo.
+  adicionales tienen una sección visual propia al final de la carta y fuera del índice.
+
+## Dirección del carrito y pedidos
+
+- La identidad visual de YAO se mantiene firme en toda nueva interfaz: paleta de marca,
+  Lilita One para títulos y precios, Poppins para textos, stickers, ondas, sombras duras,
+  textura de papel y tono cercano rioplatense.
+- La experiencia es **mobile-first**: el carrito, los controles y la confirmación deben ser
+  cómodos para usar con una mano, sin romper la navegación por scroll-snap ni agregar scroll
+  horizontal accidental.
+- Por ahora solo se pueden agregar al pedido productos que tengan precio cargado en `src/data/`.
+  Los productos sin precio son contenido visual y no muestran botón de agregar. No interpretar
+  un precio faltante como precio cero.
+- Las salsas adicionales forman una sección visual separada al final de la carta, fuera del
+  índice inicial de `Nuestro MENÚ`. Permanecen no seleccionables hasta cargar sus precios.
+- Hay dos entradas al flujo de pedido:
+  1. Desde una sucursal, el botón **Hacer pedido** lleva a `/#tablas` con esa sucursal
+     preseleccionada.
+  2. Desde la carta, un botón flotante abre el carrito; si no hay sucursal elegida, se debe
+     pedir que la seleccione antes de confirmar.
+- El carrito debe permitir revisar productos, cantidades, configuración de tablas para armar
+  y total antes de enviar. La acción final se llama **Aceptar y enviar por WhatsApp** y abre
+  el WhatsApp propio de la sucursal seleccionada con el pedido completo en el mensaje.
+- La sucursal seleccionada debe conservarse al navegar entre `/sucursales` y `/`. Reutilizar
+  el número de WhatsApp de `src/data/branches.ts`; no duplicar números en componentes.
+- Los componentes del carrito son interactivos y pueden ser client components, pero el límite
+  `"use client"` debe mantenerse lo más abajo posible. El contenido, precios y disponibilidad
+  siguen viviendo en `src/data/`, no hardcodeados en la interfaz.
 
 ## Animaciones y experiencia
 
@@ -238,11 +267,9 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 
 ## Roadmap
 
-- **Carrito y pedido por WhatsApp**: en una etapa futura, el flujo arranca desde “Hacer
-  pedido” en el menú (o desde una sucursal), hace elegir la sucursal y vuelve al menú en modo
-  pedido reutilizando los mismos componentes. Con un carrito dinámico, al confirmar se arma
-  un mensaje de WhatsApp con el detalle y se envía al número de esa sucursal (sin pasarela de
-  pago en este alcance). Hoy cada sucursal ya tiene su botón de WhatsApp directo.
+- **Carrito y pedido por WhatsApp**: implementar el flujo definido en `Dirección del carrito
+  y pedidos`, sin pasarela de pago en este alcance. Los precios faltantes de Rolls, Hot Rolls,
+  Poke y Salsas deben cargarse antes de habilitar esos productos para el pedido.
 - **Sucursales**: sumar horarios, fotos y (si hace falta) una página por sucursal.
 
 ## Pendientes conocidos

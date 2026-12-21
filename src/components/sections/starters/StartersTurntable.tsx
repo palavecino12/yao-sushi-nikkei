@@ -25,6 +25,7 @@ import {
   type PointerEvent,
 } from "react";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { useOrder } from "@/components/order/OrderProvider";
 import type { Starter } from "@/data/starters";
 import { formatPrice } from "@/lib/formatPrice";
 import { StarterPlate } from "./StarterPlate";
@@ -54,9 +55,8 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const NAME_CLASS =
-  "title-sticker text-[1.65rem] leading-[1.05] drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-3xl lg:text-[2rem]";
-const PRICE_CLASS =
-  "mt-1.5 rounded-full bg-bordo px-4 py-0.5 font-display text-xl leading-tight text-white shadow-[3px_3px_0_0_var(--color-ink)] sm:text-2xl";
+  "menu-product-name-dark text-[1.65rem] leading-[1.05] drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-3xl lg:text-[2rem]";
+const PRICE_CLASS = "menu-product-price mt-1.5 text-xl sm:text-2xl";
 
 type DragState = {
   pointerId: number;
@@ -66,6 +66,7 @@ type DragState = {
 };
 
 export function StartersTurntable({ starters }: { starters: Starter[] }) {
+  const { addItem } = useOrder();
   const reduceMotion = useReducedMotion();
   const total = starters.length;
   const stopCount = total * STOP_COPIES;
@@ -459,7 +460,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
                 isRowLayout ? "text-right" : "text-center"
               }`}
             >
-              <motion.div
+                <motion.div
                 key={active.name}
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -468,10 +469,24 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className={`flex flex-col ${infoAlignment}`}
-              >
-                <h3 className={NAME_CLASS}>{active.name}</h3>
-                <p className={PRICE_CLASS}>{formatPrice(active.price)}</p>
-              </motion.div>
+                >
+                  <h3 className={NAME_CLASS}>{active.name}</h3>
+                  <p className={PRICE_CLASS}>{formatPrice(active.price)}</p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem({
+                        id: `starter-${active.name}`,
+                        name: active.name,
+                        price: active.price,
+                      })
+                    }
+                    aria-label={`Agregar ${active.name} al pedido`}
+                    className="mt-3 inline-grid size-11 place-items-center self-center rounded-full border-2 border-ink bg-sol font-display text-3xl leading-none text-white shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 motion-reduce:transition-none"
+                  >
+                    <span aria-hidden="true">+</span>
+                  </button>
+                </motion.div>
             </div>
           </div>
         </div>

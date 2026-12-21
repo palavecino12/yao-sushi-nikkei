@@ -58,6 +58,25 @@ export function CutleryIcon({ className = "" }: IconProps) {
   );
 }
 
+/** Bolsa de compra para el acceso flotante al pedido. */
+export function ShoppingBagIcon({ className = "" }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M5 8.5h14l-1 12H6l-1-12Z" />
+      <path d="M9 8.5V6a3 3 0 0 1 6 0v2.5" />
+    </svg>
+  );
+}
+
 export function ChevronDownIcon({ className = "" }: IconProps) {
   return (
     <svg

@@ -37,4 +37,10 @@ export const hotRolls = [
   },
 ];
 
-export const extraSauces = ["Soja", "Teriyaki", "Wine", "Honey", "Rocoto dulce"];
+export const extraSauces = [
+  "Salsa de soja",
+  "Salsa teriyaki",
+  "Salsa wine",
+  "Salsa honey",
+  "Salsa rocoto dulce",
+];

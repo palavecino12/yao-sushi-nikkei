@@ -2,6 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
+import { useOrder } from "@/components/order/OrderProvider";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { rollPhotos, rolls } from "@/data/rolls";
 import { combinedTableInfo, sushiTables } from "@/data/tables";
@@ -33,6 +34,7 @@ const modeOptions: { value: Mode; label: string; description: string }[] = [
  * la tabla activa al cambiar de modo y las tablas armadas no se pierden.
  */
 export function TablesExperience() {
+  const { addItem } = useOrder();
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState<Mode>("daily");
   const [selectedPieces, setSelectedPieces] = useState<number | null>(null);
@@ -105,10 +107,28 @@ export function TablesExperience() {
 
   function handleConfirm(assembly: Assembly) {
     if (selectedPieces === null) return;
+    const table = sushiTables.find((item) => item.pieces === selectedPieces);
+    if (table) {
+      const rollsInTable = Object.values(assembly).filter(Boolean);
+      addItem({
+        id: `table-custom-${table.pieces}-${rollsInTable.join("-")}`,
+        name: `Tabla para armar · ${table.pieces} piezas`,
+        price: table.customPrice,
+        detail: `Rolls: ${rollsInTable.join(", ")}`,
+      });
+    }
     setAssemblies((previous) => ({ ...previous, [selectedPieces]: assembly }));
     setReturnPieces(selectedPieces);
     setReturning(true);
     setSelectedPieces(null);
+  }
+
+  function handleAddDailyTable(table: (typeof sushiTables)[number]) {
+    addItem({
+      id: `table-daily-${table.pieces}`,
+      name: `Tabla combinada · ${table.pieces} piezas`,
+      price: table.dailyPrice,
+    });
   }
 
   function handleCancel() {
@@ -213,6 +233,7 @@ export function TablesExperience() {
               variant={mode}
               initialPieces={returnPieces}
               onSelectTable={mode === "custom" ? handleSelectTable : undefined}
+              onAddTable={mode === "daily" ? handleAddDailyTable : undefined}
               filledByPieces={filledByPieces}
               leavingPieces={openingPieces}
               returning={returning}

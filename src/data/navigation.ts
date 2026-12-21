@@ -23,10 +23,11 @@ export const menuSections: {
   inIndex?: boolean;
 }[] = [
   { id: "menu", label: "Menú", header: { surface: "bordo" } },
-  { id: "tablas", label: "Tablas", header: { surface: "claro" }, inIndex: true },
+  { id: "entradas", label: "Entradas", header: { surface: "claro" }, inIndex: true },
   { id: "rolls", label: "Rolls", header: { surface: "bordo" }, inIndex: true },
-  { id: "poke", label: "Yao Poke", header: { surface: "claro" }, inIndex: true },
-  { id: "entradas", label: "Entradas", header: { surface: "bordo" }, inIndex: true },
+  { id: "tablas", label: "Tablas", header: { surface: "claro" }, inIndex: true },
+  { id: "poke", label: "Yao Poke", header: { surface: "bordo" }, inIndex: true },
+  { id: "salsas", label: "Salsas adicionales", header: { surface: "bordo" } },
   { id: "contacto", label: "Pedidos", header: { surface: "bordo" } },
 ];
 

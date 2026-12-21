@@ -133,6 +133,38 @@ body {
     -webkit-text-stroke-color: #fff;
   }
 
+  /*
+   * Nombres y precios de productos de la carta. El nombre conserva el sticker
+   * de la marca y cambia solo el color del contorno cuando está sobre un fondo
+   * oscuro; el precio mantiene la misma pastilla en todas las secciones.
+   */
+  .menu-product-name,
+  .menu-product-name-dark {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-display);
+    line-height: 1;
+    color: #fff;
+    -webkit-text-stroke: 0.26em var(--color-bordo);
+    paint-order: stroke fill;
+  }
+
+  .menu-product-name-dark {
+    -webkit-text-stroke-color: var(--color-ink);
+  }
+
+  .menu-product-price {
+    display: inline-block;
+    border: 2px solid var(--color-bordo);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.125rem 1rem;
+    font-family: var(--font-display);
+    line-height: 1.1;
+    color: var(--color-bordo);
+    box-shadow: 3px 3px 0 0 var(--color-ink);
+  }
+
   /* Líneas finas horizontales encima del fondo, como la textura de las historias. */
   .scanlines::after {
     content: "";

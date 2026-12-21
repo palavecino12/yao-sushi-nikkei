@@ -197,7 +197,7 @@ function RollInfo({ roll }: { roll: Roll }) {
         }}
         className="flex flex-col items-center text-center"
       >
-        <h3 className="title-sticker text-4xl short:text-3xl sm:text-5xl">{roll.name}</h3>
+        <h3 className="menu-product-name text-4xl short:text-3xl sm:text-5xl">{roll.name}</h3>
         <p className="mt-3 text-sm short:mt-2 short:text-xs sm:text-base">{roll.description}</p>
       </motion.div>
     </div>

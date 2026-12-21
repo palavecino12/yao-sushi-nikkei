@@ -35,7 +35,7 @@ export function MenuIntro() {
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 text-center">
           <Reveal className="flex w-full max-w-3xl flex-col items-center">
-            <LogoBadge className="bob size-20 sm:size-24" />
+            <LogoBadge className="bob size-24 sm:size-28" showRing={false} />
 
             {/* h2: el h1 de la página es el del Hero. */}
             <h2 className="mt-5 font-display">
@@ -49,7 +49,7 @@ export function MenuIntro() {
             </h2>
 
             <p className="mt-4 max-w-sm text-base text-ink sm:text-lg">
-              Tablas, rolls, poke y entradas. Tocá una categoría y bajamos directo.
+              Entradas, rolls, tablas y poke. Tocá una categoría y bajamos directo.
             </p>
 
             <nav aria-label="Apartados del menú" className="mt-6 w-full">
@@ -70,7 +70,7 @@ export function MenuIntro() {
         </div>
 
         <a
-          href="#tablas"
+          href="#entradas"
           className="relative z-10 mx-auto mb-5 flex flex-col items-center text-sm font-bold text-bordo"
         >
           Deslizá

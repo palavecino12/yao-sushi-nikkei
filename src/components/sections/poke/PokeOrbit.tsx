@@ -176,7 +176,7 @@ function OrbitInfo({ ingredient }: { ingredient: PokeIngredient }) {
           duration: reduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="title-sticker title-sticker-light text-3xl drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-4xl"
+        className="menu-product-name text-3xl drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-4xl"
       >
         {ingredient.name}
       </motion.h3>

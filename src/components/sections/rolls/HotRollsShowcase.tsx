@@ -130,7 +130,7 @@ export function HotRollsShowcase({ hotRolls }: HotRollsShowcaseProps) {
             ease: [0.22, 1, 0.36, 1],
           }}
         >
-          <h4 className="font-display text-3xl uppercase text-bordo short:text-2xl sm:text-4xl">
+          <h4 className="menu-product-name text-3xl uppercase short:text-2xl sm:text-4xl">
             {active.name}
           </h4>
           <p className="mx-auto mt-2 max-w-72 text-sm short:mt-1 short:text-xs sm:text-base">

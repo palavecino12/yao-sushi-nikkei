@@ -23,6 +23,7 @@ type TablesCarouselProps = {
   variant?: "daily" | "custom";
   initialPieces?: number;
   onSelectTable?: (pieces: number) => void;
+  onAddTable?: (table: SushiTable) => void;
   filledByPieces?: Record<number, Record<number, string>>;
   leavingPieces?: number | null;
   returning?: boolean;
@@ -33,6 +34,7 @@ export function TablesCarousel({
   variant = "daily",
   initialPieces,
   onSelectTable,
+  onAddTable,
   filledByPieces,
   leavingPieces = null,
   returning = false,
@@ -260,7 +262,11 @@ export function TablesCarousel({
         </ul>
       </div>
 
-      <TableInfo table={tables[activeIndex]} variant={variant} />
+      <TableInfo
+        table={tables[activeIndex]}
+        variant={variant}
+        onAdd={onAddTable}
+      />
     </div>
   );
 }
@@ -269,9 +275,11 @@ export function TablesCarousel({
 function TableInfo({
   table,
   variant,
+  onAdd,
 }: {
   table: SushiTable;
   variant: "daily" | "custom";
+  onAdd?: (table: SushiTable) => void;
 }) {
   const reduceMotion = useReducedMotion();
   const isCustom = variant === "custom";
@@ -290,14 +298,24 @@ function TableInfo({
         className="flex flex-col items-center text-center"
       >
         <p className="flex items-baseline gap-2 leading-none">
-          <span className="title-sticker title-sticker-light text-5xl short:text-4xl sm:text-6xl">
+          <span className="menu-product-name-dark text-5xl short:text-4xl sm:text-6xl">
             {table.pieces}
           </span>
           <span className="font-display text-2xl short:text-xl">piezas</span>
         </p>
-        <p className="mt-2 rounded-full border-2 border-bordo bg-white px-5 py-1 font-display text-2xl leading-tight text-bordo short:mt-1.5 short:py-0.5 short:text-xl sm:text-3xl">
+        <p className="menu-product-price mt-2 text-2xl short:mt-1.5 short:text-xl sm:text-3xl">
           {formatPrice(price)}
         </p>
+        {variant === "daily" && onAdd ? (
+          <button
+            type="button"
+            onClick={() => onAdd(table)}
+            aria-label={`Agregar tabla de ${table.pieces} piezas al pedido`}
+            className="mt-3 grid size-11 place-items-center rounded-full border-2 border-bordo bg-sol font-display text-3xl leading-none text-white shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 motion-reduce:transition-none"
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+        ) : null}
       </motion.div>
     </div>
   );

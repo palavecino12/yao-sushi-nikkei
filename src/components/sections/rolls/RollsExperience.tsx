@@ -8,7 +8,7 @@ import {
   type Variants,
 } from "motion/react";
 import { useRef, useState } from "react";
-import { extraSauces, hotRolls, rolls } from "@/data/rolls";
+import { hotRolls, rolls } from "@/data/rolls";
 import { HotRollsShowcase } from "./HotRollsShowcase";
 import { RollsCarousel } from "./RollsCarousel";
 
@@ -140,21 +140,6 @@ export function RollsExperience() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="relative mx-auto mt-4 w-full max-w-6xl px-4 text-center short:mt-3">
-        <h3 className="font-display text-2xl text-bordo short:text-xl sm:text-3xl">
-          Salsas adicionales
-        </h3>
-        <ul className="mt-3 flex flex-wrap justify-center gap-2 sm:gap-3">
-          {extraSauces.map((sauce) => (
-            <li
-              key={sauce}
-              className="rounded-full border-2 border-bordo bg-white px-4 py-1.5 text-sm font-bold short:py-1 sm:px-5 sm:py-2 sm:text-base"
-            >
-              {sauce}
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

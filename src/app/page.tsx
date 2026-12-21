@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Contact } from "@/components/sections/contact/Contact";
+import { AdditionalSauces } from "@/components/sections/additional/AdditionalSauces";
 import { Hero } from "@/components/sections/hero/Hero";
 import { MenuIntro } from "@/components/sections/menu/MenuIntro";
 import { Poke } from "@/components/sections/poke/Poke";
@@ -16,10 +17,11 @@ export default function Home() {
       <main className="menu-snap">
         <Hero />
         <MenuIntro />
-        <Tables />
-        <Rolls />
-        <Poke />
         <Starters />
+        <Rolls />
+        <Tables />
+        <Poke />
+        <AdditionalSauces />
         <Contact />
       </main>
       <SiteFooter />

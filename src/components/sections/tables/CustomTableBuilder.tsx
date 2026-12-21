@@ -390,7 +390,8 @@ export function CustomTableBuilder({
         </div>
       </div>
 
-      {/* El contador queda debajo de la tabla y centrado. */}
+      {/* El contador y la confirmación comparten una sola línea para no
+          sumar otro botón grande debajo de la tabla. */}
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 18 }}
         animate={isClosing ? { opacity: 0, y: 18 } : { opacity: 1, y: 0 }}
@@ -399,30 +400,50 @@ export function CustomTableBuilder({
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.35,
           ease: EASE,
         }}
-        className="mt-4 flex items-baseline justify-center gap-1 font-display text-3xl leading-none text-white"
+        className="mt-4 flex min-h-11 items-center justify-center gap-2 font-display text-3xl leading-none text-white"
       >
-        <motion.span
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.25,
-            delay: reduceMotion ? 0 : isClosing ? 0 : 0.65,
-          }}
-        >
-          {filledCount}/
-        </motion.span>
-        <span>{table.pieces}</span>
-        <span className="font-sans text-sm font-bold">piezas</span>
+        <span className="flex items-baseline gap-1">
+          <motion.span
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.25,
+              delay: reduceMotion ? 0 : isClosing ? 0 : 0.65,
+            }}
+          >
+            {filledCount}/
+          </motion.span>
+          <span>{table.pieces}</span>
+          <span className="font-sans text-sm font-bold">piezas</span>
+        </span>
+
+        <AnimatePresence initial={false}>
+          {canConfirm && !isClosing && (
+            <motion.button
+              key="confirmar"
+              type="button"
+              onClick={handleConfirm}
+              aria-label="Confirmar tabla y agregarla al pedido"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.85 }}
+              transition={{ duration: reduceMotion ? 0 : 0.25 }}
+              className="button-pill cursor-pointer px-3 py-2 text-base disabled:cursor-default"
+            >
+              <span aria-hidden="true">✓</span> Listo
+            </motion.button>
+          )}
+        </AnimatePresence>
       </motion.div>
 
-      <div className="mt-4 flex min-h-12 flex-wrap items-center justify-center gap-2">
+      <div className="mt-3 flex min-h-8 flex-wrap items-center justify-center gap-3">
         <motion.button
           type="button"
           onClick={handleCancel}
           disabled={isClosing}
           animate={{ opacity: isClosing ? 0 : 1 }}
           transition={{ duration: reduceMotion ? 0 : 0.15 }}
-          className="button-outline cursor-pointer font-display text-lg disabled:cursor-default"
+          className="cursor-pointer font-sans text-sm font-bold text-white/85 underline decoration-white/50 underline-offset-4 disabled:cursor-default"
         >
           Cancelar
         </motion.button>
@@ -438,27 +459,9 @@ export function CustomTableBuilder({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
               transition={{ duration: reduceMotion ? 0 : 0.3 }}
-              className="button-outline cursor-pointer font-display text-lg"
+              className="cursor-pointer font-sans text-sm font-bold text-white/85 underline decoration-white/50 underline-offset-4"
             >
               Vaciar tabla
-            </motion.button>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence initial={false}>
-          {canConfirm && (
-            <motion.button
-              key="confirmar"
-              type="button"
-              onClick={handleConfirm}
-              disabled={isClosing}
-              initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.9 }}
-              animate={{ opacity: isClosing ? 0 : 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.9 }}
-              transition={{ duration: reduceMotion ? 0 : 0.3 }}
-              className="button-pill cursor-pointer font-display text-xl disabled:cursor-default"
-            >
-              Confirmar tabla
             </motion.button>
           )}
         </AnimatePresence>

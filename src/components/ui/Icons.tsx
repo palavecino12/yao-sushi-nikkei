@@ -58,21 +58,28 @@ export function CutleryIcon({ className = "" }: IconProps) {
   );
 }
 
-/** Bolsa de compra para el acceso flotante al pedido. */
-export function ShoppingBagIcon({ className = "" }: IconProps) {
+/** Bolsa de delivery de la casa: papel con solapa, manijas y un maki de sello. */
+export function TakeawayBagIcon({ className = "" }: IconProps) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M5 8.5h14l-1 12H6l-1-12Z" />
-      <path d="M9 8.5V6a3 3 0 0 1 6 0v2.5" />
+    <svg aria-hidden="true" viewBox="0 0 32 32" className={className}>
+      <path d="M11 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="var(--color-ink)" strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M6 10h20l2 18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="var(--color-sol)" stroke="var(--color-ink)" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M6 10h20l.4 4H5.6Z" fill="var(--color-bordo)" />
+      <circle cx={16} cy={22} r={5.4} fill="var(--color-ink)" />
+      <circle cx={16} cy={22} r={3.6} fill="#fff" />
+      <circle cx={16} cy={22} r={1.7} fill="var(--color-sol)" />
+    </svg>
+  );
+}
+
+/** Tabla de sushi con tres piezas: para el botón de armar tabla. */
+export function PlateIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className={className}>
+      <rect x={2} y={6} width={20} height={12} rx={3} />
+      <circle cx={7} cy={12} r={1.8} />
+      <circle cx={12} cy={12} r={1.8} />
+      <circle cx={17} cy={12} r={1.8} />
     </svg>
   );
 }

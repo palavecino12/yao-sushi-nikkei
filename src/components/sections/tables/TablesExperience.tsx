@@ -109,26 +109,28 @@ export function TablesExperience() {
     if (selectedPieces === null) return;
     const table = sushiTables.find((item) => item.pieces === selectedPieces);
     if (table) {
-      const rollsInTable = Object.values(assembly).filter(Boolean);
+      // Agrupamos por roll: "6 x Salmón" se lee mucho mejor que repetir el nombre seis veces.
+      const counts: Record<string, number> = {};
+      for (const rollName of Object.values(assembly)) {
+        counts[rollName] = (counts[rollName] ?? 0) + 1;
+      }
+      const detail = Object.entries(counts)
+        .sort(([first], [second]) => first.localeCompare(second, "es"))
+        .map(([rollName, amount]) => `${amount} x ${rollName}`)
+        .join(", ");
+
       addItem({
-        id: `table-custom-${table.pieces}-${rollsInTable.join("-")}`,
+        id: `table-custom-${table.pieces}-${detail}`,
         name: `Tabla para armar · ${table.pieces} piezas`,
         price: table.customPrice,
-        detail: `Rolls: ${rollsInTable.join(", ")}`,
+        image: table.emptyImage,
+        detail,
       });
     }
     setAssemblies((previous) => ({ ...previous, [selectedPieces]: assembly }));
     setReturnPieces(selectedPieces);
     setReturning(true);
     setSelectedPieces(null);
-  }
-
-  function handleAddDailyTable(table: (typeof sushiTables)[number]) {
-    addItem({
-      id: `table-daily-${table.pieces}`,
-      name: `Tabla combinada · ${table.pieces} piezas`,
-      price: table.dailyPrice,
-    });
   }
 
   function handleCancel() {
@@ -233,7 +235,6 @@ export function TablesExperience() {
               variant={mode}
               initialPieces={returnPieces}
               onSelectTable={mode === "custom" ? handleSelectTable : undefined}
-              onAddTable={mode === "daily" ? handleAddDailyTable : undefined}
               filledByPieces={filledByPieces}
               leavingPieces={openingPieces}
               returning={returning}

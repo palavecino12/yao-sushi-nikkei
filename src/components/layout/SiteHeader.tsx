@@ -13,6 +13,7 @@ import {
   menuSections,
   type HeaderSurface,
 } from "@/data/navigation";
+import { OrderCart } from "@/components/order/OrderCart";
 import { DesktopNav } from "./DesktopNav";
 
 /** Devuelve el id de la última sección de la carta que ya pasó el borde del header. */
@@ -74,7 +75,7 @@ function Brand({ surface }: { surface: HeaderSurface }) {
       }`}
     >
       <LogoBadge className="size-12" showRing={surface !== "claro"} />
-      YAO
+      <span className="max-[22rem]:hidden">YAO</span>
     </Link>
   );
 }
@@ -104,7 +105,7 @@ export function SiteHeader() {
           isClaro ? "opacity-100" : "opacity-0"
         }`}
       />
-      <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-4 max-[25rem]:px-3">
         <Brand surface={headerStyle.surface} />
         <div className="flex items-center gap-2">
           {isHome ? (
@@ -112,9 +113,10 @@ export function SiteHeader() {
               <DesktopNav surface={headerStyle.surface} />
               {/* Siempre visible (también en celular): es la forma de llegar a las sucursales. */}
               <Link href="/sucursales" className="sticker-button">
-                <PinIcon className="h-6 w-5 text-sol" />
+                <PinIcon className="h-6 w-5 text-sol max-[23rem]:hidden" />
                 Sucursales
               </Link>
+              <OrderCart />
             </>
           ) : (
             <Link href="/#menu" className="sticker-button">

@@ -264,6 +264,81 @@ body {
     }
   }
 
+  /* Botón principal para sumar al pedido: pastilla sticker roja. */
+  .add-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--color-sol);
+    padding: 0 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: #fff;
+    box-shadow: 3px 3px 0 0 var(--color-ink);
+    transition: translate 0.15s ease-out, box-shadow 0.15s ease-out;
+  }
+
+  .add-button:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 0 var(--color-ink);
+  }
+
+  /* Selector de cantidad: misma altura que `.add-button` para que nada salte al cambiar. */
+  .stepper {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0 0.25rem;
+    color: var(--color-bordo);
+    box-shadow: 3px 3px 0 0 var(--color-ink);
+  }
+
+  .stepper > button {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    cursor: pointer;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-blush);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .stepper > button:last-child {
+    background: var(--color-sol);
+    color: #fff;
+  }
+
+  /* Acciones secundarias del armado de tablas. */
+  .builder-chip {
+    min-height: 2.25rem;
+    cursor: pointer;
+    border: 2px solid rgb(255 255 255 / 0.7);
+    border-radius: 999px;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .builder-chip:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
   .button-solid,
   .button-outline {
     border: 2px solid var(--color-bordo);

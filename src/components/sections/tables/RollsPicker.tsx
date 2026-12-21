@@ -207,7 +207,7 @@ export function RollsPicker({
   }
 
   return (
-    <div className="relative mt-3 w-full text-ink">
+    <div className="relative mt-3 w-full text-ink short:mt-0">
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { x: "100%", opacity: 0 }}
         animate={
@@ -230,13 +230,13 @@ export function RollsPicker({
           aria-label="Rolls para armar la tabla"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className={`snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-6 pt-10 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             isReady ? "opacity-100" : "opacity-0"
           }`}
         >
           <ul
             ref={listRef}
-            className="flex w-max items-end gap-2 [--roll-w:min(38vw,9rem)]"
+            className="flex w-max items-end gap-2 [--roll-w:min(38vw,9rem)] short:[--roll-w:7.5rem]"
           >
             {rollCards.map((roll, index) => {
               const count = counts[roll.name] ?? 0;
@@ -424,7 +424,7 @@ function RollPickerCard({
           onClick={() => onRemove(roll.name)}
           disabled={!canRemove}
           aria-label={`Quitar una pieza de ${roll.name}`}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-bordo bg-white font-display text-2xl leading-none text-bordo disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-white font-display text-2xl leading-none text-bordo shadow-[2px_2px_0_0_var(--color-ink)] transition-transform enabled:cursor-pointer enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
         >
           −
         </button>
@@ -436,7 +436,7 @@ function RollPickerCard({
           onClick={() => onAdd(roll.name, getSourcePose())}
           disabled={!canIncrement}
           aria-label={`Agregar una pieza de ${roll.name}`}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-bordo bg-bordo font-display text-2xl leading-none text-white disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-sol font-display text-2xl leading-none text-white shadow-[2px_2px_0_0_var(--color-ink)] transition-transform enabled:cursor-pointer enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
         >
           +
         </button>

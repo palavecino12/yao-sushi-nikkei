@@ -198,8 +198,8 @@ Reglas de esta etapa:
 - Hay dos entradas al flujo de pedido:
   1. Desde una sucursal, el botón **Hacer pedido** lleva a `/#tablas` con esa sucursal
      preseleccionada.
-  2. Desde la carta, un botón flotante abre el carrito; si no hay sucursal elegida, se debe
-     pedir que la seleccione antes de confirmar.
+  2. Desde la carta, el botón de la bolsa en el header abre el carrito (así no tapa platos ni
+     botones); si no hay sucursal elegida, se debe pedir que la seleccione antes de confirmar.
 - El carrito debe permitir revisar productos, cantidades, configuración de tablas para armar
   y total antes de enviar. La acción final se llama **Aceptar y enviar por WhatsApp** y abre
   el WhatsApp propio de la sucursal seleccionada con el pedido completo en el mensaje.

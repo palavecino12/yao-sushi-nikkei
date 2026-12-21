@@ -25,7 +25,7 @@ import {
   type PointerEvent,
 } from "react";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { useOrder } from "@/components/order/OrderProvider";
+import { AddToOrder } from "@/components/order/AddToOrder";
 import type { Starter } from "@/data/starters";
 import { formatPrice } from "@/lib/formatPrice";
 import { StarterPlate } from "./StarterPlate";
@@ -66,7 +66,6 @@ type DragState = {
 };
 
 export function StartersTurntable({ starters }: { starters: Starter[] }) {
-  const { addItem } = useOrder();
   const reduceMotion = useReducedMotion();
   const total = starters.length;
   const stopCount = total * STOP_COPIES;
@@ -472,20 +471,16 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
                 >
                   <h3 className={NAME_CLASS}>{active.name}</h3>
                   <p className={PRICE_CLASS}>{formatPrice(active.price)}</p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addItem({
-                        id: `starter-${active.name}`,
-                        name: active.name,
-                        price: active.price,
-                      })
-                    }
-                    aria-label={`Agregar ${active.name} al pedido`}
-                    className="mt-3 inline-grid size-11 place-items-center self-center rounded-full border-2 border-ink bg-sol font-display text-3xl leading-none text-white shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 motion-reduce:transition-none"
-                  >
-                    <span aria-hidden="true">+</span>
-                  </button>
+                  {/* El bloque de texto ignora los toques: el control tiene que volver a recibirlos. */}
+                  <AddToOrder
+                    className="pointer-events-auto mt-3"
+                    item={{
+                      id: `starter-${active.name}`,
+                      name: active.name,
+                      price: active.price,
+                      image: active.image,
+                    }}
+                  />
                 </motion.div>
             </div>
           </div>

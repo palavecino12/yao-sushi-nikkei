@@ -5,6 +5,8 @@ export type OrderItemInput = {
   name: string;
   price: number;
   detail?: string;
+  /** Foto para mostrar en el carrito. */
+  image?: string;
 };
 
 export type OrderItem = OrderItemInput & {

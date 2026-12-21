@@ -13,6 +13,8 @@ import {
   useTransform,
 } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AddToOrder } from "@/components/order/AddToOrder";
+import { PlateIcon } from "@/components/ui/Icons";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
 import { EmptyTableCard } from "./EmptyTableCard";
@@ -23,7 +25,6 @@ type TablesCarouselProps = {
   variant?: "daily" | "custom";
   initialPieces?: number;
   onSelectTable?: (pieces: number) => void;
-  onAddTable?: (table: SushiTable) => void;
   filledByPieces?: Record<number, Record<number, string>>;
   leavingPieces?: number | null;
   returning?: boolean;
@@ -34,7 +35,6 @@ export function TablesCarousel({
   variant = "daily",
   initialPieces,
   onSelectTable,
-  onAddTable,
   filledByPieces,
   leavingPieces = null,
   returning = false,
@@ -265,7 +265,7 @@ export function TablesCarousel({
       <TableInfo
         table={tables[activeIndex]}
         variant={variant}
-        onAdd={onAddTable}
+        onSelectTable={onSelectTable}
       />
     </div>
   );
@@ -275,18 +275,18 @@ export function TablesCarousel({
 function TableInfo({
   table,
   variant,
-  onAdd,
+  onSelectTable,
 }: {
   table: SushiTable;
   variant: "daily" | "custom";
-  onAdd?: (table: SushiTable) => void;
+  onSelectTable?: (pieces: number) => void;
 }) {
   const reduceMotion = useReducedMotion();
   const isCustom = variant === "custom";
   const price = isCustom ? table.customPrice : table.dailyPrice;
 
   return (
-    <div className="mx-auto mt-3 flex min-h-28 max-w-xl justify-center short:mt-2 short:min-h-24">
+    <div className="mx-auto mt-3 flex min-h-36 max-w-xl justify-center short:mt-2 short:min-h-32">
       <motion.div
         key={`${variant}-${table.pieces}`}
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -306,16 +306,26 @@ function TableInfo({
         <p className="menu-product-price mt-2 text-2xl short:mt-1.5 short:text-xl sm:text-3xl">
           {formatPrice(price)}
         </p>
-        {variant === "daily" && onAdd ? (
+        {isCustom ? (
           <button
             type="button"
-            onClick={() => onAdd(table)}
-            aria-label={`Agregar tabla de ${table.pieces} piezas al pedido`}
-            className="mt-3 grid size-11 place-items-center rounded-full border-2 border-bordo bg-sol font-display text-3xl leading-none text-white shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 motion-reduce:transition-none"
+            onClick={() => onSelectTable?.(table.pieces)}
+            className="add-button mt-3"
           >
-            <span aria-hidden="true">+</span>
+            <PlateIcon className="size-6" />
+            Armar esta tabla
           </button>
-        ) : null}
+        ) : (
+          <AddToOrder
+            className="mt-3"
+            item={{
+              id: `table-daily-${table.pieces}`,
+              name: `Tabla combinada · ${table.pieces} piezas`,
+              price: table.dailyPrice,
+              image: table.image,
+            }}
+          />
+        )}
       </motion.div>
     </div>
   );

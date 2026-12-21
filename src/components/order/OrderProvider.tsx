@@ -20,6 +20,8 @@ type OrderContextValue = {
   setQuantity: (id: string, quantity: number) => void;
   setBranchSlug: (slug: string) => void;
   clearItems: () => void;
+  /** Último producto sumado; `key` cambia en cada agregado para volver a animar. */
+  lastAdded: { name: string; key: number } | null;
 };
 
 const OrderContext = createContext<OrderContextValue | null>(null);
@@ -28,7 +30,10 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<OrderItem[]>([]);
   const [branchSlug, setBranchSlugState] = useState<string | null>(null);
 
+  const [lastAdded, setLastAdded] = useState<OrderContextValue["lastAdded"]>(null);
+
   const addItem = useCallback((item: OrderItemInput) => {
+    setLastAdded((previous) => ({ name: item.name, key: (previous?.key ?? 0) + 1 }));
     setItems((current) => {
       const existing = current.find(
         (entry) => entry.id === item.id && entry.detail === item.detail,
@@ -77,6 +82,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       setQuantity,
       setBranchSlug,
       clearItems,
+      lastAdded,
     }),
     [
       items,
@@ -87,6 +93,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       setQuantity,
       setBranchSlug,
       clearItems,
+      lastAdded,
     ],
   );
 

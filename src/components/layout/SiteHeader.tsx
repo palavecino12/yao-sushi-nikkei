@@ -1,10 +1,11 @@
 "use client";
 
-// Client Component: en la portada muestra el header completo; en `/menu` y
+// Client Component: en la portada muestra la marca y el botón "Sucursales"; en
 // `/sucursales` deja solo la flechita para volver al inicio y la marca.
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PinIcon } from "@/components/ui/Icons";
 import { DesktopNav } from "./DesktopNav";
 
 function Brand({ linked = false }: { linked?: boolean }) {
@@ -38,7 +39,17 @@ export function SiteHeader() {
         {isHome ? (
           <>
             <Brand linked />
-            <DesktopNav />
+            <div className="flex items-center gap-2">
+              <DesktopNav />
+              {/* Siempre visible (también en celular): es la forma de llegar a las sucursales. */}
+              <Link
+                href="/sucursales"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-bordo transition-colors hover:bg-blush"
+              >
+                <PinIcon className="h-5 w-4 text-sol" />
+                Sucursales
+              </Link>
+            </div>
           </>
         ) : (
           <>

@@ -5,8 +5,7 @@
     src/
       app/                 Rutas (App Router)
         layout.tsx         Lo que se repite en todas las páginas: <html>, fuentes, header y providers
-        page.tsx           Portada "/": una pantalla sin scroll con dos accesos
-        menu/page.tsx      Carta "/menu": ordena las secciones con scroll-snap
+        page.tsx           Portada "/": hero + carta, una pantalla por apartado (scroll-snap)
         sucursales/page.tsx Sucursales "/sucursales": una pantalla por sucursal con scroll-snap
         template.tsx       Animación de entrada al cambiar de página
         globals.css        Colores de marca, estilos base y animaciones
@@ -29,7 +28,7 @@
 
 ## Orden de lectura sugerido
 
-1. `app/layout.tsx`, `app/page.tsx`, `app/menu/page.tsx` y `app/sucursales/page.tsx`
+1. `app/layout.tsx`, `app/page.tsx` y `app/sucursales/page.tsx`
 2. `components/sections/hero/Hero.tsx` y `components/layout/SiteHeader.tsx`
 3. `data/branches.ts` y `components/sections/branches/BranchActions.tsx`
 4. `data/tables.ts` y `components/ui/PriceList.tsx`
@@ -40,14 +39,14 @@
 
 ### App Router
 Las carpetas dentro de `app/` definen las URLs. `page.tsx` es el contenido de una ruta y
-`layout.tsx` la envuelve. Hoy hay tres rutas: `/`, `/menu` y `/sucursales`. El header se
-comparte desde el layout; el footer se incluye en las páginas que lo necesitan para que la
-portada quede sin scroll.
+`layout.tsx` la envuelve. Hoy hay dos rutas: `/` (hero + carta) y `/sucursales`. El header se
+comparte desde el layout; el footer se incluye en las páginas que lo necesitan. La vieja
+`/menu` se redirige a `/` desde `next.config.ts` (`redirects`), para que los links ya
+compartidos no se rompan.
 
-`SiteHeader` cambia según la ruta: en `/` muestra la marca y en desktop la navegación `Menú` /
-`Sucursales` (en mobile no hay navegación en el header: los accesos están en el hero); en
-`/menu` y `/sucursales` no hay navegación, solo la flechita `←` para volver a `/` y la marca
-YAO.
+`SiteHeader` cambia según la ruta: en `/` muestra la marca y el botón `Sucursales` (siempre
+visible, también en mobile; en desktop se suma el link `Menú`); en `/sucursales` no hay
+navegación, solo la flechita `←` para volver a `/` y la marca YAO.
 
 ### Server Components y Client Components
 En `app/`, todo componente es de servidor salvo que se indique lo contrario. Se convierte en
@@ -62,10 +61,10 @@ Como las páginas no dependen de cada visitante, `npm run build` las genera una 
 (aparece con el símbolo ○). Si cambiás un precio o una sucursal, hay que volver a desplegar.
 
 ### Scroll por pantallas
-La carta (`/menu`) y las sucursales (`/sucursales`) usan `scroll-snap-type: y mandatory`. Se
+La portada con la carta (`/`) y las sucursales (`/sucursales`) usan `scroll-snap-type: y mandatory`. Se
 activa con `html:has(.menu-snap, .sucursales-snap)` y las secciones hijas de
 `<main className="menu-snap">` o `<main className="sucursales-snap">` llevan
-`scroll-snap-align: start`. La portada no scrollea.
+`scroll-snap-align: start`. La primera pantalla de `/` es el hero.
 
 ### next/image
 - Genera tamaños más livianos según el dispositivo. Los PNG originales no se modifican.
@@ -122,7 +121,7 @@ No hay `tailwind.config`: los colores se declaran en `@theme` dentro de `globals
 | Cambiar la fuente de títulos | el bloque `displayFont` en `app/layout.tsx` |
 | Cambiar un color de marca | `@theme` en `app/globals.css` |
 | Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `components/sections/hero/Hero.tsx` y `.hero-cloud` en `app/globals.css` |
-| Agregar una sección al menú | crear su carpeta en `components/sections/`, sumarla en `app/menu/page.tsx` y en `data/navigation.ts` |
+| Agregar una sección al menú | crear su carpeta en `components/sections/`, sumarla en `app/page.tsx` y en `data/navigation.ts` |
 
 ## Ejercicio para practicar
 Agregá una salsa nueva en `data/rolls.ts` y mirá cómo aparece sin tocar ningún componente.

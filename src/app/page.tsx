@@ -1,11 +1,28 @@
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { Contact } from "@/components/sections/contact/Contact";
 import { Hero } from "@/components/sections/hero/Hero";
+import { Poke } from "@/components/sections/poke/Poke";
+import { Rolls } from "@/components/sections/rolls/Rolls";
+import { Starters } from "@/components/sections/starters/Starters";
+import { CustomTables } from "@/components/sections/tables/CustomTables";
+import { Tables } from "@/components/sections/tables/Tables";
 
-// Portada: dos caminos (menú y sucursales) en una sola pantalla, sin scroll.
-// La carta vive en /menu y las sucursales en /sucursales.
+// Portada: el inicio y, al seguir bajando, la carta completa (una pantalla por apartado).
+// Las sucursales viven aparte, en /sucursales, y se llega desde el botón del header.
+// La página solo decide el orden: cada sección vive en su propio archivo.
 export default function Home() {
   return (
-    <main>
-      <Hero />
-    </main>
+    <>
+      <main className="menu-snap">
+        <Hero />
+        <Tables />
+        <CustomTables />
+        <Rolls />
+        <Poke />
+        <Starters />
+        <Contact />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

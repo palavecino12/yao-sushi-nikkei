@@ -83,8 +83,7 @@ lo que eligió.
 src/
   app/
     layout.tsx          molde de todas las páginas: <html>, fuentes, header y providers
-    page.tsx            portada "/": una pantalla sin scroll con dos accesos
-    menu/page.tsx       carta "/menu": ordena las secciones con scroll-snap
+    page.tsx            portada "/": hero + la carta completa, una pantalla por apartado (snap)
     sucursales/page.tsx sucursales "/sucursales": una pantalla por sucursal con scroll-snap
     template.tsx        animación de entrada al navegar
     globals.css         tokens de marca, estilos base, animaciones y utilidades
@@ -114,22 +113,22 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
   componentes propios (por ejemplo `tables/`).
 - El contenido **no se hardcodea en los componentes**: vive en `src/data/` y los componentes
   lo consumen con props o imports. Los precios se formatean con `formatPrice` (ARS, `es-AR`).
-- El footer se renderiza en cada página que lo necesita (`/menu`, `/sucursales`), no en el
-  layout: la portada tiene que quedar sin scroll.
+- El footer se renderiza en cada página que lo necesita (`/`, `/sucursales`), no en el
+  layout.
 
-## Estado actual: tres rutas
+## Estado actual: dos rutas
 
-1. **`/` — Portada**: una sola pantalla sin scroll con el hero centrado (logo, título y
-   botones), el paisaje al pie con las nubes cerca y dos botones
-   (**“Mirá nuestro menú”** → `/menu` y **“Nuestras 3 sucursales”** → `/sucursales`).
-2. **`/menu` — La carta**: secciones de pantalla completa en este orden:
-   1. `Tablas` — `id="tablas"` (tablas combinadas del día, con carrusel)
-   2. `Tablas para armar` — `id="tablas-armadas"` (lista de precios)
-   3. `Rolls` — `id="rolls"`
-   4. `Yao Poke` — `id="poke"`
-   5. `Entradas` — `id="entradas"`
-   6. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
-3. **`/sucursales` — Sucursales**: pantallas de alto completo con el look de las historias de
+1. **`/` — Portada y carta**: una sola página con scroll-snap, una pantalla por apartado:
+   1. `Hero` — logo, título y paisaje al pie con las nubes cerca, más una indicación sutil
+      (“Deslizá y mirá el menú” con chevron) que lleva a `#tablas`.
+   2. `Tablas` — `id="tablas"` (tablas combinadas del día, con carrusel)
+   3. `Tablas para armar` — `id="tablas-armadas"` (lista de precios)
+   4. `Rolls` — `id="rolls"`
+   5. `Yao Poke` — `id="poke"`
+   6. `Entradas` — `id="entradas"`
+   7. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
+   `/menu` ya no es una página: `next.config.ts` la redirige a `/`.
+2. **`/sucursales` — Sucursales**: pantallas de alto completo con el look de las historias de
    Instagram (fondo remolino, estrellitas doradas, tarjetas rojas con el gato a caballo del
    borde), en este orden:
    1. Intro `id="sucursales"` — “¿Dónde encontrarnos?” con la barra negra de direcciones, que
@@ -137,25 +136,25 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
    2. Una pantalla por sucursal, con `id` = `slug` de `data/branches.ts` y en el orden de ese
       archivo: título, dirección, localidad, servicios, mapa embebido de Google Maps con marco
       negro, WhatsApp propio y “Ver en Maps”.
-   3. Cierre con CTA a `/menu` y una ola bordó que se une con el footer.
+   3. Cierre con CTA a `/#tablas` (la carta) y una ola bordó que se une con el footer.
 
 Header:
 
-- En la **portada**, `SiteHeader` muestra la marca (link a `/`) y en desktop la navegación
-  `Menú` / `Sucursales`. En mobile el header queda solo con la marca: los accesos están en
-  los botones del hero.
-- En **`/menu` y `/sucursales`** el header no tiene navegación: solo una flechita `←` para
-  volver a `/` (con `aria-label="Volver al inicio"`) y la marca YAO sin link.
+- En la **portada**, `SiteHeader` muestra la marca (link a `/`) y el botón **Sucursales**
+  (pastilla blanca con pin, siempre visible, también en mobile) que lleva a `/sucursales`. En
+  desktop suma el link `Menú` (`/#tablas`).
+- En **`/sucursales`** el header no tiene navegación: solo una flechita `←` para volver a `/`
+  (con `aria-label="Volver al inicio"`) y la marca YAO sin link.
 
 Reglas de esta etapa:
 
 - No agregar rutas nuevas salvo que se pida explícitamente. Si se agrega una, sigue la
   convención de `src/app/<ruta>/page.tsx`.
 - Los `id` de las secciones del menú deben coincidir con `menuSections` en
-  `src/data/navigation.ts` y con `src/app/menu/page.tsx` (orden incluido).
+  `src/data/navigation.ts` y con `src/app/page.tsx` (orden incluido).
 - El header sticky mide `4rem`; las secciones descuentan ese alto con
   `calc(100dvh - 4rem)`.
-- La portada centra el bloque principal (logo, título y botones) y usa el paisaje como fondo
+- La portada centra el bloque principal (logo, título e indicación de scroll) y usa el paisaje como fondo
   al pie: va detrás del contenido y se sale por los costados (`170vw` mobile, `145vw` tablet,
   `110vw` desktop), recortado por la sección. Las nubes van en esa misma capa cerca del paisaje
   y se mueven en línea recta y lento (`.hero-cloud`, solo con movimiento activo).
@@ -163,7 +162,7 @@ Reglas de esta etapa:
   `html:has(.menu-snap, .sucursales-snap)` activa `scroll-snap-type: y mandatory` y
   `.menu-snap > section` / `.sucursales-snap > section` definen `scroll-snap-align: start` /
   `scroll-snap-stop: always`. Por eso las secciones deben ser hijas directas del `<main>`
-  (`Branches` devuelve un fragmento). La portada no scrollea.
+  (`Branches` devuelve un fragmento). La portada (`/`) usa `.menu-snap` y arranca con el hero.
 - En `/sucursales` las pantallas usan la variante `short:` (alto máximo 44rem, definida en
   `globals.css`) para compactarse en celulares bajitos y evitar scroll interno.
 - Las secciones más altas que una pantalla usan `.screen-section` / `.screen-scroll` para
@@ -224,7 +223,7 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 | Cambiar la tipografía de títulos | bloque `displayFont` en `src/app/layout.tsx` |
 | Cambiar el fondo, las estrellitas o el gato de las pantallas de sucursales | `src/components/ui/Swirl.tsx`, `Sparkles.tsx` y `LogoBadge.tsx` |
 | Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `src/components/sections/hero/Hero.tsx` y `.hero-cloud` en `globals.css` |
-| Agregar o reordenar un apartado del menú | carpeta en `src/components/sections/`, `src/app/menu/page.tsx` y `menuSections` en `src/data/navigation.ts` |
+| Agregar o reordenar un apartado del menú | carpeta en `src/components/sections/`, `src/app/page.tsx` y `menuSections` en `src/data/navigation.ts` |
 | Cambiar una animación del carrusel | `src/components/sections/tables/TablesCarousel.tsx` y `TableCard.tsx` |
 | Ajustar la mesa/platos de Entradas por dispositivo | presets `MOBILE_SCENE` / `DESKTOP_SCENE` en `src/components/sections/starters/turntableGeometry.ts` |
 | Optimizar imágenes nuevas | `npm run optimize:images` (`scripts/optimize-images.mjs`) |

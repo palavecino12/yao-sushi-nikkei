@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Cloud } from "@/components/ui/Cloud";
+import { ChevronDownIcon } from "@/components/ui/Icons";
 import { Landscape } from "@/components/ui/Landscape";
 import { Wave } from "@/components/ui/Wave";
 
@@ -37,10 +37,14 @@ export function Hero() {
           <span className="title-sticker block text-[7rem] sm:text-[9rem]">YAO</span>
           <span className="title-sticker relative block text-5xl sm:text-6xl">Sushi Nikkei</span>
         </h1>
-        <div className="mt-7 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
-          <Link href="/menu" className="button-solid text-center">Mirá nuestro menú</Link>
-          <Link href="/sucursales" className="button-outline text-center">Nuestras 3 sucursales</Link>
-        </div>
+        {/* Indicación sutil: abajo sigue la carta. Lleva a la primera sección del menú. */}
+        <a
+          href="#tablas"
+          className="mt-6 flex flex-col items-center text-sm font-bold text-bordo"
+        >
+          Deslizá y mirá el menú
+          <ChevronDownIcon className="size-6 motion-safe:animate-bounce" />
+        </a>
       </div>
     </section>
   );

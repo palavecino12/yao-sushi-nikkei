@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { mainNav } from "@/data/navigation";
 
-// Navegación de la portada. En `/menu` y `/sucursales` el header muestra
+// Navegación de la portada (solo desktop). En `/sucursales` el header muestra
 // solamente la flechita para volver al inicio.
 export function DesktopNav() {
   return (

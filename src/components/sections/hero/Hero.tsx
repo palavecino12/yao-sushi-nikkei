@@ -9,18 +9,13 @@ export function Hero() {
     <section className="relative isolate flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
       <Wave className="relative z-10 text-bordo" />
 
-      {/* Fondo: paisaje gigante anclado al pie, saliéndose por los costados. */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <Cloud
-          variant={2}
-          className="hero-cloud bottom-[24dvh] left-[-2rem] w-36 sm:left-[4vw] sm:w-56"
-        />
-        <Cloud
-          variant={3}
-          className="hero-cloud bottom-[14dvh] right-[-3rem] w-44 sm:right-[4vw] sm:w-64"
-        />
-        <div className="absolute bottom-0 left-1/2 w-[170vw] max-w-none -translate-x-1/2 sm:w-[145vw] lg:w-[110vw]">
-          <Landscape eager className="opacity-75" />
+      {/* Fondo: paisaje anclado al pie y nubes que cruzan la pantalla (`.hero-clouds` mide el ancho). */}
+      <div className="hero-clouds pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <Cloud variant={2} className="hero-cloud hero-cloud-a bottom-[24dvh] w-36 sm:w-56" />
+        <Cloud variant={3} className="hero-cloud hero-cloud-b bottom-[14dvh] w-44 sm:w-64" />
+        {/* En celular: la torre se asoma cortada a la izquierda y los caballos a la derecha, como en la carta. */}
+        <div className="absolute bottom-[-10vw] left-[-22vw] w-[143vw] max-w-none sm:bottom-0 sm:left-1/2 sm:w-[145vw] sm:-translate-x-1/2 lg:w-[110vw]">
+          <Landscape eager sizes="(min-width: 1024px) 1100px, 143vw" />
         </div>
       </div>
 

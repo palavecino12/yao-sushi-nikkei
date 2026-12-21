@@ -165,6 +165,36 @@
   }
 }
 
+/*
+ * Nubes de la portada, posición de reposo (la que se ve con movimiento reducido).
+ * Salen de `left: 0` y se corren con `translate`; `cqw` es el ancho de `.hero-clouds`.
+ */
+.hero-clouds {
+  container-type: inline-size;
+}
+
+.hero-cloud {
+  left: 0;
+}
+
+.hero-cloud-a {
+  translate: -2rem 0;
+}
+
+.hero-cloud-b {
+  translate: calc(100cqw - 100% + 3rem) 0;
+}
+
+@media (min-width: 40rem) {
+  .hero-cloud-a {
+    translate: 4vw 0;
+  }
+
+  .hero-cloud-b {
+    translate: calc(100cqw - 100% - 4vw) 0;
+  }
+}
+
 /* Animaciones: solo si la persona no pidió reducir el movimiento. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-sun {
@@ -179,9 +209,26 @@
     animation: drift 9s ease-in-out infinite alternate;
   }
 
-  /* En la portada las nubes viajan en línea recta y más despacio. */
-  .hero-cloud {
-    animation: drift 24s linear infinite alternate;
+  /*
+   * Nubes de la portada: cruzan la pantalla en línea recta, salen por un costado y,
+   * tras una pausa fuera de vista, vuelven a entrar por el otro. El delay negativo hace
+   * que arranquen cerca de su lugar de reposo (el mismo que sin animación).
+   */
+  .hero-cloud-a {
+    animation: cloud-cross 60s linear infinite;
+    animation-delay: -10s;
+  }
+
+  .hero-cloud-b {
+    animation: cloud-cross 75s linear infinite;
+    animation-delay: -46s;
+  }
+
+  /* 0–80%: viaja de afuera-izquierda a afuera-derecha. 80–100%: espera escondida. */
+  @keyframes cloud-cross {
+    0% { translate: -100% 0; }
+    80%,
+    100% { translate: 100cqw 0; }
   }
 
   /* Piezas que suben y se desvanecen al vaciar la tabla. */

@@ -137,8 +137,10 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
    1. Intro `id="sucursales"` — “¿Dónde encontrarnos?” con la barra negra de direcciones, que
       es un índice: cada columna enlaza al `id` de su sucursal (`#juan-b-justo`, etc.).
    2. Una pantalla por sucursal, con `id` = `slug` de `data/branches.ts` y en el orden de ese
-      archivo: título, dirección, localidad, servicios, mapa embebido de Google Maps con marco
-      negro, WhatsApp propio y “Ver en Maps”.
+      archivo: título, dirección, localidad, servicios y botones de acción dentro de la tarjeta.
+      No mostrar etiquetas promocionales de sucursal como “Nuevo local” en esta pantalla.
+      El mapa interactivo se abre dentro del recuadro de la tarjeta y abajo muestra
+      “Ver en Google Maps”; al hacer scroll vertical se cierra para liberar el iframe.
    3. Cierre con CTA a `/#tablas` (la carta) y una ola bordó que se une con el footer.
 
 Header:
@@ -164,7 +166,9 @@ Reglas de esta etapa:
 - El scroll vertical con snap aplica **a la carta y a `/sucursales`**:
   `html:has(.menu-snap, .sucursales-snap)` activa `scroll-snap-type: y mandatory` y
   `.menu-snap > section` / `.sucursales-snap > section` definen `scroll-snap-align: start` /
-  `scroll-snap-stop: always`. Por eso las secciones deben ser hijas directas del `<main>`
+  `scroll-snap-stop: always`. Un gesto vertical debe llevar a la siguiente pantalla completa;
+  no cambiar `mandatory` por `proximity` ni quitar `scroll-snap-stop: always` sin que se pida
+  explícitamente. Por eso las secciones deben ser hijas directas del `<main>`
   (`Branches` devuelve un fragmento). La portada (`/`) usa `.menu-snap` y arranca con el hero.
 - En `/sucursales` las pantallas usan la variante `short:` (alto máximo 44rem, definida en
   `globals.css`) para compactarse en celulares bajitos y evitar scroll interno.
@@ -208,6 +212,35 @@ Reglas de esta etapa:
 - Los componentes del carrito son interactivos y pueden ser client components, pero el límite
   `"use client"` debe mantenerse lo más abajo posible. El contenido, precios y disponibilidad
   siguen viviendo en `src/data/`, no hardcodeados en la interfaz.
+
+## Reglas de rendimiento
+
+- La navegación vertical de la carta y `/sucursales` es parte de la experiencia: mantener
+  `scroll-snap-type: y mandatory`, `scroll-snap-stop: always` y el comportamiento
+  “un gesto vertical = siguiente pantalla”. No reemplazarlo por `proximity` ni eliminar
+  `scroll-snap-stop` para resolver problemas de rendimiento.
+- Evitar scrolls verticales anidados en las pantallas de `/sucursales`: el scroll principal
+  debe ser el dueño del gesto. Usar `.screen-scroll` solo cuando el contenido realmente
+  necesite desplazamiento interno.
+- Los carruseles táctiles usan scroll nativo. No agregar `useSpring` sobre el `scrollX` o
+  `scrollY` que mueve visualmente las tarjetas: el retraso artificial hace que el dedo, el
+  snap y la escena queden desincronizados.
+- No usar `scroll-behavior: smooth` de forma global ni `background-attachment: fixed` en la
+  textura del papel: ambos pueden forzar recomposición durante el gesto en teléfonos.
+- Las imágenes nuevas de la carta deben preferir WebP o AVIF. Si se incorpora un PNG/JPG,
+  convertirlo antes de referenciarlo en `src/data/` y usar `next/image` con `sizes` correcto.
+  Después de actualizar todas las referencias, retirar los originales no utilizados para que
+  no viajen en el deploy.
+- En escenas animadas mobile-first, reducir o eliminar filtros, blur y sombras grandes en
+  pantallas chicas usando una clase responsive; conservar la composición, el movimiento y
+  los efectos completos en desktop salvo que se pida un cambio visual.
+- Los mapas de sucursales no deben cargar iframes de Google Maps al render inicial. El botón
+  “Ver mapa” abre el recuadro inline de `BranchMap`, que carga el iframe bajo interacción,
+  muestra abajo “Ver en Google Maps” y lo cierra al detectar scroll vertical. Usa `mapsUrl`
+  de `src/data/branches.ts`; no duplicar URLs de Maps en componentes ni agregar iframes
+  visibles en cada pantalla.
+- Antes de terminar cambios de rendimiento, verificar siempre `npm run lint`, `npm run build`
+  y `git diff --check`, y probar el gesto vertical y los carruseles en un teléfono real.
 
 ## Animaciones y experiencia
 

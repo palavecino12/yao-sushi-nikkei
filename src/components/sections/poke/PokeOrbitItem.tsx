@@ -90,7 +90,7 @@ export function PokeOrbitItem({
         fill
         sizes="(min-width: 1024px) 176px, 34vw"
         draggable={false}
-        className="z-10 scale-[1.7] object-contain [filter:contrast(1.06)_saturate(1.1)_drop-shadow(2px_7px_4px_rgba(40,0,2,0.55))_drop-shadow(0_18px_14px_rgba(24,2,4,0.45))]"
+        className="mobile-light-photo z-10 scale-[1.7] object-contain [filter:contrast(1.06)_saturate(1.1)_drop-shadow(2px_7px_4px_rgba(40,0,2,0.55))_drop-shadow(0_18px_14px_rgba(24,2,4,0.45))]"
       />
     </motion.div>
   );

@@ -45,7 +45,8 @@ body {
   background-color: #fff;
   background-image: var(--paper-texture);
   background-size: 600px 600px;
-  background-attachment: fixed;
+  /* `fixed` obliga al navegador móvil a recomponer la textura durante cada gesto. */
+  background-attachment: scroll;
 }
 
 /* Ola con papel: se usa debajo del header cuando es claro. */
@@ -53,14 +54,15 @@ body {
   background-color: #fff;
   background-image: var(--paper-texture);
   background-size: 600px 600px;
-  background-attachment: fixed;
+  background-attachment: scroll;
   -webkit-mask: var(--wave-mask) center / 100% 100% no-repeat;
   mask: var(--wave-mask) center / 100% 100% no-repeat;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    /* El scroll nativo del dedo no debe competir con una animación CSS global. */
+    scroll-behavior: auto;
     scroll-padding-top: 4rem; /* alto del header fijo */
   }
 
@@ -73,6 +75,7 @@ body {
   .menu-snap > section,
   .sucursales-snap > section {
     scroll-snap-align: start;
+    /* Un gesto vertical debe avanzar a la siguiente pantalla completa. */
     scroll-snap-stop: always;
   }
 
@@ -101,10 +104,30 @@ body {
     display: none;
   }
 
+  /*
+   * Las sucursales entran completas en una pantalla. Si cada una tiene su
+   * propio scroll vertical, el gesto queda atrapado entre ese contenedor y el
+   * scroll-snap de la página.
+   */
+  .sucursales-snap > .branch-screen {
+    overflow-y: visible;
+  }
+
   .screen-scroll {
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
+  }
+
+  @media (max-width: 639px) {
+    /*
+     * Los filtros grandes de las fotos animadas fuerzan capas costosas en
+     * cada frame. En mobile conservamos el tamaño y el movimiento, pero
+     * dejamos que el WebP se dibuje sin filtros.
+     */
+    .mobile-light-photo {
+      filter: none !important;
+    }
   }
 
   /* Letras blancas con borde grueso, como los títulos del menú. */

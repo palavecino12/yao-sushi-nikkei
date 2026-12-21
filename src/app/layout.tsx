@@ -30,7 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-AR"
-      data-scroll-behavior="smooth"
       className={`${displayFont.variable} ${bodyFont.variable} antialiased`}
     >
       <body>

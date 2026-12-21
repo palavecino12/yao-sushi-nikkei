@@ -90,7 +90,7 @@ export function RollCard({
           fill
           sizes="(min-width: 1024px) 288px, 70vw"
           draggable={false}
-          className="z-10 scale-[1.35] object-contain drop-shadow-[0_16px_12px_rgba(18,13,12,0.3)]"
+          className="mobile-light-photo z-10 scale-[1.35] object-contain drop-shadow-[0_16px_12px_rgba(18,13,12,0.3)]"
         />
       </motion.div>
     </div>

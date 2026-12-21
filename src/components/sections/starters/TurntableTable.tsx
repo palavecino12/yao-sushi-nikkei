@@ -15,10 +15,10 @@ export function TurntableTable({ size }: TurntableTableProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 rounded-full shadow-[0_6px_8px_rgba(40,16,8,0.38),0_18px_22px_rgba(40,16,8,0.34),0_34px_40px_rgba(40,16,8,0.22)]"
+      className="pointer-events-none absolute inset-0 z-0 rounded-full"
     >
       <Image
-        src="/table/mesa.png"
+        src="/table/mesa.webp"
         alt=""
         fill
         sizes={`${Math.ceil(size)}px`}

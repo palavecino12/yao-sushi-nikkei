@@ -9,7 +9,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -54,13 +53,9 @@ export function TablesCarousel({
   const activeIndexRef = useRef(initialIndex);
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
-  // Las tablas acompañan el scroll con un leve retardo y se asientan suaves.
-  const smoothScrollX = useSpring(scrollX, {
-    stiffness: 120,
-    damping: 20,
-    mass: 0.6,
-  });
-  const cardScrollX = reduceMotion ? scrollX : smoothScrollX;
+  // El scroll nativo del carrusel debe ser también la posición visual. Un
+  // spring acá dejaba las tablas atrasadas respecto del dedo y del snap.
+  const cardScrollX = scrollX;
 
   // Cada tabla puede tener distinto ancho (sobre todo en mobile), así que las
   // posiciones de snap se miden y la animación usa un índice fraccional continuo.
@@ -131,12 +126,11 @@ export function TablesCarousel({
 
     // Al volver del armado el carrusel se monta con la tabla elegida ya centrada.
     // Saltamos los valores de scroll para que la tabla activa no arranque inclinada
-    // mientras el spring viaja desde 0 hasta su posición real.
+    // mientras la posición visual se actualiza.
     function centerOn(index: number) {
       const target = positionsRef.current[index] ?? 0;
       scroller!.scrollTo({ left: target, behavior: "instant" });
       scrollX.jump(target);
-      smoothScrollX.jump(target);
     }
 
     centerOn(activeIndexRef.current);
@@ -151,7 +145,7 @@ export function TablesCarousel({
     observer.observe(scroller);
 
     return () => observer.disconnect();
-  }, [layoutVersion, scrollX, smoothScrollX]);
+  }, [layoutVersion, scrollX]);
 
   useMotionValueEvent(scrollX, "change", (x) => {
     const index = nearestIndex(x);

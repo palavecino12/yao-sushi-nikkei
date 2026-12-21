@@ -118,7 +118,7 @@ export function StarterPlate({
             fill
             sizes={`${Math.ceil(plateSize)}px`}
             draggable={false}
-            className="pointer-events-none select-none object-contain [filter:contrast(1.06)_saturate(1.1)]"
+            className="mobile-light-photo pointer-events-none select-none object-contain [filter:contrast(1.06)_saturate(1.1)]"
           />
         </div>
       </motion.div>

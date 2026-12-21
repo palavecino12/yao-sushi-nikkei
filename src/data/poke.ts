@@ -3,14 +3,14 @@ export type PokeIngredient = {
   image: string;
 };
 
-export const pokeBase: PokeIngredient = { name: "Base de arroz", image: "/poke/arroz.png" };
+export const pokeBase: PokeIngredient = { name: "Base de arroz", image: "/poke/arroz.webp" };
 
 export const pokeIngredients: PokeIngredient[] = [
-  { name: "Langostinos", image: "/poke/langostino.png" },
-  { name: "Palta", image: "/poke/palta.png" },
-  { name: "Kanikama", image: "/poke/kanikama.png" },
-  { name: "Queso", image: "/poke/queso.png" },
-  { name: "Ceviche", image: "/poke/ceviche.png" },
-  { name: "Salmón", image: "/poke/salmon.png" },
-  { name: "Mango", image: "/poke/mango.png" },
+  { name: "Langostinos", image: "/poke/langostino.webp" },
+  { name: "Palta", image: "/poke/palta.webp" },
+  { name: "Kanikama", image: "/poke/kanikama.webp" },
+  { name: "Queso", image: "/poke/queso.webp" },
+  { name: "Ceviche", image: "/poke/ceviche.webp" },
+  { name: "Salmón", image: "/poke/salmon.webp" },
+  { name: "Mango", image: "/poke/mango.webp" },
 ];

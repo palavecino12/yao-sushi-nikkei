@@ -10,7 +10,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -27,13 +26,8 @@ export function PokeOrbit({ ingredients }: { ingredients: PokeIngredient[] }) {
   const ry = useMotionValue(0);
   const itemHeight = useMotionValue(1);
   const { scrollY } = useScroll({ container: scrollerRef });
-  // Los ingredientes acompañan el scroll con un leve retardo y se asientan suaves.
-  const smoothScrollY = useSpring(scrollY, {
-    stiffness: 180,
-    damping: 24,
-    mass: 0.4,
-  });
-  const orbitScrollY = reduceMotion ? scrollY : smoothScrollY;
+  // El scroll vertical interno también debe responder inmediatamente al dedo.
+  const orbitScrollY = scrollY;
   const progress = useTransform(() => {
     const height = itemHeight.get();
     return height > 0 ? orbitScrollY.get() / height : 0;

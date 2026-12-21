@@ -14,7 +14,7 @@ export function BranchesIntro() {
     <section
       id="sucursales"
       aria-label="Dónde encontrarnos"
-      className="screen-section"
+      className="screen-section branch-screen"
     >
       <div className="relative isolate flex min-h-full flex-col bg-vino pt-6 sm:pt-10">
         <Sparkles variant={1} />

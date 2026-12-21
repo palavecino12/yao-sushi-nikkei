@@ -33,7 +33,7 @@ export function Poke() {
           width={1024}
           height={1024}
           sizes="(min-width: 1024px) 520px, 74vw"
-          className="relative h-auto w-full [filter:contrast(1.06)_saturate(1.08)_drop-shadow(2px_12px_8px_rgba(128,0,0,0.25))_drop-shadow(0_26px_22px_rgba(128,0,0,0.18))]"
+          className="mobile-light-photo relative h-auto w-full [filter:contrast(1.06)_saturate(1.08)_drop-shadow(2px_12px_8px_rgba(128,0,0,0.25))_drop-shadow(0_26px_22px_rgba(128,0,0,0.18))]"
         />
       </div>
 

@@ -5,7 +5,7 @@ export type Roll = {
 
 // Fotos de rolls disponibles. Todavía no sabemos qué roll del menú muestra cada
 // una, así que las tarjetas las usan en ciclo hasta confirmar el mapeo real.
-export const rollPhotos = [1, 2, 3, 4, 5].map((n) => `/rolls/roll-${n}.png`);
+export const rollPhotos = [1, 2, 3, 4, 5].map((n) => `/rolls/roll-${n}.webp`);
 
 export const rolls: Roll[] = [
   { name: "Yao Mex", description: "Queso finlandia, kanikama y mango, coronado de doritos" },
@@ -28,12 +28,12 @@ export const hotRolls = [
   {
     name: "Hot Salmón",
     description: "Roll apanado de salmón grillado y queso finlandia",
-    image: "/rolls/hotroll-1.png",
+    image: "/rolls/hotroll-1.webp",
   },
   {
     name: "Hot Lango",
     description: "Roll apanado de langostino y queso finlandia",
-    image: "/rolls/hotroll-2.png",
+    image: "/rolls/hotroll-2.webp",
   },
 ];
 

@@ -9,7 +9,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -24,13 +23,9 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
   const activeIndexRef = useRef(0);
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
-  // Las tarjetas acompañan el scroll con un leve retardo y se asientan suaves.
-  const smoothScrollX = useSpring(scrollX, {
-    stiffness: 120,
-    damping: 20,
-    mass: 0.6,
-  });
-  const cardScrollX = reduceMotion ? scrollX : smoothScrollX;
+  // El gesto táctil ya tiene interpolación nativa. Seguir un spring agregaba
+  // retraso visual y hacía que las tarjetas terminaran después del snap.
+  const cardScrollX = scrollX;
 
   // Las posiciones de snap se miden para centrar la primera y la última aunque
   // el ancho visible cambie, y la animación usa un índice fraccional continuo.

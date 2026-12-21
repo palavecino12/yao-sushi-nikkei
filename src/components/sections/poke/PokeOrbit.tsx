@@ -29,9 +29,9 @@ export function PokeOrbit({ ingredients }: { ingredients: PokeIngredient[] }) {
   const { scrollY } = useScroll({ container: scrollerRef });
   // Los ingredientes acompañan el scroll con un leve retardo y se asientan suaves.
   const smoothScrollY = useSpring(scrollY, {
-    stiffness: 120,
-    damping: 22,
-    mass: 0.6,
+    stiffness: 180,
+    damping: 24,
+    mass: 0.4,
   });
   const orbitScrollY = reduceMotion ? scrollY : smoothScrollY;
   const progress = useTransform(() => {
@@ -176,7 +176,7 @@ function OrbitInfo({ ingredient }: { ingredient: PokeIngredient }) {
           duration: reduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="title-sticker text-3xl sm:text-4xl"
+        className="title-sticker title-sticker-light text-3xl drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-4xl"
       >
         {ingredient.name}
       </motion.h3>

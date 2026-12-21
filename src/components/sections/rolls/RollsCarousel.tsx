@@ -146,7 +146,7 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
   }
 
   return (
-    <div className="relative mt-1 w-full [--card-w:min(70vw,18rem)]">
+    <div className="relative mt-1 w-full [--card-w:min(70vw,18rem)] short:[--card-w:min(56vw,15rem)]">
       <div
         ref={scrollerRef}
         role="region"
@@ -154,7 +154,7 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
         aria-label="Rolls"
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory touch-pan-x select-none overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-10 pt-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isReady ? "opacity-100" : "opacity-0"}`}
+        className={`snap-x snap-mandatory touch-pan-x select-none overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-10 pt-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
       >
         <ul ref={listRef} className="flex w-max">
           {rolls.map((roll, index) => (
@@ -186,7 +186,7 @@ function RollInfo({ roll }: { roll: Roll }) {
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="mx-auto mt-0 flex min-h-32 max-w-xl justify-center px-4">
+    <div className="mx-auto mt-0 flex min-h-32 max-w-xl justify-center px-4 short:min-h-24">
       <motion.div
         key={roll.name}
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -197,8 +197,8 @@ function RollInfo({ roll }: { roll: Roll }) {
         }}
         className="flex flex-col items-center text-center"
       >
-        <h3 className="title-sticker text-4xl sm:text-5xl">{roll.name}</h3>
-        <p className="mt-3 text-sm sm:text-base">{roll.description}</p>
+        <h3 className="title-sticker text-4xl short:text-3xl sm:text-5xl">{roll.name}</h3>
+        <p className="mt-3 text-sm short:mt-2 short:text-xs sm:text-base">{roll.description}</p>
       </motion.div>
     </div>
   );

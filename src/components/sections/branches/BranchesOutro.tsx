@@ -9,7 +9,7 @@ import { Wave } from "@/components/ui/Wave";
 export function BranchesOutro() {
   return (
     <section aria-label="Ir al menú" className="screen-section">
-      <div className="relative isolate flex min-h-full flex-col">
+      <div className="relative isolate flex min-h-full flex-col pt-6 sm:pt-10">
         <Swirl />
         <Sparkles variant={2} />
 

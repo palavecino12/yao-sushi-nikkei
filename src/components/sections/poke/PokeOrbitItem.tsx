@@ -52,9 +52,9 @@ export function PokeOrbitItem({
   });
   const scale = useTransform(delta, (value) => {
     if (reduceMotion) return 1;
-    return 1 - Math.min(Math.abs(value), 1.4) * 0.22;
+    return 1 - Math.min(Math.abs(value), 1.4) * 0.16;
   });
-  const rotate = useTransform(delta, (value) => (reduceMotion ? 0 : value * 8));
+  const rotate = useTransform(delta, (value) => (reduceMotion ? 0 : value * 4));
 
   return (
     <motion.div
@@ -64,7 +64,7 @@ export function PokeOrbitItem({
       {/* Sombra de contacto suave debajo del ingrediente. */}
       <div
         aria-hidden
-        className="absolute bottom-[15%] left-1/2 h-[7%] w-[56%] -translate-x-1/2 rounded-[50%] bg-ink/20 blur-md"
+        className="absolute bottom-[15%] left-1/2 h-[7%] w-[56%] -translate-x-1/2 rounded-[50%] bg-ink/35 blur-sm"
       />
       <Image
         src={ingredient.image}
@@ -72,7 +72,7 @@ export function PokeOrbitItem({
         fill
         sizes="(min-width: 1024px) 176px, 34vw"
         draggable={false}
-        className="z-10 scale-[1.3] object-contain drop-shadow-[0_14px_10px_rgba(18,13,12,0.26)]"
+        className="z-10 scale-[1.3] object-contain [filter:drop-shadow(0_8px_4px_rgba(18,13,12,0.42))_drop-shadow(0_18px_14px_rgba(18,13,12,0.3))]"
       />
     </motion.div>
   );

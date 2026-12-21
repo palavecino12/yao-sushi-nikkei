@@ -13,7 +13,10 @@ type TurntableTableProps = {
  */
 export function TurntableTable({ size }: TurntableTableProps) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 rounded-full shadow-[0_14px_18px_rgba(18,13,12,0.35),0_28px_32px_rgba(18,13,12,0.22)]"
+    >
       <Image
         src="/table/mesa.png"
         alt=""

@@ -4,7 +4,7 @@ import { starters } from "@/data/starters";
 import { StartersTurntable } from "./StartersTurntable";
 
 // Máscara inferior con la misma ola que separa la sección: deja pasar la
-// mesa hasta la curva roja y la recorta con esa silueta.
+// mesa hasta la curva blanca y la recorta con esa silueta.
 const WAVE_MASK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${WAVE_VIEWBOX}' preserveAspectRatio='none'><path fill='white' d='${WAVE_PATH}'/></svg>`;
 const WAVE_MASK_IMAGE = `url("data:image/svg+xml,${encodeURIComponent(
   WAVE_MASK_SVG,
@@ -30,13 +30,14 @@ export function Starters() {
       style={bottomWaveMask}
       className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden [--wave-mask-height:1.5rem] sm:[--wave-mask-height:2.5rem]"
     >
-      <Wave className="shrink-0 rotate-180 text-bordo" />
+      {/* Franja blanca bajo la ola del header: deja el fondo blanco continuo hasta arriba. */}
+      <div aria-hidden="true" className="h-6 shrink-0 bg-white sm:h-10" />
       {/* El contenido queda por encima de la ola inferior para que la mesa
           pueda bajar hasta la curva y recortarse con la máscara. */}
-      <div className="relative z-10 min-h-0 flex-1 bg-bordo text-white">
+      <div className="relative z-10 min-h-0 flex-1 bg-white text-ink">
         <StartersTurntable starters={starters} />
       </div>
-      <Wave className="relative shrink-0 text-bordo" />
+      <Wave className="relative shrink-0 text-white" />
     </section>
   );
 }

@@ -37,6 +37,27 @@ export function LinkIcon({ className = "" }: IconProps) {
   );
 }
 
+/** Tenedor y cuchillo: ícono de los botones sticker del header. */
+export function CutleryIcon({ className = "" }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M6 3v5a3 3 0 0 0 6 0V3" />
+      <path d="M9 3v5" />
+      <path d="M9 11v10" />
+      <path d="M17 21V3c2.5 2.2 3 5 3 8.5V12h-3" />
+    </svg>
+  );
+}
+
 export function ChevronDownIcon({ className = "" }: IconProps) {
   return (
     <svg

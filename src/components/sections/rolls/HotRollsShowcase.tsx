@@ -24,8 +24,8 @@ export function HotRollsShowcase({ hotRolls }: HotRollsShowcaseProps) {
   }
 
   return (
-    <div className="mt-6">
-      <div className="relative mx-auto flex h-[min(62vw,18rem)] w-full max-w-lg items-center justify-center">
+    <div className="mt-4 short:mt-1 sm:mt-6">
+      <div className="relative mx-auto flex h-[min(62vw,18rem)] w-full max-w-lg items-center justify-center short:h-[min(52vw,14rem)]">
         {/* Aura roja tipo sombra detrás del roll activo, que aumenta y baja. */}
         <motion.div
           aria-hidden
@@ -39,7 +39,7 @@ export function HotRollsShowcase({ hotRolls }: HotRollsShowcaseProps) {
               ? undefined
               : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
           }
-          className="pointer-events-none absolute inset-0 z-0 m-auto size-[min(82vw,22rem)] rounded-full bg-[radial-gradient(circle,rgba(227,34,39,0.42)_0%,rgba(227,34,39,0.16)_48%,rgba(227,34,39,0)_72%)]"
+          className="pointer-events-none absolute inset-0 z-0 m-auto size-[min(82vw,22rem)] rounded-full bg-[radial-gradient(circle,rgba(227,34,39,0.42)_0%,rgba(227,34,39,0.16)_48%,rgba(227,34,39,0)_72%)] short:size-[min(70vw,18rem)]"
         />
 
         {!reduceMotion && <Steam />}
@@ -77,7 +77,7 @@ export function HotRollsShowcase({ hotRolls }: HotRollsShowcaseProps) {
                   : { type: "spring", stiffness: 260, damping: 22, mass: 0.7 }
               }
               style={{ zIndex: isActive ? 20 : 10 }}
-              className="absolute aspect-square w-[min(62vw,18rem)] cursor-pointer"
+              className="absolute aspect-square w-[min(62vw,18rem)] cursor-pointer short:w-[min(52vw,14rem)]"
             >
               {/* El activo tiene un vaivén suave; el padre maneja el intercambio. */}
               <motion.span
@@ -119,7 +119,7 @@ export function HotRollsShowcase({ hotRolls }: HotRollsShowcaseProps) {
       {/* Nombre y descripción del hot roll activo. */}
       <div
         aria-live="polite"
-        className="mx-auto mb-2 mt-3 flex min-h-28 max-w-md justify-center px-4 text-center"
+        className="mx-auto mb-2 mt-3 flex min-h-28 max-w-md justify-center px-4 text-center short:min-h-24"
       >
         <motion.div
           key={active.name}
@@ -130,10 +130,10 @@ export function HotRollsShowcase({ hotRolls }: HotRollsShowcaseProps) {
             ease: [0.22, 1, 0.36, 1],
           }}
         >
-          <h4 className="font-display text-3xl uppercase text-bordo sm:text-4xl">
+          <h4 className="font-display text-3xl uppercase text-bordo short:text-2xl sm:text-4xl">
             {active.name}
           </h4>
-          <p className="mx-auto mt-2 max-w-72 text-sm sm:text-base">
+          <p className="mx-auto mt-2 max-w-72 text-sm short:mt-1 short:text-xs sm:text-base">
             {active.description}
           </p>
         </motion.div>

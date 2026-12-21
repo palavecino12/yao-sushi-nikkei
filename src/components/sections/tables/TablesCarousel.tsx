@@ -39,6 +39,7 @@ export function TablesCarousel({
 }: TablesCarouselProps) {
   const isCustom = variant === "custom";
   const carouselLabel = isCustom ? "Tablas para armar" : "Tablas combinadas del día";
+
   const isLeaving = leavingPieces !== null;
   const reduceMotion = useReducedMotion();
   const initialIndex = Math.max(
@@ -177,7 +178,7 @@ export function TablesCarousel({
   }
 
   return (
-    <div className="relative z-10 mt-2 w-full [--card-w:min(62vw,16rem)]">
+    <div className="relative z-10 mt-1 w-full [--card-w:min(62vw,16rem)] short:mt-0 sm:mt-2">
       <div
         ref={scrollerRef}
         data-carousel-scroller
@@ -186,14 +187,14 @@ export function TablesCarousel({
         aria-label={carouselLabel}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 ${
           isReady ? "opacity-100" : "opacity-0"
         } ${
           // Al volver del armado la tabla baja desde arriba: extendemos el área
           // de recorte del scroller para que no la corte en su borde superior.
           isCustom && returning
             ? "-mt-[100svh] pt-[calc(100svh+1rem)]"
-            : "pt-4"
+            : "pt-3 short:pt-2 sm:pt-4"
         }`}
       >
         {/* En mobile cada tabla ocupa su ancho real y el gap es menor; el padding lateral se mide en JS. */}
@@ -241,6 +242,7 @@ export function TablesCarousel({
                       : undefined
                   }
                   returnFromHorizontal={returning && index === activeIndex}
+                  contentKey={variant}
                 />
               ) : (
                 <TableCard
@@ -249,6 +251,7 @@ export function TablesCarousel({
                   progress={progress}
                   isActive={index === activeIndex}
                   onSelect={() => goTo(index)}
+                  contentKey={variant}
                 />
               )}
             </motion.li>
@@ -275,7 +278,7 @@ function TableInfo({
   const price = isCustom ? table.customPrice : table.dailyPrice;
 
   return (
-    <div className="mx-auto mt-3 flex min-h-28 max-w-xl justify-center">
+    <div className="mx-auto mt-3 flex min-h-28 max-w-xl justify-center short:mt-2 short:min-h-24">
       <motion.div
         key={`${variant}-${table.pieces}`}
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -287,20 +290,12 @@ function TableInfo({
         className="flex flex-col items-center text-center"
       >
         <p className="flex items-baseline gap-2 leading-none">
-          <span
-            className={`title-sticker text-5xl sm:text-6xl ${
-              isCustom ? "" : "title-sticker-light"
-            }`}
-          >
+          <span className="title-sticker title-sticker-light text-5xl short:text-4xl sm:text-6xl">
             {table.pieces}
           </span>
-          <span className="font-display text-2xl">piezas</span>
+          <span className="font-display text-2xl short:text-xl">piezas</span>
         </p>
-        <p
-          className={`mt-2 rounded-full bg-white px-5 py-1 font-display text-2xl leading-tight text-bordo sm:text-3xl ${
-            isCustom ? "border-2 border-bordo" : ""
-          }`}
-        >
+        <p className="mt-2 rounded-full border-2 border-bordo bg-white px-5 py-1 font-display text-2xl leading-tight text-bordo short:mt-1.5 short:py-0.5 short:text-xl sm:text-3xl">
           {formatPrice(price)}
         </p>
       </motion.div>

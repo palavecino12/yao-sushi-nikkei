@@ -10,11 +10,11 @@
         template.tsx       Animación de entrada al cambiar de página
         globals.css        Colores de marca, estilos base y animaciones
       components/
-        layout/            Header (portada / interior con flechita), nav, footer
+        layout/            Header (marca + botón Sucursales o Menú), nav, footer
         motion/            Configuración global de Motion (montada en layout) y Reveal
         sections/          Una carpeta por apartado:
           hero/            Hero (logo, título, botones, nubes y paisaje)
-          tables/          Tables.tsx, CustomTables.tsx, TablesCarousel.tsx, TableCard.tsx
+          tables/          Tables.tsx, TablesExperience.tsx, TablesCarousel.tsx, TableCard.tsx
           rolls/
           poke/
           starters/
@@ -32,7 +32,7 @@
 2. `components/sections/hero/Hero.tsx` y `components/layout/SiteHeader.tsx`
 3. `data/branches.ts` y `components/sections/branches/BranchActions.tsx`
 4. `data/tables.ts` y `components/ui/PriceList.tsx`
-5. `components/sections/tables/Tables.tsx` y `TablesCarousel.tsx`
+5. `components/sections/tables/Tables.tsx`, `TablesExperience.tsx` y `TablesCarousel.tsx`
 6. `components/layout/DesktopNav.tsx`
 
 ## Conceptos
@@ -44,9 +44,10 @@ comparte desde el layout; el footer se incluye en las páginas que lo necesitan.
 `/menu` se redirige a `/` desde `next.config.ts` (`redirects`), para que los links ya
 compartidos no se rompan.
 
-`SiteHeader` cambia según la ruta: en `/` muestra la marca y el botón `Sucursales` (siempre
-visible, también en mobile; en desktop se suma el link `Menú`); en `/sucursales` no hay
-navegación, solo la flechita `←` para volver a `/` y la marca YAO.
+`SiteHeader` muestra siempre la marca (link a `/`). En `/` suma el botón `Sucursales` (siempre
+visible, también en mobile; en desktop se agrega el link `Menú`); en `/sucursales` el botón
+pasa a ser `Menú` (`/#tablas`) y el link de desktop no se repite. Ambos botones comparten el
+estilo sticker (`.sticker-button`).
 
 ### Server Components y Client Components
 En `app/`, todo componente es de servidor salvo que se indique lo contrario. Se convierte en
@@ -82,8 +83,8 @@ desplazamiento suave.
 `Hero` centra logo, título y botones en el espacio libre. El paisaje (`Landscape`) es el fondo:
 va anclado al pie, detrás del contenido, y se sale por los costados (`170vw` en mobile,
 `145vw` en tablet y `110vw` en desktop), recortado por el `overflow-hidden` de la sección. Las
-nubes van en la misma capa de fondo, cerca de las pagodas, y usan `.hero-cloud` para moverse en
-línea recta y más lento (solo con movimiento activo).
+nubes van en la misma capa de fondo, cerca de las pagodas, y usan `.hero-cloud` para mecerse
+despacio en su lugar (solo con movimiento activo).
 
 ### Pantallas de sucursales
 `/sucursales` copia el look de las historias de Instagram: una intro “¿Dónde encontrarnos?”,

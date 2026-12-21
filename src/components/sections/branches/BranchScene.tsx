@@ -29,7 +29,7 @@ export function BranchScene({ branch, index, total }: BranchSceneProps) {
       className="screen-section"
     >
       {/* `isolate` encierra el fondo (z negativo) dentro de este bloque. */}
-      <div className="relative isolate flex min-h-full items-center justify-center px-4 py-5 sm:px-8 sm:py-8 short:py-3">
+      <div className="relative isolate flex min-h-full items-center justify-center px-4 pb-5 pt-11 short:pb-3 short:pt-12 sm:px-8 sm:pb-8 sm:pt-16">
         <Swirl flip={index % 2 === 1} />
         <Sparkles variant={(index % 3) as 0 | 1 | 2} />
 

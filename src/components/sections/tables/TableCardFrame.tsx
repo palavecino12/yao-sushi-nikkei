@@ -22,6 +22,7 @@ type TableCardFrameProps = {
   heightPercent: number; // alto relativo de la tabla dentro de la tarjeta (0 a 1)
   layoutId?: string;
   returnFromHorizontal?: boolean; // vuelve del armado: rota y baja a la vez
+  contentKey?: string; // al cambiar, el contenido (combinada / vacía) hace crossfade
   children: ReactNode;
 };
 
@@ -39,6 +40,7 @@ export function TableCardFrame({
   heightPercent,
   layoutId,
   returnFromHorizontal = false,
+  contentKey,
   children,
 }: TableCardFrameProps) {
   const reduceMotion = useReducedMotion();
@@ -139,7 +141,7 @@ export function TableCardFrame({
       role={onActivate ? "button" : undefined}
       tabIndex={onActivate ? (isActive ? 0 : -1) : undefined}
       aria-label={onActivate && isActive ? "Armar esta tabla" : undefined}
-      className={`flex h-[min(41svh,23rem)] w-fit items-end justify-center sm:w-full ${
+      className={`flex h-[min(38svh,23rem)] w-fit items-end justify-center short:h-[min(32svh,19rem)] sm:w-full ${
         isActive && !onActivate ? "" : "cursor-pointer"
       }`}
     >
@@ -159,7 +161,19 @@ export function TableCardFrame({
         }}
         className={`relative shrink-0 overflow-hidden rounded-xl shadow-xl shadow-black/40 ${shape}`}
       >
-        {children}
+        {contentKey ? (
+          <motion.div
+            key={contentKey}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: reduceMotion ? 0.15 : 0.28, ease: EASE }}
+            className="absolute inset-0"
+          >
+            {children}
+          </motion.div>
+        ) : (
+          children
+        )}
       </motion.div>
     </div>
   );

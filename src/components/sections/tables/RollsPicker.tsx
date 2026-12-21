@@ -207,7 +207,7 @@ export function RollsPicker({
   }
 
   return (
-    <div className="relative mt-3 w-full">
+    <div className="relative mt-3 w-full text-ink">
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { x: "100%", opacity: 0 }}
         animate={

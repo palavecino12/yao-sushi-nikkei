@@ -88,12 +88,12 @@ src/
     template.tsx        animación de entrada al navegar
     globals.css         tokens de marca, estilos base, animaciones y utilidades
   components/
-    layout/             SiteHeader (portada / interior con flechita), SiteFooter,
+    layout/             SiteHeader (marca + botón Sucursales o Menú), SiteFooter,
                         DesktopNav
     motion/             MotionProvider (MotionConfig montado en layout) y Reveal (entrada al verse)
     sections/           una carpeta por apartado:
       hero/             Hero (logo, título, botones, nubes y paisaje)
-      tables/           Tables, CustomTables, TablesCarousel, TableCard
+      tables/           Tables, TablesExperience, TablesCarousel, TableCard
       rolls/
       poke/
       starters/
@@ -121,12 +121,13 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
 1. **`/` — Portada y carta**: una sola página con scroll-snap, una pantalla por apartado:
    1. `Hero` — logo, título y paisaje al pie con las nubes cerca, más una indicación sutil
       (“Deslizá y mirá el menú” con chevron) que lleva a `#tablas`.
-   2. `Tablas` — `id="tablas"` (tablas combinadas del día, con carrusel)
-   3. `Tablas para armar` — `id="tablas-armadas"` (lista de precios)
-   4. `Rolls` — `id="rolls"`
-   5. `Yao Poke` — `id="poke"`
-   6. `Entradas` — `id="entradas"`
-   7. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
+   2. `Tablas` — `id="tablas"`: un apartado con selector **Combinada** / **Para armar**, carrusel
+      compartido y armado inline de la tabla.
+   3. `Rolls` — `id="rolls"`: pestañas **Rolls** / **Hot Rolls** con el carrusel o el showcase según
+      el modo y las salsas adicionales abajo.
+   4. `Yao Poke` — `id="poke"`
+   5. `Entradas` — `id="entradas"`
+   6. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
    `/menu` ya no es una página: `next.config.ts` la redirige a `/`.
 2. **`/sucursales` — Sucursales**: pantallas de alto completo con el look de las historias de
    Instagram (fondo remolino, estrellitas doradas, tarjetas rojas con el gato a caballo del
@@ -140,11 +141,11 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
 
 Header:
 
-- En la **portada**, `SiteHeader` muestra la marca (link a `/`) y el botón **Sucursales**
-  (pastilla blanca con pin, siempre visible, también en mobile) que lleva a `/sucursales`. En
-  desktop suma el link `Menú` (`/#tablas`).
-- En **`/sucursales`** el header no tiene navegación: solo una flechita `←` para volver a `/`
-  (con `aria-label="Volver al inicio"`) y la marca YAO sin link.
+- `SiteHeader` muestra siempre la marca (link a `/`). En la **portada** agrega el botón
+  **Sucursales** (con pin, siempre visible, también en mobile) que lleva a `/sucursales`; en
+  desktop suma el link `Menú` (`/#tablas`). En **`/sucursales`** el botón pasa a ser **Menú**
+  (`/#tablas`) y el link de desktop no se repite. Los dos botones comparten el estilo sticker
+  (`.sticker-button`: Lilita, borde bordó y sombra dura).
 
 Reglas de esta etapa:
 
@@ -157,7 +158,7 @@ Reglas de esta etapa:
 - La portada centra el bloque principal (logo, título e indicación de scroll) y usa el paisaje como fondo
   al pie: va detrás del contenido y se sale por los costados (`170vw` mobile, `145vw` tablet,
   `110vw` desktop), recortado por la sección. Las nubes van en esa misma capa cerca del paisaje
-  y se mueven en línea recta y lento (`.hero-cloud`, solo con movimiento activo).
+  y se mecen despacio en su lugar (`.hero-cloud`, solo con movimiento activo).
 - El scroll vertical con snap aplica **a la carta y a `/sucursales`**:
   `html:has(.menu-snap, .sucursales-snap)` activa `scroll-snap-type: y mandatory` y
   `.menu-snap > section` / `.sucursales-snap > section` definen `scroll-snap-align: start` /
@@ -167,10 +168,17 @@ Reglas de esta etapa:
   `globals.css`) para compactarse en celulares bajitos y evitar scroll interno.
 - Las secciones más altas que una pantalla usan `.screen-section` / `.screen-scroll` para
   tener scroll interno sin mostrar barra; las secciones cortas se centran y no scrollean.
-- La sección de Tablas combinadas no tiene scroll vertical y el carrusel es full-bleed (ocupa
-  todo el ancho de la pantalla). El carrusel horizontal usa scroll nativo con
-  `scroll-snap` y Motion para suavizar escala/opacidad/giro; la información de la tabla activa
-  se anima aparte con una entrada simple.
+- El apartado de Tablas agrupa los dos modos en una sola pantalla (`#tablas`) y elige entre
+  **Combinada** y **Para armar** con un selector animado; el carrusel es full-bleed (ocupa todo
+  el ancho), conserva la tabla activa al cambiar de modo y usa scroll nativo con `scroll-snap` y
+  Motion para suavizar escala/opacidad/giro; la información de la tabla activa se anima aparte.
+  Las olas quedan fijas y el contenido central usa `.screen-scroll` como respaldo para pantallas
+  bajitas y para el armado. Al tocar la tabla activa en modo Para armar se abre el armado
+  inline; al confirmar o cancelar se vuelve a la misma tabla con la animación de retorno.
+- El apartado de Rolls mantiene el fondo papel y cambia entre **Rolls** y **Hot Rolls** con
+  pestañas que son los propios títulos: la activa lleva el sticker y la pastilla se desliza con
+  `layoutId`; el contenido sale y entra con un fade/desplazamiento direccional. Las salsas
+  adicionales quedan siempre abajo.
 
 ## Animaciones y experiencia
 
@@ -236,8 +244,6 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
   un mensaje de WhatsApp con el detalle y se envía al número de esa sucursal (sin pasarela de
   pago en este alcance). Hoy cada sucursal ya tiene su botón de WhatsApp directo.
 - **Sucursales**: sumar horarios, fotos y (si hace falta) una página por sucursal.
-- **Armado interactivo de tablas**: hoy existe la lista de precios "Tablas para armar"; falta
-  el armado/personalización interactiva como etapa posterior.
 
 ## Pendientes conocidos
 

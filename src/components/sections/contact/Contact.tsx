@@ -6,7 +6,7 @@ import { site } from "@/data/site";
 
 export function Contact() {
   return (
-    <section id="contacto" className="screen-section border-t-4 border-bordo px-4 text-center">
+    <section id="contacto" className="screen-section px-4 pt-6 text-center sm:pt-10">
       <div className="mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center py-10">
         <Image src="/images/brand/logo-vtracer-color.svg" alt="" width={640} height={500} className="mx-auto w-48" />
         <SectionTitle className="mt-4">

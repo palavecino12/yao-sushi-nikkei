@@ -2,7 +2,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ChevronDownIcon, PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
 import { Sparkles } from "@/components/ui/Sparkles";
-import { Wave } from "@/components/ui/Wave";
 import { branches } from "@/data/branches";
 
 /**
@@ -17,8 +16,7 @@ export function BranchesIntro() {
       aria-label="Dónde encontrarnos"
       className="screen-section"
     >
-      <div className="relative isolate flex min-h-full flex-col bg-vino">
-        <Wave className="relative z-20 shrink-0 text-bordo" />
+      <div className="relative isolate flex min-h-full flex-col bg-vino pt-6 sm:pt-10">
         <Sparkles variant={1} />
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 text-center">

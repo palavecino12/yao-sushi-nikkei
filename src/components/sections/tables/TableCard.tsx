@@ -11,6 +11,7 @@ type TableCardProps = {
   progress: MotionValue<number>; // índice fraccional continuo del carrusel
   isActive: boolean;
   onSelect: () => void;
+  contentKey?: string;
 };
 
 export function TableCard({
@@ -19,6 +20,7 @@ export function TableCard({
   progress,
   isActive,
   onSelect,
+  contentKey,
 }: TableCardProps) {
   // La tabla de 15 es más angosta que las demás.
   const shape = table.pieces === 15 ? "aspect-[48/100]" : "aspect-[63/100]";
@@ -31,6 +33,7 @@ export function TableCard({
       onSelect={onSelect}
       shape={shape}
       heightPercent={table.photoScale}
+      contentKey={contentKey}
     >
       {/* Las fotos tienen mucho margen: la caja recorta a la forma de la tabla. */}
       <Image

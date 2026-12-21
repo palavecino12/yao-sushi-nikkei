@@ -349,7 +349,7 @@ export function CustomTableBuilder({
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.25,
           ease: EASE,
         }}
-        className="title-sticker px-4 text-3xl sm:text-4xl"
+        className="title-sticker title-sticker-light px-4 text-3xl sm:text-4xl"
       >
         Armá tu tabla
       </motion.h2>
@@ -399,7 +399,7 @@ export function CustomTableBuilder({
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.35,
           ease: EASE,
         }}
-        className="mt-4 flex items-baseline justify-center gap-1 font-display text-3xl leading-none text-bordo"
+        className="mt-4 flex items-baseline justify-center gap-1 font-display text-3xl leading-none text-white"
       >
         <motion.span
           initial={reduceMotion ? false : { opacity: 0 }}
@@ -456,7 +456,7 @@ export function CustomTableBuilder({
               animate={{ opacity: isClosing ? 0 : 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
               transition={{ duration: reduceMotion ? 0 : 0.3 }}
-              className="button-solid cursor-pointer font-display text-xl disabled:cursor-default"
+              className="button-pill cursor-pointer font-display text-xl disabled:cursor-default"
             >
               Confirmar tabla
             </motion.button>

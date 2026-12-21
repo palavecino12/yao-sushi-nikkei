@@ -77,7 +77,7 @@ export function StarterPlate({
     >
       <motion.div
         style={{ scale, rotate: counterRotation }}
-        className="relative size-full rounded-full shadow-[0_12px_20px_rgba(0,0,0,0.45)]"
+        className="relative size-full rounded-full shadow-[0_6px_5px_rgba(18,13,12,0.28),0_18px_24px_rgba(18,13,12,0.38)]"
       >
         <div
           className="absolute"

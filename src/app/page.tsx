@@ -4,7 +4,6 @@ import { Hero } from "@/components/sections/hero/Hero";
 import { Poke } from "@/components/sections/poke/Poke";
 import { Rolls } from "@/components/sections/rolls/Rolls";
 import { Starters } from "@/components/sections/starters/Starters";
-import { CustomTables } from "@/components/sections/tables/CustomTables";
 import { Tables } from "@/components/sections/tables/Tables";
 
 // Portada: el inicio y, al seguir bajando, la carta completa (una pantalla por apartado).
@@ -16,7 +15,6 @@ export default function Home() {
       <main className="menu-snap">
         <Hero />
         <Tables />
-        <CustomTables />
         <Rolls />
         <Poke />
         <Starters />

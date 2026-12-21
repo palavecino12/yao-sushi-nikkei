@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { mainNav } from "@/data/navigation";
+import { mainNav, type HeaderSurface } from "@/data/navigation";
 
 // Navegación de la portada (solo desktop). En `/sucursales` el header muestra
-// solamente la flechita para volver al inicio.
-export function DesktopNav() {
+// solamente el botón para volver al menú.
+export function DesktopNav({ surface }: { surface: HeaderSurface }) {
   return (
     <nav aria-label="Principal" className="hidden lg:block">
       <ul className="flex gap-1">
@@ -11,7 +11,11 @@ export function DesktopNav() {
           <li key={item.href}>
             <Link
               href={item.href}
-              className="block rounded-full px-4 py-2 text-sm font-medium hover:bg-white hover:text-bordo"
+              className={`block rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                surface === "claro"
+                  ? "hover:bg-bordo hover:text-white"
+                  : "hover:bg-white hover:text-bordo"
+              }`}
             >
               {item.label}
             </Link>

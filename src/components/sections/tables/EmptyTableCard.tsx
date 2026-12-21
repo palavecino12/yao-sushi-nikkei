@@ -15,6 +15,7 @@ type EmptyTableCardProps = {
   filled?: Record<number, string>; // índice de lugar -> imagen del roll
   layoutId?: string;
   returnFromHorizontal?: boolean;
+  contentKey?: string;
 };
 
 /** Tarjeta de tabla para armar: misma animación que las combinadas. */
@@ -28,6 +29,7 @@ export function EmptyTableCard({
   filled,
   layoutId,
   returnFromHorizontal,
+  contentKey,
 }: EmptyTableCardProps) {
   // La tabla de 15 es más angosta que las demás.
   const shape = table.pieces === 15 ? "aspect-[48/100]" : "aspect-[63/100]";
@@ -43,6 +45,7 @@ export function EmptyTableCard({
       heightPercent={table.photoScale}
       layoutId={layoutId}
       returnFromHorizontal={returnFromHorizontal}
+      contentKey={contentKey}
     >
       <TableBoard pieces={table.pieces} image={table.emptyImage} filled={filled} />
     </TableCardFrame>

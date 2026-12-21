@@ -1,21 +1,14 @@
-import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Wave } from "@/components/ui/Wave";
-import { combinedTableInfo, sushiTables } from "@/data/tables";
-import { TablesCarousel } from "./TablesCarousel";
+import { TablesExperience } from "./TablesExperience";
 
+/** Apartado único de tablas: combinadas del día o para armar, con el armado inline. */
 export function Tables() {
   return (
     <section id="tablas" className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
-      <Wave className="shrink-0 rotate-180 text-bordo" />
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-bordo py-4 text-center text-white">
-        <div className="px-4">
-          <SectionTitle className="title-sticker-light">Tablas combinadas del día</SectionTitle>
-          <p className="mx-auto mt-2 max-w-md text-sm sm:text-base">
-            {combinedTableInfo.description}
-          </p>
-        </div>
-
-        <TablesCarousel tables={sushiTables} />
+      {/* Franja bordó bajo la ola del header: deja el fondo rojo continuo hasta arriba. */}
+      <div aria-hidden="true" className="h-6 shrink-0 bg-bordo sm:h-10" />
+      <div className="screen-scroll flex min-h-0 flex-1 flex-col bg-bordo text-center text-white">
+        <TablesExperience />
       </div>
       <Wave className="shrink-0 text-bordo" />
     </section>

@@ -52,9 +52,9 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const NAME_CLASS =
-  "title-sticker title-sticker-light text-[1.65rem] leading-[1.05] sm:text-3xl lg:text-[2rem]";
+  "title-sticker text-[1.65rem] leading-[1.05] drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-3xl lg:text-[2rem]";
 const PRICE_CLASS =
-  "mt-1.5 rounded-full bg-white px-4 py-0.5 font-display text-xl leading-tight text-bordo sm:text-2xl";
+  "mt-1.5 rounded-full bg-bordo px-4 py-0.5 font-display text-xl leading-tight text-white shadow-[3px_3px_0_0_var(--color-ink)] sm:text-2xl";
 
 type DragState = {
   pointerId: number;
@@ -408,7 +408,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
       >
         <div ref={titleRef} className="shrink-0">
           <SectionTitle
-            className={`title-sticker-light ${isRowLayout ? "text-left" : "text-center"}`}
+            className={`drop-shadow-[0_4px_0_rgba(18,13,12,1)] ${isRowLayout ? "text-left" : "text-center"}`}
           >
             Entradas
           </SectionTitle>

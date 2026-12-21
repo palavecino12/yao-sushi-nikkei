@@ -7,21 +7,22 @@
         layout.tsx         Lo que se repite en todas las páginas: <html>, fuentes, header y providers
         page.tsx           Portada "/": una pantalla sin scroll con dos accesos
         menu/page.tsx      Carta "/menu": ordena las secciones con scroll-snap
-        sucursales/page.tsx Sucursales "/sucursales": tarjetas, WhatsApp y mapa
+        sucursales/page.tsx Sucursales "/sucursales": una pantalla por sucursal con scroll-snap
         template.tsx       Animación de entrada al cambiar de página
         globals.css        Colores de marca, estilos base y animaciones
       components/
         layout/            Header (portada / interior con flechita), nav, footer
-        motion/            Configuración global de Motion (montada en layout)
+        motion/            Configuración global de Motion (montada en layout) y Reveal
         sections/          Una carpeta por apartado:
           hero/            Hero (logo, título, botones, nubes y paisaje)
           tables/          Tables.tsx, CustomTables.tsx, TablesCarousel.tsx, TableCard.tsx
           rolls/
           poke/
           starters/
-          branches/        Branches.tsx, BranchCard.tsx, BranchActions.tsx
+          branches/        Branches, BranchesIntro, BranchScene, BranchActions, BranchesOutro
           contact/
-        ui/                Piezas reutilizables: título, onda, nube, paisaje, lista de precios
+        ui/                Piezas reutilizables: título, onda, nube, paisaje, lista de precios,
+                           remolino, estrellitas, gato con aro e íconos
       data/                Contenido: productos, precios, sucursales, enlaces
       lib/                 Funciones sin interfaz (formatear precios, links de WhatsApp)
       fonts/               Tipografías (Lilita One y Poppins, licencia OFL)
@@ -61,9 +62,10 @@ Como las páginas no dependen de cada visitante, `npm run build` las genera una 
 (aparece con el símbolo ○). Si cambiás un precio o una sucursal, hay que volver a desplegar.
 
 ### Scroll por pantallas
-Solo la carta (`/menu`) usa `scroll-snap-type: y mandatory`. Se activa con
-`html:has(.menu-snap)` y las secciones hijas de `<main className="menu-snap">` llevan
-`scroll-snap-align: start`. La portada no scrollea y `/sucursales` scrollea normal.
+La carta (`/menu`) y las sucursales (`/sucursales`) usan `scroll-snap-type: y mandatory`. Se
+activa con `html:has(.menu-snap, .sucursales-snap)` y las secciones hijas de
+`<main className="menu-snap">` o `<main className="sucursales-snap">` llevan
+`scroll-snap-align: start`. La portada no scrollea.
 
 ### next/image
 - Genera tamaños más livianos según el dispositivo. Los PNG originales no se modifican.
@@ -84,10 +86,22 @@ va anclado al pie, detrás del contenido, y se sale por los costados (`170vw` en
 nubes van en la misma capa de fondo, cerca de las pagodas, y usan `.hero-cloud` para moverse en
 línea recta y más lento (solo con movimiento activo).
 
-### Mapa de sucursales
-Cada tarjeta muestra primero un iframe de Google Maps con `output=embed` (carga diferida con
-`loading="lazy"`), después el título de la sucursal y los datos, y al final las acciones:
-WhatsApp y “Ver en Maps”, que abre el enlace propio de cada sucursal en una pestaña nueva.
+### Pantallas de sucursales
+`/sucursales` copia el look de las historias de Instagram: una intro “¿Dónde encontrarnos?”,
+una pantalla por sucursal y un cierre hacia el menú.
+
+- La barra negra de la intro es un índice: cada columna es un `<a href="#slug">` que lleva a la
+  `<section id="slug">` de esa sucursal (el `slug` sale de `data/branches.ts`). Es un ancla de
+  la misma página, por eso se usa `<a>` y no `<Link>`.
+- Cada pantalla muestra el título, la dirección, los servicios y un iframe de Google Maps con
+  `output=embed` (carga diferida con `loading="lazy"`), y al final las acciones: WhatsApp y
+  “Ver en Maps”, que abre el enlace propio de cada sucursal en una pestaña nueva.
+- El orden de las pantallas es el orden del arreglo en `data/branches.ts`.
+- `Swirl` (fondo) y `Sparkles` (estrellitas) son componentes de servidor: solo dibujan SVG y
+  el titilar es CSS puro (`.twinkle`). `Reveal` es el único Client Component nuevo: usa Motion
+  para que cada tarjeta suba y aparezca al verse.
+- `short:` es una variante propia de Tailwind (ver `@custom-variant` en `globals.css`): aplica
+  estilos solo en pantallas de menos de 44rem de alto, para que todo entre sin scroll interno.
 
 ### next/font
 `next/font/local` sirve las tipografías desde el propio proyecto y crea una variable CSS.
@@ -104,6 +118,7 @@ No hay `tailwind.config`: los colores se declaran en `@theme` dentro de `globals
 | Cambiar un precio o un roll | `data/` |
 | Cambiar dirección, WhatsApp o link de Maps de una sucursal | `data/branches.ts` |
 | Cargar Instagram | `data/site.ts` |
+| Cambiar el fondo, las estrellitas o el gato de las pantallas de sucursales | `components/ui/Swirl.tsx`, `Sparkles.tsx` y `LogoBadge.tsx` |
 | Cambiar la fuente de títulos | el bloque `displayFont` en `app/layout.tsx` |
 | Cambiar un color de marca | `@theme` en `app/globals.css` |
 | Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `components/sections/hero/Hero.tsx` y `.hero-cloud` en `app/globals.css` |

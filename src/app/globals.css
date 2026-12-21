@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Celulares bajitos (o apaisados): variante `short:` para compactar pantallas de alto fijo. */
+@custom-variant short (@media (max-height: 44rem));
+
 /* Colores y tipografías de la marca: generan clases como `bg-bordo` o `font-display`. */
 @theme inline {
   --color-bordo: #800000;
@@ -7,6 +10,11 @@
   --color-paper: #f1f1f0;
   --color-blush: #f4dfe0;
   --color-ink: #120d0c;
+  /* Colores de las historias de Instagram (sucursales): tarjeta, remolino, fondo del mapa y estrellitas. */
+  --color-fuego: #ff3131;
+  --color-granate: #a30606;
+  --color-vino: #570006;
+  --color-oro: #8a4a10;
   --font-display: var(--font-lilita), sans-serif;
   --font-sans: var(--font-poppins), sans-serif;
 }
@@ -17,13 +25,14 @@
     scroll-padding-top: 4rem; /* alto del header fijo */
   }
 
-  /* Solo la carta (`/menu`) scrollea de a una pantalla por vez. */
-  html:has(.menu-snap) {
+  /* La carta (`/menu`) y las sucursales (`/sucursales`) scrollean de a una pantalla por vez. */
+  html:has(.menu-snap, .sucursales-snap) {
     scroll-snap-type: y mandatory;
   }
 
-  /* Cada apartado de la carta ocupa una pantalla y el scroll cae justo en su inicio. */
-  .menu-snap > section {
+  /* Cada apartado ocupa una pantalla y el scroll cae justo en su inicio. */
+  .menu-snap > section,
+  .sucursales-snap > section {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -74,6 +83,59 @@
   /* Variante para fondos bordó: el borde pasa a ser negro para que se vea. */
   .title-sticker-light {
     -webkit-text-stroke-color: var(--color-ink);
+  }
+
+  /* Variantes de título de las historias: letra negra o roja con borde blanco. */
+  .title-sticker-ink {
+    color: var(--color-ink);
+    -webkit-text-stroke-color: #fff;
+  }
+
+  .title-sticker-sol {
+    color: var(--color-sol);
+    -webkit-text-stroke-color: #fff;
+  }
+
+  /* Líneas finas horizontales encima del fondo, como la textura de las historias. */
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.14) 0 1px,
+      transparent 1px 3px
+    );
+  }
+
+  /* Botones "pastilla" con ícono, como el "reserva ahora" de las historias. */
+  .button-pill,
+  .button-pill-ink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    border-radius: 1rem;
+    padding: 0.7rem 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+    transition:
+      transform 0.15s ease-out,
+      box-shadow 0.15s ease-out;
+  }
+
+  .button-pill {
+    background: var(--color-blush);
+    color: var(--color-bordo);
+  }
+
+  .button-pill-ink {
+    background: var(--color-ink);
+    color: #fff;
+    box-shadow: 4px 4px 0 0 var(--color-vino);
   }
 
   .button-solid,
@@ -145,6 +207,40 @@
       transform: translate3d(var(--rise-to-x), var(--rise-to-y), 0)
         rotate(var(--rise-to-rotate)) scale(var(--rise-to-scale));
     }
+  }
+
+  /* Estrellitas de las historias: titilan y cada una arranca en un momento distinto. */
+  .twinkle {
+    animation: twinkle 3.4s ease-in-out infinite;
+    animation-delay: var(--twinkle-delay, 0s);
+  }
+
+  /* El gato y el pin "flotan" apenas, sin salirse de su lugar. */
+  .bob {
+    animation: bob 3.6s ease-in-out infinite alternate;
+  }
+
+  /* Las pastillas se levantan al pasar el mouse o tocarlas. */
+  .button-pill:hover,
+  .button-pill-ink:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-ink);
+  }
+
+  .button-pill:active,
+  .button-pill-ink:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--color-ink);
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% { opacity: 0.35; scale: 0.85; }
+    50% { opacity: 1; scale: 1.1; }
+  }
+
+  @keyframes bob {
+    to { translate: 0 -0.6rem; rotate: 4deg; }
   }
 
   @keyframes rise {

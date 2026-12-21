@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function SucursalesPage() {
   return (
     <>
-      <main>
+      <main className="sucursales-snap">
         <Branches />
       </main>
       <SiteFooter />

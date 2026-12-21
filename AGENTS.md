@@ -54,6 +54,9 @@ lo que eligió.
   - Papel: `#f1f1f0` (`paper`) — fondo general con textura.
   - Blush: `#f4dfe0` (`blush`) — fondo suave de secciones.
   - Tinta: `#120d0c` (`ink`) — texto y bordes oscuros.
+  - Colores de las historias de Instagram, usados en `/sucursales`: Fuego `#ff3131` (`fuego`,
+    tarjetas), Granate `#a30606` (`granate`, cintas claras del remolino), Vino `#570006`
+    (`vino`, fondo de la intro) y Oro `#8a4a10` (`oro`, estrellitas).
 - **Tipografías** (`src/fonts/`, servidas con `next/font/local`):
   - **Lilita One** para títulos y números (`font-display`).
   - **Poppins** para textos e interfaz (`font-sans`).
@@ -82,23 +85,23 @@ src/
     layout.tsx          molde de todas las páginas: <html>, fuentes, header y providers
     page.tsx            portada "/": una pantalla sin scroll con dos accesos
     menu/page.tsx       carta "/menu": ordena las secciones con scroll-snap
-    sucursales/page.tsx sucursales "/sucursales": tarjetas, WhatsApp y mapa
+    sucursales/page.tsx sucursales "/sucursales": una pantalla por sucursal con scroll-snap
     template.tsx        animación de entrada al navegar
     globals.css         tokens de marca, estilos base, animaciones y utilidades
   components/
     layout/             SiteHeader (portada / interior con flechita), SiteFooter,
                         DesktopNav
-    motion/             MotionProvider (MotionConfig montado en layout)
+    motion/             MotionProvider (MotionConfig montado en layout) y Reveal (entrada al verse)
     sections/           una carpeta por apartado:
       hero/             Hero (logo, título, botones, nubes y paisaje)
       tables/           Tables, CustomTables, TablesCarousel, TableCard
       rolls/
       poke/
       starters/
-      branches/         Branches, BranchCard, BranchActions (mapa + WhatsApp)
+      branches/         Branches, BranchesIntro, BranchScene, BranchActions, BranchesOutro
       contact/
     ui/                 piezas reutilizables: Wave, Cloud, Landscape, SectionTitle,
-                        PriceList, Screen
+                        PriceList, Screen, Swirl, Sparkles, LogoBadge, Icons
   data/                 contenido y precios (branches, tables, rolls, poke, starters, site, navigation)
   lib/                  utilidades sin interfaz (formatPrice, whatsappUrl)
   fonts/                Lilita One y Poppins (licencia OFL)
@@ -126,10 +129,15 @@ docs/GUIA.md            guía corta de conceptos y tareas frecuentes
    4. `Yao Poke` — `id="poke"`
    5. `Entradas` — `id="entradas"`
    6. `Contacto / Pedidos` — `id="contacto"` (cierre con CTA a sucursales)
-3. **`/sucursales` — Sucursales**: tarjetas con estilo de la carta; cada una muestra primero
-   el mapa embebido de Google Maps, debajo el título, dirección, localidad y badges de
-   Delivery/Take away, y al final el botón de WhatsApp propio y “Ver en Maps” con el enlace
-   de cada local.
+3. **`/sucursales` — Sucursales**: pantallas de alto completo con el look de las historias de
+   Instagram (fondo remolino, estrellitas doradas, tarjetas rojas con el gato a caballo del
+   borde), en este orden:
+   1. Intro `id="sucursales"` — “¿Dónde encontrarnos?” con la barra negra de direcciones, que
+      es un índice: cada columna enlaza al `id` de su sucursal (`#juan-b-justo`, etc.).
+   2. Una pantalla por sucursal, con `id` = `slug` de `data/branches.ts` y en el orden de ese
+      archivo: título, dirección, localidad, servicios, mapa embebido de Google Maps con marco
+      negro, WhatsApp propio y “Ver en Maps”.
+   3. Cierre con CTA a `/menu` y una ola bordó que se une con el footer.
 
 Header:
 
@@ -151,10 +159,13 @@ Reglas de esta etapa:
   al pie: va detrás del contenido y se sale por los costados (`170vw` mobile, `145vw` tablet,
   `110vw` desktop), recortado por la sección. Las nubes van en esa misma capa cerca del paisaje
   y se mueven en línea recta y lento (`.hero-cloud`, solo con movimiento activo).
-- El scroll vertical con snap aplica **solo a la carta**: `html:has(.menu-snap)` activa
-  `scroll-snap-type: y mandatory` y `.menu-snap > section` define `scroll-snap-align: start`
-  / `scroll-snap-stop: always`. La portada y `/sucursales` scrollean normal (la portada no
-  scrollea).
+- El scroll vertical con snap aplica **a la carta y a `/sucursales`**:
+  `html:has(.menu-snap, .sucursales-snap)` activa `scroll-snap-type: y mandatory` y
+  `.menu-snap > section` / `.sucursales-snap > section` definen `scroll-snap-align: start` /
+  `scroll-snap-stop: always`. Por eso las secciones deben ser hijas directas del `<main>`
+  (`Branches` devuelve un fragmento). La portada no scrollea.
+- En `/sucursales` las pantallas usan la variante `short:` (alto máximo 44rem, definida en
+  `globals.css`) para compactarse en celulares bajitos y evitar scroll interno.
 - Las secciones más altas que una pantalla usan `.screen-section` / `.screen-scroll` para
   tener scroll interno sin mostrar barra; las secciones cortas se centran y no scrollean.
 - La sección de Tablas combinadas no tiene scroll vertical y el carrusel es full-bleed (ocupa
@@ -211,6 +222,7 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 | Cargar Instagram | `src/data/site.ts` |
 | Cambiar un color de marca | `@theme inline` en `src/app/globals.css` |
 | Cambiar la tipografía de títulos | bloque `displayFont` en `src/app/layout.tsx` |
+| Cambiar el fondo, las estrellitas o el gato de las pantallas de sucursales | `src/components/ui/Swirl.tsx`, `Sparkles.tsx` y `LogoBadge.tsx` |
 | Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `src/components/sections/hero/Hero.tsx` y `.hero-cloud` en `globals.css` |
 | Agregar o reordenar un apartado del menú | carpeta en `src/components/sections/`, `src/app/menu/page.tsx` y `menuSections` en `src/data/navigation.ts` |
 | Cambiar una animación del carrusel | `src/components/sections/tables/TablesCarousel.tsx` y `TableCard.tsx` |

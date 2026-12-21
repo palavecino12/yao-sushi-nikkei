@@ -24,7 +24,7 @@ export function BranchesOutro() {
             <p className="mt-4 max-w-xs text-base text-white sm:text-lg">
               Mirá la carta y llegá con el antojo decidido.
             </p>
-            <Link href="/#tablas" className="button-pill mt-6">
+            <Link href="/#menu" className="button-pill mt-6">
               Mirá nuestro menú
             </Link>
           </Reveal>

@@ -5,7 +5,7 @@
     src/
       app/                 Rutas (App Router)
         layout.tsx         Lo que se repite en todas las páginas: <html>, fuentes, header y providers
-        page.tsx           Portada "/": hero + carta, una pantalla por apartado (scroll-snap)
+        page.tsx           Portada "/": hero + intro del menú + carta, una pantalla por apartado (scroll-snap)
         sucursales/page.tsx Sucursales "/sucursales": una pantalla por sucursal con scroll-snap
         template.tsx       Animación de entrada al cambiar de página
         globals.css        Colores de marca, estilos base y animaciones
@@ -14,6 +14,7 @@
         motion/            Configuración global de Motion (montada en layout) y Reveal
         sections/          Una carpeta por apartado:
           hero/            Hero (logo, título, botones, nubes y paisaje)
+          menu/            MenuIntro: portada de la carta con el índice de apartados
           tables/          Tables.tsx, TablesExperience.tsx, TablesCarousel.tsx, TableCard.tsx
           rolls/
           poke/
@@ -46,7 +47,7 @@ compartidos no se rompan.
 
 `SiteHeader` muestra siempre la marca (link a `/`). En `/` suma el botón `Sucursales` (siempre
 visible, también en mobile; en desktop se agrega el link `Menú`); en `/sucursales` el botón
-pasa a ser `Menú` (`/#tablas`) y el link de desktop no se repite. Ambos botones comparten el
+pasa a ser `Menú` (`/#menu`) y el link de desktop no se repite. Ambos botones comparten el
 estilo sticker (`.sticker-button`).
 
 ### Server Components y Client Components

@@ -117,7 +117,7 @@ export function SiteHeader() {
               </Link>
             </>
           ) : (
-            <Link href="/#tablas" className="sticker-button">
+            <Link href="/#menu" className="sticker-button">
               <CutleryIcon className="size-6 text-sol" />
               Menú
             </Link>

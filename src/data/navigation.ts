@@ -1,5 +1,5 @@
 /** Links del header en desktop. "Sucursales" va aparte, como botón siempre visible. */
-export const mainNav = [{ href: "/#tablas", label: "Menú" }];
+export const mainNav = [{ href: "/#menu", label: "Menú" }];
 
 /**
  * Color de la barra del header según el fondo de la sección activa.
@@ -12,16 +12,21 @@ export type HeaderStyle = {
   surface: HeaderSurface;
 };
 
-/** Apartados de la carta: cada `id` coincide con el de su <section> en la portada (`/`). */
+/**
+ * Apartados de la portada (`/`): cada `id` coincide con el de su <section>.
+ * `inIndex` marca los que aparecen en la barra índice de la intro del menú.
+ */
 export const menuSections: {
   id: string;
   label: string;
   header: HeaderStyle;
+  inIndex?: boolean;
 }[] = [
-  { id: "tablas", label: "Tablas", header: { surface: "claro" } },
-  { id: "rolls", label: "Rolls", header: { surface: "bordo" } },
-  { id: "poke", label: "Yao Poke", header: { surface: "claro" } },
-  { id: "entradas", label: "Entradas", header: { surface: "bordo" } },
+  { id: "menu", label: "Menú", header: { surface: "bordo" } },
+  { id: "tablas", label: "Tablas", header: { surface: "claro" }, inIndex: true },
+  { id: "rolls", label: "Rolls", header: { surface: "bordo" }, inIndex: true },
+  { id: "poke", label: "Yao Poke", header: { surface: "claro" }, inIndex: true },
+  { id: "entradas", label: "Entradas", header: { surface: "bordo" }, inIndex: true },
   { id: "contacto", label: "Pedidos", header: { surface: "bordo" } },
 ];
 

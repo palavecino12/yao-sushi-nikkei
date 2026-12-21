@@ -38,7 +38,7 @@ export function Hero() {
         </h1>
         {/* Indicación sutil: abajo sigue la carta. Lleva a la primera sección del menú. */}
         <a
-          href="#tablas"
+          href="#menu"
           className="mt-6 flex flex-col items-center text-sm font-bold text-bordo"
         >
           Deslizá y mirá el menú

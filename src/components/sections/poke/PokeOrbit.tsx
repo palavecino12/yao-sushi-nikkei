@@ -60,7 +60,7 @@ export function PokeOrbit({ ingredients }: { ingredients: PokeIngredient[] }) {
       itemHeight.set(height);
       // El radio horizontal llega al centro de la pantalla; el vertical se
       // limita para que la órbita no se salga de pantalla en desktop.
-      rx.set(width / 2);
+      rx.set((width / 2) );
       ry.set(Math.min(width / 2, height * 0.34));
 
       scroller!.scrollTo({

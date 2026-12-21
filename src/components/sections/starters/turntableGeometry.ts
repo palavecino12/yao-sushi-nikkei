@@ -56,6 +56,13 @@ const DESKTOP_SCENE: ScenePreset = {
 /** Grados entre platos consecutivos sobre la mesa (5 platos = 360°). */
 export const PLATE_ANGLE_STEP = 72;
 
+/**
+ * Alto de la ola que cuelga del header (`h-6 sm:h-10` en `SiteHeader`).
+ * El título y la mesa bajan lo mismo para no quedar tapados por ella.
+ */
+export const HEADER_WAVE_TOP = 24;
+export const HEADER_WAVE_TOP_SM = 40;
+
 /** Separación entre el bloque de texto y la mesa cuando no se superponen. */
 export const TEXT_GAP = 12;
 
@@ -99,6 +106,8 @@ export type TurntableGeometry = {
 type ComputeTurntableGeometryInput = {
   width: number;
   height: number;
+  /** Aire superior para despejar la ola que cuelga del header. */
+  topOffset: number;
   /** Alto real del bloque de título + información. */
   headerHeight: number;
   /** Si título e información van en una fila (escritorio / apaisado). */
@@ -132,6 +141,7 @@ function intersectsCircle(
 export function computeTurntableGeometry({
   width,
   height,
+  topOffset,
   headerHeight,
   rowLayout,
   desktop,
@@ -192,7 +202,9 @@ export function computeTurntableGeometry({
   // título y la información quedan a los costados: primero probamos que el
   // plato suba entre ambos; si los pisa, la mesa baja hasta debajo del texto.
   let geometry = build(
-    (rowLayout ? 0 : headerHeight + TEXT_GAP) + scene.tableOffsetY,
+    topOffset +
+      (rowLayout ? 0 : headerHeight + TEXT_GAP) +
+      scene.tableOffsetY,
   );
 
   if (rowLayout) {
@@ -205,7 +217,9 @@ export function computeTurntableGeometry({
       ),
     );
     if (hitsHeader) {
-      geometry = build(headerHeight + TEXT_GAP + scene.tableOffsetY);
+      geometry = build(
+        topOffset + headerHeight + TEXT_GAP + scene.tableOffsetY,
+      );
     }
   }
 

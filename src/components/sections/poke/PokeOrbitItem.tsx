@@ -56,15 +56,33 @@ export function PokeOrbitItem({
   });
   const rotate = useTransform(delta, (value) => (reduceMotion ? 0 : value * 4));
 
+  // Halo cálido: más fuerte en el activo y se apaga hacia los vecinos, como si
+  // una luz lo iluminara desde atrás. Solo anima opacidad y escala.
+  const glowOpacity = useTransform(delta, (value) => {
+    const distance = Math.abs(value);
+    if (distance >= 1.25) return 0;
+    return (1 - distance / 1.25) * 0.6;
+  });
+  const glowScale = useTransform(delta, (value) => {
+    if (reduceMotion) return 1;
+    return 0.72 + (1 - Math.min(Math.abs(value), 1.25) / 1.25) * 0.38;
+  });
+
   return (
     <motion.div
       style={{ x, y, scale, opacity, rotate }}
       className={`pointer-events-none absolute left-0 top-1/2 ml-[calc(var(--ingredient-size)/-2)] mt-[calc(var(--ingredient-size)/-2)] size-(--ingredient-size) ${isActive ? "z-20" : "z-10"}`}
     >
-      {/* Sombra de contacto suave debajo del ingrediente. */}
+      {/* Halo detrás del ingrediente: lo ilumina y lo separa del bordó. */}
+      <motion.div
+        aria-hidden
+        style={{ opacity: glowOpacity, scale: glowScale }}
+        className="absolute inset-[-6%] rounded-full bg-[radial-gradient(circle,rgba(244,223,224,0.4)_0%,rgba(227,34,39,0.26)_45%,rgba(227,34,39,0)_70%)]"
+      />
+      {/* Sombra de contacto corta y rojiza, con la luz viniendo de arriba. */}
       <div
         aria-hidden
-        className="absolute bottom-[15%] left-1/2 h-[7%] w-[56%] -translate-x-1/2 rounded-[50%] bg-ink/35 blur-sm"
+        className="absolute bottom-[12%] left-1/2 h-[8%] w-[58%] -translate-x-1/2 rounded-[50%] bg-[#3a0002]/70 blur-md"
       />
       <Image
         src={ingredient.image}
@@ -72,7 +90,7 @@ export function PokeOrbitItem({
         fill
         sizes="(min-width: 1024px) 176px, 34vw"
         draggable={false}
-        className="z-10 scale-[1.3] object-contain [filter:drop-shadow(0_8px_4px_rgba(18,13,12,0.42))_drop-shadow(0_18px_14px_rgba(18,13,12,0.3))]"
+        className="z-10 scale-[1.7] object-contain [filter:contrast(1.06)_saturate(1.1)_drop-shadow(2px_7px_4px_rgba(40,0,2,0.55))_drop-shadow(0_18px_14px_rgba(24,2,4,0.45))]"
       />
     </motion.div>
   );

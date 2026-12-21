@@ -31,6 +31,8 @@ import { StarterPlate } from "./StarterPlate";
 import { TurntableTable } from "./TurntableTable";
 import {
   computeTurntableGeometry,
+  HEADER_WAVE_TOP,
+  HEADER_WAVE_TOP_SM,
   PLATE_ANGLE_STEP,
   type TurntableGeometry,
 } from "./turntableGeometry";
@@ -127,6 +129,13 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     const height = container.clientHeight;
     if (width <= 0 || height <= 0) return;
 
+    // La ola del header mide 24 px en mobile y 40 px desde `sm` (ver
+    // `top-6 sm:top-10` en el bloque de abajo): texto y mesa bajan ese alto
+    // para quedar despejados, sin cambiar el tamaño de la mesa.
+    const topOffset = window.matchMedia("(min-width: 40rem)").matches
+      ? HEADER_WAVE_TOP_SM
+      : HEADER_WAVE_TOP;
+
     // El modo fila se activa en escritorio o en pantallas anchas y bajas.
     const wide = width >= 1024;
     const isRow = wide || (width >= 560 && width > height * 1.4);
@@ -153,6 +162,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     const next = computeTurntableGeometry({
       width,
       height,
+      topOffset,
       headerHeight: header.getBoundingClientRect().height,
       rowLayout: isRow,
       desktop: wide,
@@ -404,7 +414,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
           padding: headerPadding,
           textAlign: isRowLayout ? "left" : "center",
         }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-between"
+        className="pointer-events-none absolute inset-x-0 top-6 z-30 flex justify-between sm:top-10"
       >
         <div ref={titleRef} className="shrink-0">
           <SectionTitle

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useTransform, type MotionValue } from "motion/react";
+import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import type { Starter } from "@/data/starters";
 
@@ -59,6 +59,19 @@ export function StarterPlate({
   // quede siempre derecha mientras recorre la órbita.
   const counterRotation = useTransform(rotation, (value) => -value);
 
+  const reduceMotion = useReducedMotion();
+
+  // Halo cálido detrás del plato activo, como en Yao Poke: se apaga hacia los
+  // vecinos. Solo anima opacidad y escala.
+  const glowOpacity = useTransform(distance, (value) => {
+    if (value >= 1) return 0;
+    return (1 - value) * 0.6;
+  });
+  const glowScale = useTransform(distance, (value) => {
+    if (reduceMotion) return 1;
+    return 0.78 + (1 - Math.min(value, 1)) * 0.32;
+  });
+
   return (
     /*
      * El z-index va en el contenedor externo: los estilos de transformación
@@ -77,10 +90,21 @@ export function StarterPlate({
     >
       <motion.div
         style={{ scale, rotate: counterRotation }}
-        className="relative size-full rounded-full shadow-[0_6px_5px_rgba(18,13,12,0.28),0_18px_24px_rgba(18,13,12,0.38)]"
+        className="relative size-full"
       >
+        {/* Halo cálido: da luz al plato activo y lo separa de la mesa. */}
+        <motion.div
+          aria-hidden
+          style={{ opacity: glowOpacity, scale: glowScale }}
+          className="absolute inset-[-8%] rounded-full bg-[radial-gradient(circle,rgba(255,244,228,0.55)_0%,rgba(244,223,224,0.32)_42%,rgba(244,223,224,0)_70%)]"
+        />
+        {/* Sombra del plato en capas: contacto corta + ambiente amplia. */}
         <div
-          className="absolute"
+          aria-hidden
+          className="absolute inset-[3%] rounded-full shadow-[0_4px_4px_rgba(40,16,8,0.32),0_14px_18px_rgba(40,16,8,0.3),0_28px_34px_rgba(40,16,8,0.2)]"
+        />
+        <div
+          className="absolute z-10"
           style={{
             left: `${starter.plate.left}%`,
             top: `${starter.plate.top}%`,
@@ -94,7 +118,7 @@ export function StarterPlate({
             fill
             sizes={`${Math.ceil(plateSize)}px`}
             draggable={false}
-            className="pointer-events-none select-none object-contain"
+            className="pointer-events-none select-none object-contain [filter:contrast(1.06)_saturate(1.1)]"
           />
         </div>
       </motion.div>

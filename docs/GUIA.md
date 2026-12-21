@@ -129,7 +129,7 @@ Agregá una salsa nueva en `data/rolls.ts` y mirá cómo aparece sin tocar ning�
 
 ## Imágenes generadas para la web
 - `public/images/backgrounds/paisaje.webp`: versión liviana del SVG de las pagodas (1,3 MB → 250 KB).
-- `public/images/textures/papel.webp`: textura de papel extraída del PDF del menú, aclarada.
+- Papel del fondo y del header claro: no es una imagen, está dibujado con SVG de ruido en `src/app/globals.css` (`--paper-texture`, clases `.paper-bg` y `.paper-wave`).
 
 ## Pendiente
 - Sucursales: horarios y confirmar el mapeo de links de Maps.

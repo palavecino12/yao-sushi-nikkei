@@ -93,10 +93,17 @@ export function SiteHeader() {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-50 motion-safe:transition-colors motion-safe:duration-300 ${
-        isClaro ? "bg-white text-bordo" : "bg-bordo text-white"
+      className={`sticky top-0 z-50 bg-bordo motion-safe:transition-colors motion-safe:duration-300 ${
+        isClaro ? "text-bordo" : "text-white"
       }`}
     >
+      {/* Papel del menú: aparece con fundido sobre el bordó cuando el header es claro. */}
+      <div
+        aria-hidden="true"
+        className={`paper-bg pointer-events-none absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 ${
+          isClaro ? "opacity-100" : "opacity-0"
+        }`}
+      />
       <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Brand surface={headerStyle.surface} />
         <div className="flex items-center gap-2">
@@ -118,14 +125,17 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* La ola queda siempre debajo del header y acompaña su color. */}
+      {/* La ola queda siempre debajo del header y acompaña su fondo: bordó o papel. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-full motion-safe:transition-colors motion-safe:duration-300 ${
-          isClaro ? "text-white" : "text-bordo"
-        }`}
+        className="pointer-events-none absolute inset-x-0 top-full text-bordo"
       >
         <Wave />
+        <div
+          className={`paper-wave absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 ${
+            isClaro ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </div>
     </header>
   );

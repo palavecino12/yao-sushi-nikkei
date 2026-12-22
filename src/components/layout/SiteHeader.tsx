@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { CutleryIcon, PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
 import { Wave } from "@/components/ui/Wave";
+import { YaoWordmark } from "@/components/ui/Wordmark";
 import {
   heroHeader,
   menuSections,
@@ -74,12 +75,12 @@ function Brand({ surface }: { surface: HeaderSurface }) {
     <Link
       href="/"
       aria-label="YAO Sushi Nikkei — Ir al inicio"
-      className={`flex items-center gap-2.5 py-2 font-display text-3xl leading-none motion-safe:transition-colors ${
+      className={`flex items-center gap-2.5 py-2 motion-safe:transition-colors ${
         surface === "claro" ? "text-bordo" : "text-white"
       }`}
     >
       <LogoBadge className="size-12" showRing={surface !== "claro"} />
-      <span className="max-[22rem]:hidden">YAO</span>
+      <YaoWordmark className="h-7 w-auto max-[22rem]:hidden" />
     </Link>
   );
 }

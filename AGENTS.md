@@ -60,6 +60,8 @@ lo que eligió.
 - **Tipografías** (`src/fonts/`, servidas con `next/font/local`):
   - **Lilita One** para títulos y números (`font-display`).
   - **Poppins** para textos e interfaz (`font-sans`).
+  - El nombre en la portada y en el header usa las letras del logo como SVG
+    (`src/components/ui/Wordmark.tsx`), no una fuente.
 - **Tono**: español rioplatense, **descontracturado**, juvenil, cercano, directo y apetitoso.
   Evitar un registro formal o corporativo. Los textos y comentarios del proyecto van en
   español.

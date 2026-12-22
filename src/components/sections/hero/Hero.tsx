@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Cloud } from "@/components/ui/Cloud";
 import { ChevronDownIcon } from "@/components/ui/Icons";
 import { LandscapeBackdrop } from "@/components/ui/LandscapeBackdrop";
+import { SushiNikkeiWordmark, YaoWordmark } from "@/components/ui/Wordmark";
 
 export function Hero() {
   return (
@@ -28,9 +29,10 @@ export function Hero() {
           preload
           className="hero-sun w-48 sm:w-56"
         />
-        <h1 className="hero-title -mt-2 font-display">
-          <span className="title-sticker block text-[7rem] sm:text-[9rem]">YAO</span>
-          <span className="title-sticker relative block text-5xl sm:text-6xl">Sushi Nikkei</span>
+        <h1 className="hero-title mt-1 flex flex-col items-center gap-1">
+          <span className="sr-only">YAO Sushi Nikkei</span>
+          <YaoWordmark outline={80} className="w-60 text-white stroke-bordo sm:w-80" />
+          <SushiNikkeiWordmark outline={36} className="w-68 text-white stroke-bordo sm:w-88" />
         </h1>
         {/* Indicación sutil: abajo sigue la carta. Lleva a la primera sección del menú. */}
         <a

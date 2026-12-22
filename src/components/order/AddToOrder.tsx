@@ -1,7 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import type { MouseEvent } from "react";
 import type { OrderItemInput } from "@/lib/order";
+import type { FlightOrigin } from "./FlyingToCart";
 import { useOrder } from "./OrderProvider";
 
 type AddToOrderProps = {
@@ -9,14 +11,48 @@ type AddToOrderProps = {
   className?: string;
 };
 
+function elementOrigin(element: Element): FlightOrigin | undefined {
+  const rect = element.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return undefined;
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
+/** Busca la imagen visible del producto para que el vuelo arranque desde ahí. */
+function findProductOrigin(itemId: string): FlightOrigin | undefined {
+  const elements =
+    document.querySelectorAll<HTMLElement>("[data-product-image]");
+  for (const element of elements) {
+    if (element.dataset.productImage === itemId) {
+      return elementOrigin(element);
+    }
+  }
+  return undefined;
+}
+
 /**
  * "Agregar" que, una vez sumado el producto, se convierte en selector de cantidad:
  * así se ve de un vistazo qué ya está en el pedido.
  */
 export function AddToOrder({ item, className = "" }: AddToOrderProps) {
-  const { items, addItem, setQuantity } = useOrder();
+  const { items, addItem, addItemFlying, setQuantity } = useOrder();
   const reduceMotion = useReducedMotion();
   const quantity = items.find((entry) => entry.id === item.id)?.quantity ?? 0;
+
+  function handleAdd(event: MouseEvent<HTMLButtonElement>) {
+    if (reduceMotion) {
+      addItem(item);
+      return;
+    }
+    // Si la imagen del producto no está a la vista, arranca desde el botón.
+    const origin =
+      findProductOrigin(item.id) ?? elementOrigin(event.currentTarget);
+    addItemFlying(item, origin);
+  }
 
   return (
     <div className={`flex justify-center self-center ${className}`}>
@@ -29,7 +65,7 @@ export function AddToOrder({ item, className = "" }: AddToOrderProps) {
         {quantity === 0 ? (
           <button
             type="button"
-            onClick={() => addItem(item)}
+            onClick={handleAdd}
             aria-label={`Agregar ${item.name} al pedido`}
             className="add-button"
           >
@@ -50,7 +86,7 @@ export function AddToOrder({ item, className = "" }: AddToOrderProps) {
             </span>
             <button
               type="button"
-              onClick={() => addItem(item)}
+              onClick={handleAdd}
               aria-label={`Agregar una unidad de ${item.name}`}
             >
               +

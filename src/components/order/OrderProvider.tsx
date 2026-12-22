@@ -5,17 +5,22 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { branches } from "@/data/branches";
 import type { OrderItem, OrderItemInput } from "@/lib/order";
+import { FlyingProduct, type ProductFlight } from "./FlyingProduct";
+import type { FlightOrigin } from "./FlyingToCart";
 
 type OrderContextValue = {
   items: OrderItem[];
   branchSlug: string | null;
   branch: (typeof branches)[number] | null;
   addItem: (item: OrderItemInput) => void;
+  /** Suma el producto recién cuando el vuelo llega a la bolsa. */
+  addItemFlying: (item: OrderItemInput, source?: FlightOrigin) => void;
   removeItem: (id: string) => void;
   setQuantity: (id: string, quantity: number) => void;
   setBranchSlug: (slug: string) => void;
@@ -31,6 +36,8 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [branchSlug, setBranchSlugState] = useState<string | null>(null);
 
   const [lastAdded, setLastAdded] = useState<OrderContextValue["lastAdded"]>(null);
+  const [flights, setFlights] = useState<ProductFlight[]>([]);
+  const flightIdRef = useRef(0);
 
   const addItem = useCallback((item: OrderItemInput) => {
     setLastAdded((previous) => ({ name: item.name, key: (previous?.key ?? 0) + 1 }));
@@ -48,6 +55,52 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       return [...current, { ...item, quantity: 1 }];
     });
   }, []);
+
+  const addItemFlying = useCallback(
+    (item: OrderItemInput, source?: FlightOrigin) => {
+      if (!source || !item.image || typeof document === "undefined") {
+        addItem(item);
+        return;
+      }
+
+      const target = document.querySelector<HTMLElement>("[data-cart-target]");
+      if (!target) {
+        addItem(item);
+        return;
+      }
+
+      const targetRect = target.getBoundingClientRect();
+      if (targetRect.width <= 0 || targetRect.height <= 0) {
+        addItem(item);
+        return;
+      }
+
+      flightIdRef.current += 1;
+      setFlights((current) => [
+        ...current,
+        {
+          id: flightIdRef.current,
+          item,
+          from: source,
+          to: {
+            x: targetRect.left + targetRect.width / 2,
+            y: targetRect.top + targetRect.height / 2,
+          },
+        },
+      ]);
+    },
+    [addItem],
+  );
+
+  const completeFlight = useCallback(
+    (id: number, item: OrderItemInput) => {
+      setFlights((current) =>
+        current.filter((flight) => flight.id !== id),
+      );
+      addItem(item);
+    },
+    [addItem],
+  );
 
   const removeItem = useCallback((id: string) => {
     setItems((current) => current.filter((item) => item.id !== id));
@@ -78,6 +131,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       branchSlug,
       branch,
       addItem,
+      addItemFlying,
       removeItem,
       setQuantity,
       setBranchSlug,
@@ -89,6 +143,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       branchSlug,
       branch,
       addItem,
+      addItemFlying,
       removeItem,
       setQuantity,
       setBranchSlug,
@@ -97,7 +152,18 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <OrderContext.Provider value={value}>{children}</OrderContext.Provider>;
+  return (
+    <OrderContext.Provider value={value}>
+      {children}
+      {flights.map((flight) => (
+        <FlyingProduct
+          key={flight.id}
+          flight={flight}
+          onComplete={() => completeFlight(flight.id, flight.item)}
+        />
+      ))}
+    </OrderContext.Provider>
+  );
 }
 
 export function useOrder() {

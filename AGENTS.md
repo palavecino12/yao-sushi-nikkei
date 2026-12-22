@@ -99,8 +99,8 @@ src/
       starters/
       branches/         Branches, BranchesIntro, BranchScene, BranchActions, BranchesOutro
       contact/
-    ui/                 piezas reutilizables: Wave, Cloud, Landscape, SectionTitle,
-                        PriceList, Screen, Swirl, Sparkles, LogoBadge, Icons
+    ui/                 piezas reutilizables: Wave, Cloud, Landscape, LandscapeBackdrop,
+                        SectionTitle, PriceList, Screen, Swirl, Sparkles, LogoBadge, Icons
   data/                 contenido y precios (branches, tables, rolls, poke, starters, site, navigation)
   lib/                  utilidades sin interfaz (formatPrice, whatsappUrl)
   fonts/                Lilita One y Poppins (licencia OFL)
@@ -159,10 +159,11 @@ Reglas de esta etapa:
   `src/data/navigation.ts` y con `src/app/page.tsx` (orden incluido).
 - El header sticky mide `4rem`; las secciones descuentan ese alto con
   `calc(100dvh - 4rem)`.
-- La portada centra el bloque principal (logo, título e indicación de scroll) y usa el paisaje como fondo
-  al pie: va detrás del contenido y se sale por los costados (`170vw` mobile, `145vw` tablet,
-  `110vw` desktop), recortado por la sección. Las nubes van en esa misma capa cerca del paisaje
-  y se mecen despacio en su lugar (`.hero-cloud`, solo con movimiento activo).
+- La portada centra el bloque principal (logo, título e indicación de scroll). Inicio, `MenuIntro`
+  y `Contact` comparten el mismo fondo (`LandscapeBackdrop`): el paisaje anclado al pie, detrás
+  del contenido, con `opacity-60` y el mismo tamaño (`143vw` mobile, `110vw` tablet, `80vw`
+  desktop), recortado por la pantalla. Cada pantalla pone sus propias nubes dentro de esa capa,
+  cerca del paisaje, y se mecen despacio en su lugar (`.hero-cloud`, solo con movimiento activo).
 - El scroll vertical con snap aplica **a la carta y a `/sucursales`**:
   `html:has(.menu-snap, .sucursales-snap)` activa `scroll-snap-type: y mandatory` y
   `.menu-snap > section` / `.sucursales-snap > section` definen `scroll-snap-align: start` /
@@ -226,7 +227,9 @@ Reglas de esta etapa:
   `scrollY` que mueve visualmente las tarjetas: el retraso artificial hace que el dedo, el
   snap y la escena queden desincronizados.
 - No usar `scroll-behavior: smooth` de forma global ni `background-attachment: fixed` en la
-  textura del papel: ambos pueden forzar recomposición durante el gesto en teléfonos.
+  textura del papel: ambos pueden forzar recomposición durante el gesto en teléfonos. El
+  scroll animado de los índices (`SmoothHashScroll`) usa `scrollIntoView` nativo por click,
+  no `scroll-behavior` global.
 - Las imágenes nuevas de la carta deben preferir WebP o AVIF. Si se incorpora un PNG/JPG,
   convertirlo antes de referenciarlo en `src/data/` y usar `next/image` con `sizes` correcto.
   Después de actualizar todas las referencias, retirar los originales no utilizados para que
@@ -292,7 +295,7 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 | Cambiar un color de marca | `@theme inline` en `src/app/globals.css` |
 | Cambiar la tipografía de títulos | bloque `displayFont` en `src/app/layout.tsx` |
 | Cambiar el fondo, las estrellitas o el gato de las pantallas de sucursales | `src/components/ui/Swirl.tsx`, `Sparkles.tsx` y `LogoBadge.tsx` |
-| Cambiar el tamaño del paisaje o el movimiento de las nubes del hero | `src/components/sections/hero/Hero.tsx` y `.hero-cloud` en `globals.css` |
+| Cambiar el tamaño del paisaje compartido o las nubes de cada pantalla | `src/components/ui/LandscapeBackdrop.tsx`, `Hero.tsx`, `MenuIntro.tsx`, `Contact.tsx` y `.hero-cloud` en `globals.css` |
 | Agregar o reordenar un apartado del menú | carpeta en `src/components/sections/`, `src/app/page.tsx` y `menuSections` en `src/data/navigation.ts` |
 | Cambiar una animación del carrusel | `src/components/sections/tables/TablesCarousel.tsx` y `TableCard.tsx` |
 | Ajustar la mesa/platos de Entradas por dispositivo | presets `MOBILE_SCENE` / `DESKTOP_SCENE` en `src/components/sections/starters/turntableGeometry.ts` |

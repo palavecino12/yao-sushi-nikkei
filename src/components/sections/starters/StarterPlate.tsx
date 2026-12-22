@@ -8,6 +8,7 @@ type StarterPlateProps = {
   starter: Starter;
   index: number;
   total: number;
+  isActive: boolean;
   progress: MotionValue<number>; // índice fraccional del plato que está en el foco
   rotation: MotionValue<number>; // giro de la capa de la mesa, en grados
   plateSize: number; // diámetro del plato protagonista, en píxeles
@@ -24,6 +25,7 @@ export function StarterPlate({
   starter,
   index,
   total,
+  isActive,
   progress,
   rotation,
   plateSize,
@@ -104,6 +106,9 @@ export function StarterPlate({
           className="absolute inset-[3%] rounded-full shadow-[0_4px_4px_rgba(40,16,8,0.32),0_14px_18px_rgba(40,16,8,0.3),0_28px_34px_rgba(40,16,8,0.2)]"
         />
         <div
+          data-product-image={
+            isActive ? `starter-${starter.name}` : undefined
+          }
           className="absolute z-10"
           style={{
             left: `${starter.plate.left}%`,

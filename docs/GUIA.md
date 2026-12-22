@@ -68,6 +68,12 @@ activa con `html:has(.menu-snap, .sucursales-snap)` y las secciones hijas de
 `<main className="menu-snap">` o `<main className="sucursales-snap">` llevan
 `scroll-snap-align: start`. La primera pantalla de `/` es el hero.
 
+Los índices (la barra de `MenuIntro` y la de `BranchesIntro`) son `<a href="#id">` y
+`SmoothHashScroll` (montado en `layout.tsx`) les anima el scroll al tocarlos con
+`scrollIntoView` nativo. Es solo por click: no hay `scroll-behavior: smooth` global, para no
+competir con el gesto del dedo. Mientras viaja se apaga el snap con `html.snap-off` y se
+vuelve a prender al llegar; con “reducir movimiento” salta directo.
+
 ### next/image
 - Genera tamaños más livianos según el dispositivo. Los PNG originales no se modifican.
 - `width` y `height` (o `fill`) reservan el espacio y evitan saltos de la página.
@@ -82,10 +88,11 @@ desplazamiento suave.
 
 ### Portada (hero)
 `Hero` centra logo, título y botones en el espacio libre. El paisaje (`Landscape`) es el fondo:
-va anclado al pie, detrás del contenido, y se sale por los costados (`170vw` en mobile,
-`145vw` en tablet y `110vw` en desktop), recortado por el `overflow-hidden` de la sección. Las
-nubes van en la misma capa de fondo, cerca de las pagodas, y usan `.hero-cloud` para mecerse
-despacio en su lugar (solo con movimiento activo).
+va anclado al pie, detrás del contenido, y se sale por los costados (`143vw` en mobile,
+`110vw` en tablet y `80vw` en desktop), recortado por la sección. `LandscapeBackdrop` junta esa
+capa (paisaje al `60%` de opacidad) y la comparten el inicio, “Nuestro menú” y “Te esperamos”;
+cada pantalla le pasa sus propias nubes. Las nubes van en la misma capa de fondo, cerca de las
+pagodas, y usan `.hero-cloud` para mecerse despacio en su lugar (solo con movimiento activo).
 
 ### Pantallas de sucursales
 `/sucursales` copia el look de las historias de Instagram: una intro “¿Dónde encontrarnos?”,

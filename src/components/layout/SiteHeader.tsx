@@ -16,6 +16,10 @@ import {
 import { OrderCart } from "@/components/order/OrderCart";
 import { DesktopNav } from "./DesktopNav";
 
+// El carrito acompaña solo los apartados de la carta: desde "Nuestro menú" hasta las salsas.
+const cartFirstSection = menuSections.findIndex((section) => section.id === "menu");
+const cartLastSection = menuSections.findIndex((section) => section.id === "salsas");
+
 /** Devuelve el id de la última sección de la carta que ya pasó el borde del header. */
 function useActiveMenuSection(
   enabled: boolean,
@@ -90,55 +94,63 @@ export function SiteHeader() {
     : undefined;
   const headerStyle = activeSection?.header ?? heroHeader;
   const isClaro = headerStyle.surface === "claro";
+  const activeIndex = activeId
+    ? menuSections.findIndex((section) => section.id === activeId)
+    : -1;
+  const showCart =
+    isHome && activeIndex >= cartFirstSection && activeIndex <= cartLastSection;
 
   return (
-    <header
-      ref={headerRef}
-      className={`sticky top-0 z-50 bg-bordo motion-safe:transition-colors motion-safe:duration-300 ${
-        isClaro ? "text-bordo" : "text-white"
-      }`}
-    >
-      {/* Papel del menú: aparece con fundido sobre el bordó cuando el header es claro. */}
-      <div
-        aria-hidden="true"
-        className={`paper-bg pointer-events-none absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 ${
-          isClaro ? "opacity-100" : "opacity-0"
+    <>
+      <header
+        ref={headerRef}
+        className={`sticky top-0 z-50 bg-bordo motion-safe:transition-colors motion-safe:duration-300 ${
+          isClaro ? "text-bordo" : "text-white"
         }`}
-      />
-      <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-4 max-[25rem]:px-3">
-        <Brand surface={headerStyle.surface} />
-        <div className="flex items-center gap-2">
-          {isHome ? (
-            <>
-              <DesktopNav surface={headerStyle.surface} />
-              {/* Siempre visible (también en celular): es la forma de llegar a las sucursales. */}
-              <Link href="/sucursales" className="sticker-button">
-                <PinIcon className="h-6 w-5 text-sol max-[23rem]:hidden" />
-                Sucursales
-              </Link>
-              <OrderCart />
-            </>
-          ) : (
-            <Link href="/#menu" className="sticker-button">
-              <CutleryIcon className="size-6 text-sol" />
-              Menú
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* La ola queda siempre debajo del header y acompaña su fondo: bordó o papel. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-full text-bordo"
       >
-        <Wave />
+        {/* Papel del menú: aparece con fundido sobre el bordó cuando el header es claro. */}
         <div
-          className={`paper-wave absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 ${
+          aria-hidden="true"
+          className={`paper-bg pointer-events-none absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 ${
             isClaro ? "opacity-100" : "opacity-0"
           }`}
         />
-      </div>
-    </header>
+        <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-4 max-[25rem]:px-3">
+          <Brand surface={headerStyle.surface} />
+          <div className="flex items-center gap-2">
+            {isHome ? (
+              <>
+                <DesktopNav surface={headerStyle.surface} />
+                {/* Siempre visible (también en celular): es la forma de llegar a las sucursales. */}
+                <Link href="/sucursales" className="sticker-button">
+                  <PinIcon className="h-6 w-5 text-sol max-[23rem]:hidden" />
+                  Sucursales
+                </Link>
+              </>
+            ) : (
+              <Link href="/#menu" className="sticker-button">
+                <CutleryIcon className="size-6 text-sol" />
+                Menú
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* La ola queda siempre debajo del header y acompaña su fondo: bordó o papel. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-full text-bordo"
+        >
+          <Wave />
+          <div
+            className={`paper-wave absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 ${
+              isClaro ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        </div>
+      </header>
+      {/* La bolsa flota abajo a la derecha y solo aparece dentro de la carta. */}
+      {isHome && <OrderCart visible={showCart} />}
+    </>
   );
 }

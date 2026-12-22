@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SushiTable } from "@/data/tables";
-import { formatPrice } from "@/lib/formatPrice";
 import {
   FlyingPieceLayer,
   type FlightPoint,
@@ -15,6 +14,7 @@ import {
   type RollsPickerHandle,
   type RollSourcePose,
 } from "./RollsPicker";
+import { FlyingTable, type TableFlight } from "./FlyingTable";
 import { TableBoard } from "./TableBoard";
 
 type CustomTableBuilderProps = {
@@ -23,7 +23,6 @@ type CustomTableBuilderProps = {
   rollImages: Record<string, string>;
   onConfirm: (assembly: Record<number, string>) => void;
   onCancel: () => void;
-  onClear: () => void;
 };
 
 const BOARD_WIDTH = "min(86vw, 24rem, 44svh)";
@@ -40,13 +39,13 @@ export function CustomTableBuilder({
   rollImages,
   onConfirm,
   onCancel,
-  onClear,
 }: CustomTableBuilderProps) {
   const reduceMotion = useReducedMotion();
   const [assembly, setAssembly] = useState<Record<number, string>>(initialAssembly);
   const [flights, setFlights] = useState<PieceFlight[]>([]);
   const [risingPieces, setRisingPieces] = useState<RisingPiece[]>([]);
   const [closingAction, setClosingAction] = useState<"confirm" | "cancel" | null>(null);
+  const [tableFlight, setTableFlight] = useState<TableFlight | null>(null);
   const isClosing = closingAction !== null;
 
   // Ref espejo para calcular el próximo lugar libre aunque lleguen varios
@@ -55,6 +54,8 @@ export function CustomTableBuilder({
   const boardRef = useRef<HTMLDivElement>(null);
   const rollsRef = useRef<RollsPickerHandle>(null);
   const flightIdRef = useRef(0);
+  // Etapa del cierre al sumar: girar la tabla, volar al carrito o terminar.
+  const stageRef = useRef<"idle" | "turning" | "flying">("idle");
 
   const filledCount = Object.keys(assembly).length;
   const isComplete = filledCount === table.pieces;
@@ -237,6 +238,51 @@ export function CustomTableBuilder({
     setClosingAction("confirm");
   }
 
+  // La tabla termina de ponerse vertical: recién ahí sale volando al carrito.
+  function handleBoardAnimationComplete() {
+    if (reduceMotion || closingAction !== "confirm") return;
+    if (stageRef.current !== "turning") return;
+    stageRef.current = "flying";
+
+    const board = boardRef.current;
+    const target = document.querySelector<HTMLElement>("[data-cart-target]");
+    if (!board || !target) {
+      onConfirm(assemblyRef.current);
+      return;
+    }
+
+    const boardRect = board.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    if (boardRect.width <= 0 || boardRect.height <= 0) {
+      onConfirm(assemblyRef.current);
+      return;
+    }
+
+    flightIdRef.current += 1;
+    setTableFlight({
+      id: flightIdRef.current,
+      pieces: table.pieces,
+      image: table.emptyImage,
+      filled: filledImages,
+      from: {
+        x: boardRect.left + boardRect.width / 2,
+        y: boardRect.top + boardRect.height / 2,
+        width: boardRect.width,
+        height: boardRect.height,
+      },
+      to: {
+        x: targetRect.left + targetRect.width / 2,
+        y: targetRect.top + targetRect.height / 2,
+      },
+    });
+  }
+
+  function handleTableFlightComplete() {
+    setTableFlight(null);
+    stageRef.current = "idle";
+    onConfirm(assemblyRef.current);
+  }
+
   function handleCancel() {
     if (isClosing) return;
     if (reduceMotion) {
@@ -314,27 +360,27 @@ export function CustomTableBuilder({
     setFlights((current) =>
       current.filter((flight) => flight.kind === "remove"),
     );
-    onClear();
   }
 
-  // La salida del armado (título, contador, botones y rolls) es corta.
-  // Apenas termina, el carrusel toma la tabla y la hace rotar y bajar a la vez.
+  // El cancelar mantiene la salida corta de siempre: a los 180 ms vuelve el carrusel.
+  // Al confirmar, en cambio, esperamos a que la tabla gire, vuele y aterrice.
   useEffect(() => {
-    if (closingAction === null) return;
+    if (closingAction !== "cancel") return;
 
     const timer = window.setTimeout(
-      () => {
-        if (closingAction === "confirm") {
-          onConfirm(assembly);
-        } else {
-          onCancel();
-        }
-      },
+      () => onCancel(),
       reduceMotion ? 0 : 180,
     );
 
     return () => window.clearTimeout(timer);
-  }, [closingAction, assembly, onCancel, onConfirm, reduceMotion]);
+  }, [closingAction, onCancel, reduceMotion]);
+
+  // Arranca la etapa de giro apenas se confirma con animación activa.
+  useEffect(() => {
+    if (closingAction === "confirm" && !reduceMotion) {
+      stageRef.current = "turning";
+    }
+  }, [closingAction, reduceMotion]);
 
   const tableDuration = reduceMotion ? 0 : 0.55;
 
@@ -363,30 +409,44 @@ export function CustomTableBuilder({
             height: `calc(${BOARD_WIDTH} * ${verticalAspect})`,
           }}
         >
-          {/* La tabla vertical rota 90° y sube hasta su lugar horizontal. */}
+          {/* La tabla vertical entra rotada 90°; al sumar vuelve a ponerse vertical en el lugar. */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <motion.div
-              ref={boardRef}
-              layoutId={`custom-table-${table.pieces}`}
-              initial={reduceMotion ? false : { rotate: 0, scale: 0.96 }}
-              animate={{ rotate: 90, scale: 1 }}
-              transition={{
-                duration: tableDuration,
-                ease: EASE,
-              }}
-              style={{
-                width: `calc(${BOARD_WIDTH} * ${verticalAspect})`,
-                height: BOARD_WIDTH,
-              }}
-              className="relative shrink-0 overflow-hidden rounded-xl shadow-xl shadow-black/40"
-            >
-              <TableBoard
-                pieces={table.pieces}
-                image={table.emptyImage}
-                filled={filledImages}
-                inFlight={inFlightSlots}
-              />
-            </motion.div>
+            {/* Cuando arranca el vuelo se desmonta el original: la única tabla que
+                queda en pantalla es el clon que viaja hasta la bolsa. */}
+            {!tableFlight && (
+              <motion.div
+                ref={boardRef}
+                layoutId={`custom-table-${table.pieces}`}
+                initial={reduceMotion ? false : { rotate: 0, scale: 0.96 }}
+                animate={
+                  closingAction === "confirm"
+                    ? { rotate: 0, scale: 1 }
+                    : { rotate: 90, scale: 1 }
+                }
+                transition={{
+                  duration:
+                    reduceMotion
+                      ? 0
+                      : closingAction === "confirm"
+                        ? 0.3
+                        : tableDuration,
+                  ease: EASE,
+                }}
+                onAnimationComplete={handleBoardAnimationComplete}
+                style={{
+                  width: `calc(${BOARD_WIDTH} * ${verticalAspect})`,
+                  height: BOARD_WIDTH,
+                }}
+                className="relative shrink-0 overflow-hidden rounded-xl shadow-xl shadow-black/40"
+              >
+                <TableBoard
+                  pieces={table.pieces}
+                  image={table.emptyImage}
+                  filled={filledImages}
+                  inFlight={inFlightSlots}
+                />
+              </motion.div>
+            )}
           </div>
         </div>
       </div>
@@ -417,7 +477,7 @@ export function CustomTableBuilder({
           />
           <span className={`relative ${isComplete ? "text-bordo" : ""}`}>
             {isComplete
-              ? `Sumar al pedido · ${formatPrice(table.customPrice)}`
+              ? "Sumar al pedido"
               : `Llevás ${filledCount} de ${table.pieces} piezas`}
           </span>
         </button>
@@ -459,6 +519,8 @@ export function CustomTableBuilder({
         onFlightComplete={handleFlightComplete}
         onRiseComplete={handleRiseComplete}
       />
+
+      <FlyingTable flight={tableFlight} onComplete={handleTableFlightComplete} />
     </div>
   );
 }

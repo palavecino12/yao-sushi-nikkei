@@ -1,5 +1,12 @@
 import type { Branch } from "@/data/branches";
 
+/** Datos para dibujar la tabla armada en la miniatura del carrito. */
+export type OrderTable = {
+  pieces: number;
+  image: string; // foto de la tabla vacía
+  filled: Record<number, string>; // índice de lugar -> foto del roll
+};
+
 export type OrderItemInput = {
   id: string;
   name: string;
@@ -7,6 +14,7 @@ export type OrderItemInput = {
   detail?: string;
   /** Foto para mostrar en el carrito. */
   image?: string;
+  table?: OrderTable;
 };
 
 export type OrderItem = OrderItemInput & {

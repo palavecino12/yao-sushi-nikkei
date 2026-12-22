@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TakeawayBagIcon } from "@/components/ui/Icons";
+import { TableBoard } from "@/components/sections/tables/TableBoard";
 import { Wave } from "@/components/ui/Wave";
 import { branches } from "@/data/branches";
 import { formatPrice } from "@/lib/formatPrice";
@@ -13,7 +14,7 @@ import { orderMessage, orderTotal, type OrderItem } from "@/lib/order";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { useOrder } from "./OrderProvider";
 
-export function OrderCart() {
+export function OrderCart({ visible = true }: { visible?: boolean }) {
   const { items, lastAdded } = useOrder();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -39,43 +40,67 @@ export function OrderCart() {
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={`Abrir pedido, ${count} productos`}
-        onClick={() => setOpen(true)}
-        className="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl border-2 border-bordo bg-white shadow-[3px_3px_0_0_var(--color-ink)] transition-transform active:translate-y-0.5 motion-reduce:transition-none"
-      >
-        <motion.span
-          key={`bolsa-${lastAdded?.key ?? 0}`}
-          initial={false}
-          animate={lastAdded && !reduceMotion ? { rotate: [0, -14, 10, -5, 0] } : {}}
-          transition={{ duration: 0.5 }}
-        >
-          <TakeawayBagIcon className="size-8" />
-        </motion.span>
-        {count > 0 && (
-          <motion.span
-            key={`cantidad-${count}`}
-            aria-hidden="true"
-            initial={reduceMotion ? false : { scale: 1.6 }}
-            animate={{ scale: 1 }}
-            className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-ink px-1 font-display text-sm leading-none text-white"
+      <AnimatePresence>
+        {visible && (
+          <motion.button
+            key="bolsa"
+            ref={triggerRef}
+            type="button"
+            data-cart-target
+            aria-label={`Abrir pedido, ${count} productos`}
+            aria-expanded={open}
+            aria-controls="mi-pedido"
+            onClick={() => setOpen(true)}
+            initial={
+              reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 12 }
+            }
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={
+              reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 12 }
+            }
+            transition={
+              reduceMotion
+                ? { duration: 0.15 }
+                : { type: "spring", stiffness: 380, damping: 26, mass: 0.8 }
+            }
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl border-2 border-bordo bg-white shadow-[3px_3px_0_0_var(--color-ink)] active:translate-y-0.5 motion-safe:transition-[translate]"
           >
-            {count}
-          </motion.span>
+            <motion.span
+              key={`bolsa-${lastAdded?.key ?? 0}`}
+              initial={false}
+              animate={
+                lastAdded && !reduceMotion
+                  ? { rotate: [0, -14, 10, -5, 0] }
+                  : {}
+              }
+              transition={{ duration: 0.5 }}
+            >
+              <TakeawayBagIcon className="size-8" />
+            </motion.span>
+            {count > 0 && (
+              <motion.span
+                key={`cantidad-${count}`}
+                aria-hidden="true"
+                initial={reduceMotion ? false : { scale: 1.6 }}
+                animate={{ scale: 1 }}
+                className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-ink px-1 font-display text-sm leading-none text-white"
+              >
+                {count}
+              </motion.span>
+            )}
+          </motion.button>
         )}
-      </button>
+      </AnimatePresence>
 
       <AnimatePresence>
-        {noticeKey !== null && !open && lastAdded && count > 0 && (
+        {visible && noticeKey !== null && !open && lastAdded && count > 0 && (
           <motion.p
             key={noticeKey}
             role="status"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none absolute right-3 top-[calc(100%+0.25rem)] z-20 max-w-[18rem] truncate rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-bordo shadow-[3px_3px_0_0_var(--color-ink)]"
+            className="pointer-events-none fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))_+_3.5rem)] right-4 z-40 max-w-[calc(100vw-2rem)] truncate rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-bordo shadow-[3px_3px_0_0_var(--color-ink)]"
           >
             ✓ Sumaste {lastAdded.name}
           </motion.p>
@@ -92,7 +117,22 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
   const reduceMotion = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const total = orderTotal(items);
-  const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 40 };
+  const sheetMotion = reduceMotion
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: { duration: 0.15 },
+      }
+    : {
+        initial: { opacity: 0, y: "100%" },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: "100%" },
+        transition: {
+          y: { type: "spring" as const, stiffness: 320, damping: 28, mass: 0.9 },
+          opacity: { duration: 0.2 },
+        },
+      };
 
   // Mientras el panel está abierto la carta no se mueve y Escape lo cierra.
   useEffect(() => {
@@ -119,17 +159,15 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-40 bg-ink/55"
+        className="fixed inset-0 z-[60] bg-ink/55"
       />
       <motion.aside
+        id="mi-pedido"
         role="dialog"
         aria-modal="true"
         aria-labelledby="order-title"
-        initial={hidden}
-        animate={{ opacity: 1, y: 0 }}
-        exit={hidden}
-        transition={{ duration: reduceMotion ? 0 : 0.25 }}
-        className="paper-bg fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl border-2 border-b-0 border-ink text-ink sm:inset-y-4 sm:left-auto sm:right-4 sm:w-[26rem] sm:max-h-none sm:rounded-3xl sm:border-b-2 sm:shadow-[6px_6px_0_0_var(--color-ink)]"
+        {...sheetMotion}
+        className="paper-bg fixed inset-x-0 bottom-0 z-[70] mx-auto flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border-2 border-b-0 border-ink text-ink"
       >
         <div className="relative shrink-0 bg-bordo px-5 pb-1 pt-4">
           <div className="flex items-center justify-between gap-3">
@@ -224,10 +262,28 @@ function OrderLine({ item }: { item: OrderItem }) {
   return (
     <li className="rounded-2xl border-2 border-ink bg-white p-3 shadow-[3px_3px_0_0_var(--color-ink)]">
       <div className="flex gap-3">
-        {item.image && (
-          <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-bordo">
-            <Image src={item.image} alt="" fill sizes="64px" className={item.id.startsWith("table-") ? "scale-125 object-contain" : "object-contain p-1"} />
+        {item.table ? (
+          <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-bordo p-1">
+            <div
+              className="relative h-full shrink-0 overflow-hidden rounded-lg"
+              style={{
+                aspectRatio:
+                  item.table.pieces === 15 ? "48 / 100" : "63 / 100",
+              }}
+            >
+              <TableBoard
+                pieces={item.table.pieces}
+                image={item.table.image}
+                filled={item.table.filled}
+              />
+            </div>
           </div>
+        ) : (
+          item.image && (
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-bordo">
+              <Image src={item.image} alt="" fill sizes="64px" className={item.id.startsWith("table-") ? "scale-125 object-contain" : "object-contain p-1"} />
+            </div>
+          )
         )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold leading-tight">{item.name}</p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { SmoothHashScroll } from "@/components/motion/SmoothHashScroll";
 import { OrderProvider } from "@/components/order/OrderProvider";
 import { site } from "@/data/site";
 import "./globals.css";
@@ -34,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <MotionProvider>
+          {/* Anima el scroll de los índices (`#id`); no renderiza nada. */}
+          <SmoothHashScroll />
           <OrderProvider>
             <SiteHeader />
             {children}

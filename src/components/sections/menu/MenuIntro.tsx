@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/motion/Reveal";
 import { Cloud } from "@/components/ui/Cloud";
 import { ChevronDownIcon, CutleryIcon } from "@/components/ui/Icons";
-import { Landscape } from "@/components/ui/Landscape";
+import { LandscapeBackdrop } from "@/components/ui/LandscapeBackdrop";
 import { LogoBadge } from "@/components/ui/LogoBadge";
 import { menuSections } from "@/data/navigation";
 
@@ -19,7 +19,7 @@ export function MenuIntro() {
     <section id="menu" aria-label="Nuestro menú" className="screen-section">
       <div className="relative isolate flex min-h-full flex-col pt-6 sm:pt-10">
         {/* Fondo: nubes que se mecen y el paisaje asomando al pie, como en la carta. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <LandscapeBackdrop>
           <Cloud
             variant={1}
             className="hero-cloud right-[-2.5rem] top-6 w-32 opacity-50 sm:right-[6vw] sm:w-52"
@@ -28,10 +28,7 @@ export function MenuIntro() {
             variant={2}
             className="hero-cloud bottom-[16dvh] left-[-2rem] w-28 opacity-60 sm:left-[5vw] sm:w-44"
           />
-          <div className="absolute bottom-[-8vw] left-[-22vw] w-[143vw] max-w-none opacity-60 sm:bottom-[-2vw] sm:left-1/2 sm:w-[110vw] sm:-translate-x-1/2 lg:w-[80vw]">
-            <Landscape sizes="(min-width: 1024px) 1100px, 143vw" />
-          </div>
-        </div>
+        </LandscapeBackdrop>
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 text-center">
           <Reveal className="flex w-full max-w-3xl flex-col items-center">

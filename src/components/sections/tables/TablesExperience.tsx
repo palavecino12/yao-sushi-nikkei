@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useOrder } from "@/components/order/OrderProvider";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { rollPhotos, rolls } from "@/data/rolls";
@@ -11,6 +11,9 @@ import { TablesCarousel } from "./TablesCarousel";
 
 type Mode = "daily" | "custom";
 type Assembly = Record<number, string>; // índice de lugar -> nombre del roll
+// "cancel": la tabla vuelve girando y bajando. "added": viajó al carrito y el
+// carrusel reaparece vacío con una entrada suave.
+type ReturnMode = "cancel" | "added";
 
 const rollImages = Object.fromEntries(
   rolls.map((roll, index) => [roll.name, rollPhotos[index % rollPhotos.length]]),
@@ -40,30 +43,16 @@ export function TablesExperience() {
   const [selectedPieces, setSelectedPieces] = useState<number | null>(null);
   const [openingPieces, setOpeningPieces] = useState<number | null>(null);
   const [returnPieces, setReturnPieces] = useState<number>(sushiTables[0].pieces);
-  const [returning, setReturning] = useState(false);
-  const [assemblies, setAssemblies] = useState<Record<number, Assembly>>({});
+  const [returnMode, setReturnMode] = useState<ReturnMode | null>(null);
+  const isReturning = returnMode !== null;
 
   const isOpening = openingPieces !== null;
-  const isBusy = isOpening || returning;
+  const isBusy = isOpening || isReturning;
   const selectedTable =
     selectedPieces === null
       ? null
       : (sushiTables.find((table) => table.pieces === selectedPieces) ?? null);
   const activeMode = modeOptions.find((option) => option.value === mode) ?? modeOptions[0];
-
-  const filledByPieces = useMemo(() => {
-    const result: Record<number, Record<number, string>> = {};
-
-    for (const [pieces, assembly] of Object.entries(assemblies)) {
-      const filled: Record<number, string> = {};
-      for (const [slot, rollName] of Object.entries(assembly)) {
-        filled[Number(slot)] = rollImages[rollName];
-      }
-      result[Number(pieces)] = filled;
-    }
-
-    return result;
-  }, [assemblies]);
 
   // Primero salen las tablas vecinas y el encabezado; recién después se monta el armado.
   useEffect(() => {
@@ -83,15 +72,15 @@ export function TablesExperience() {
   // El retorno dura lo mismo que la bajada de la tabla, la entrada de las vecinas
   // y la vuelta retardada del encabezado.
   useEffect(() => {
-    if (!returning) return;
+    if (!isReturning) return;
 
     const timer = window.setTimeout(
-      () => setReturning(false),
+      () => setReturnMode(null),
       reduceMotion ? 0 : 900,
     );
 
     return () => window.clearTimeout(timer);
-  }, [returning, reduceMotion]);
+  }, [isReturning, reduceMotion]);
 
   function handleModeChange(nextMode: Mode) {
     if (nextMode === mode || isBusy || selectedPieces !== null) return;
@@ -100,7 +89,7 @@ export function TablesExperience() {
 
   function handleSelectTable(pieces: number) {
     if (mode !== "custom" || isOpening || selectedPieces !== null) return;
-    setReturning(false);
+    setReturnMode(null);
     setReturnPieces(pieces);
     setOpeningPieces(pieces);
   }
@@ -119,28 +108,34 @@ export function TablesExperience() {
         .map(([rollName, amount]) => `${amount} x ${rollName}`)
         .join(", ");
 
+      // Guardamos también la foto de cada roll en su lugar para dibujar la tabla llena en el carrito.
+      const filled: Record<number, string> = {};
+      for (const [slot, rollName] of Object.entries(assembly)) {
+        filled[Number(slot)] = rollImages[rollName];
+      }
+
       addItem({
         id: `table-custom-${table.pieces}-${detail}`,
         name: `Tabla para armar · ${table.pieces} piezas`,
         price: table.customPrice,
         image: table.emptyImage,
         detail,
+        table: {
+          pieces: table.pieces,
+          image: table.emptyImage,
+          filled,
+        },
       });
     }
-    setAssemblies((previous) => ({ ...previous, [selectedPieces]: assembly }));
+    // La tabla armada no se guarda: el carrusel vuelve con todas las tablas vacías.
     setReturnPieces(selectedPieces);
-    setReturning(true);
+    setReturnMode("added");
     setSelectedPieces(null);
   }
 
   function handleCancel() {
-    setReturning(true);
+    setReturnMode("cancel");
     setSelectedPieces(null);
-  }
-
-  function handleClear() {
-    if (selectedPieces === null) return;
-    setAssemblies((previous) => ({ ...previous, [selectedPieces]: {} }));
   }
 
   return (
@@ -150,11 +145,10 @@ export function TablesExperience() {
           <CustomTableBuilder
             key={`build-${selectedTable.pieces}`}
             table={selectedTable}
-            initialAssembly={assemblies[selectedTable.pieces] ?? {}}
+            initialAssembly={{}}
             rollImages={rollImages}
             onConfirm={handleConfirm}
             onCancel={handleCancel}
-            onClear={handleClear}
           />
         ) : (
           <motion.div
@@ -163,7 +157,7 @@ export function TablesExperience() {
             className="flex w-full flex-col items-center"
           >
             <motion.div
-              initial={returning ? (reduceMotion ? false : { opacity: 0, y: -36 }) : false}
+              initial={isReturning ? (reduceMotion ? false : { opacity: 0, y: -36 }) : false}
               animate={
                 reduceMotion
                   ? { opacity: isOpening ? 0 : 1 }
@@ -173,7 +167,7 @@ export function TablesExperience() {
               }
               transition={{
                 duration: reduceMotion ? 0 : 0.32,
-                delay: reduceMotion ? 0 : returning ? 0.4 : 0,
+                delay: reduceMotion ? 0 : isReturning ? 0.4 : 0,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative z-0 flex flex-col items-center px-4"
@@ -235,9 +229,8 @@ export function TablesExperience() {
               variant={mode}
               initialPieces={returnPieces}
               onSelectTable={mode === "custom" ? handleSelectTable : undefined}
-              filledByPieces={filledByPieces}
               leavingPieces={openingPieces}
-              returning={returning}
+              returnMode={returnMode}
             />
           </motion.div>
         )}

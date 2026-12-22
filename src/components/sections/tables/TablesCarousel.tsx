@@ -24,9 +24,9 @@ type TablesCarouselProps = {
   variant?: "daily" | "custom";
   initialPieces?: number;
   onSelectTable?: (pieces: number) => void;
-  filledByPieces?: Record<number, Record<number, string>>;
   leavingPieces?: number | null;
-  returning?: boolean;
+  /** "cancel": vuelve girando y bajando; "added": entra vacío tras viajar al carrito. */
+  returnMode?: "cancel" | "added" | null;
 };
 
 export function TablesCarousel({
@@ -34,14 +34,16 @@ export function TablesCarousel({
   variant = "daily",
   initialPieces,
   onSelectTable,
-  filledByPieces,
   leavingPieces = null,
-  returning = false,
+  returnMode = null,
 }: TablesCarouselProps) {
   const isCustom = variant === "custom";
   const carouselLabel = isCustom ? "Tablas para armar" : "Tablas combinadas del día";
 
   const isLeaving = leavingPieces !== null;
+  const isReturning = returnMode !== null;
+  const isCancelReturn = returnMode === "cancel";
+  const isAddedReturn = returnMode === "added";
   const reduceMotion = useReducedMotion();
   const initialIndex = Math.max(
     0,
@@ -77,7 +79,7 @@ export function TablesCarousel({
   });
 
   const [activeIndex, setActiveIndex] = useState(initialIndex);
-  const [isReady, setIsReady] = useState(returning);
+  const [isReady, setIsReady] = useState(isReturning);
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
@@ -188,7 +190,7 @@ export function TablesCarousel({
         } ${
           // Al volver del armado la tabla baja desde arriba: extendemos el área
           // de recorte del scroller para que no la corte en su borde superior.
-          isCustom && returning
+          isCustom && isCancelReturn
             ? "-mt-[100svh] pt-[calc(100svh+1rem)]"
             : "pt-3 short:pt-2 sm:pt-4"
         }`}
@@ -198,7 +200,8 @@ export function TablesCarousel({
           {tables.map((table, index) => {
             const side = index < activeIndex ? -1 : 1;
             const shouldLeave = isLeaving && index !== activeIndex;
-            const shouldEnter = returning && index !== activeIndex;
+            const shouldEnter = isReturning && index !== activeIndex;
+            const isAddedActive = isAddedReturn && index === activeIndex;
 
             return (
             <motion.li
@@ -207,16 +210,26 @@ export function TablesCarousel({
               initial={
                 shouldEnter
                   ? { x: `${side * 38}%`, opacity: 0, scale: 0.97 }
-                  : false
+                  : isAddedActive
+                    ? reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 14, scale: 0.94 }
+                    : false
               }
               animate={
                 shouldLeave
                   ? { x: `${side * 48}%`, opacity: 0, scale: 0.96 }
-                  : { x: 0, opacity: 1, scale: 1 }
+                  : { x: 0, y: 0, opacity: 1, scale: 1 }
               }
               transition={{
                 duration: reduceMotion ? 0 : 0.4,
-                delay: reduceMotion ? 0 : shouldEnter ? 0.18 : 0,
+                delay: reduceMotion
+                  ? 0
+                  : shouldEnter
+                    ? 0.18
+                    : isAddedActive
+                      ? 0.05
+                      : 0,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className={`shrink-0 snap-center sm:w-[var(--card-w)] ${index === 0 ? "mr-6 sm:mr-0" : ""}`}
@@ -231,13 +244,12 @@ export function TablesCarousel({
                   onActivate={
                     onSelectTable ? () => onSelectTable(table.pieces) : undefined
                   }
-                  filled={filledByPieces?.[table.pieces]}
                   layoutId={
-                    index === activeIndex && onSelectTable
+                    index === activeIndex && onSelectTable && !isAddedReturn
                       ? `custom-table-${table.pieces}`
                       : undefined
                   }
-                  returnFromHorizontal={returning && index === activeIndex}
+                  returnFromHorizontal={isCancelReturn && index === activeIndex}
                   contentKey={variant}
                 />
               ) : (

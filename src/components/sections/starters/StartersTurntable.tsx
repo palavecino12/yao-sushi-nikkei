@@ -522,6 +522,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
               starter={starter}
               index={index}
               total={total}
+              isActive={index === activeIndex}
               progress={visualProgress}
               rotation={rotation}
               plateSize={geometry.plateSize}

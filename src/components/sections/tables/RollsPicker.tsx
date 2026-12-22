@@ -248,9 +248,9 @@ export function RollsPicker({
               return (
                 <li
                   key={roll.name}
-                  className={`relative w-[var(--roll-w)] shrink-0 snap-center rounded-3xl p-2 transition-colors duration-200 motion-reduce:transition-none ${
+                  className={`relative w-[var(--roll-w)] shrink-0 snap-center rounded-3xl p-2 shadow-[0_8px_20px_-8px_rgba(18,13,12,0.45)] transition-colors duration-200 motion-reduce:transition-none ${
                     isActive ? "z-20" : "z-0"
-                  } ${hasPieces ? "bg-blush" : "bg-white/75"}`}
+                  } ${hasPieces ? "bg-blush" : "bg-white"}`}
                 >
                   <RollPickerCard
                     roll={roll}
@@ -335,7 +335,7 @@ function RollPickerCard({
   const rollOpacity = useTransform(
     offset,
     [-1, -0.5, 0, 0.5, 1],
-    [0.6, 0.82, 1, 0.82, 0.6],
+    [0.78, 0.92, 1, 0.92, 0.78],
   );
 
   // Mide dónde está la imagen del roll en pantalla para que la pieza que viaja

@@ -71,6 +71,15 @@ body {
     scroll-snap-type: y mandatory;
   }
 
+  /*
+   * El scroll animado del índice (`SmoothHashScroll`) apaga el snap solo mientras viaja:
+   * con `scroll-snap-stop: always` el navegador frenaría en el primer apartado intermedio.
+   * Se vuelve a prender al terminar, con la pantalla ya alineada.
+   */
+  html.snap-off {
+    scroll-snap-type: none;
+  }
+
   /* Cada apartado ocupa una pantalla y el scroll cae justo en su inicio. */
   .menu-snap > section,
   .sucursales-snap > section {

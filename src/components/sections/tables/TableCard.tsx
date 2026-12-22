@@ -34,6 +34,7 @@ export function TableCard({
       shape={shape}
       heightPercent={table.photoScale}
       contentKey={contentKey}
+      productImageId={isActive ? `table-daily-${table.pieces}` : undefined}
     >
       {/* Las fotos tienen mucho margen: la caja recorta a la forma de la tabla. */}
       <Image

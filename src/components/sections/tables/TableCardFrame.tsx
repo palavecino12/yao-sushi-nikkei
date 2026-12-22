@@ -23,6 +23,8 @@ type TableCardFrameProps = {
   layoutId?: string;
   returnFromHorizontal?: boolean; // vuelve del armado: rota y baja a la vez
   contentKey?: string; // al cambiar, el contenido (combinada / vacía) hace crossfade
+  /** Id del producto para medir desde dónde arranca el vuelo al carrito. */
+  productImageId?: string;
   children: ReactNode;
 };
 
@@ -41,6 +43,7 @@ export function TableCardFrame({
   layoutId,
   returnFromHorizontal = false,
   contentKey,
+  productImageId,
   children,
 }: TableCardFrameProps) {
   const reduceMotion = useReducedMotion();
@@ -147,6 +150,7 @@ export function TableCardFrame({
     >
       <motion.div
         layoutId={layoutId}
+        data-product-image={productImageId}
         transition={
           reduceMotion
             ? { duration: 0 }

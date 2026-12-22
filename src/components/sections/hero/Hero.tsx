@@ -1,27 +1,23 @@
 import Image from "next/image";
 import { Cloud } from "@/components/ui/Cloud";
 import { ChevronDownIcon } from "@/components/ui/Icons";
-import { Landscape } from "@/components/ui/Landscape";
+import { LandscapeBackdrop } from "@/components/ui/LandscapeBackdrop";
 
 export function Hero() {
   return (
     <section className="relative isolate flex h-[calc(100dvh-4rem)] flex-col overflow-hidden pt-6 sm:pt-10">
 
-      {/* Fondo: paisaje anclado al pie y nubes con un vaivén suave a los costados. */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+      {/* Fondo compartido con la carta: paisaje al pie y nubes propias del inicio. */}
+      <LandscapeBackdrop eager>
         <Cloud
           variant={2}
-          className="hero-cloud bottom-[24dvh] left-[-2rem] w-36 sm:left-[4vw] sm:w-56"
+          className="hero-cloud bottom-[24dvh] left-[-2rem] w-36 opacity-60 sm:left-[4vw] sm:w-56"
         />
         <Cloud
           variant={3}
-          className="hero-cloud bottom-[14dvh] right-[-3rem] w-44 sm:right-[4vw] sm:w-64"
+          className="hero-cloud bottom-[14dvh] right-[-3rem] w-44 opacity-60 sm:right-[4vw] sm:w-64"
         />
-        {/* En celular: la torre se asoma cortada a la izquierda y los caballos a la derecha, como en la carta. */}
-        <div className="absolute bottom-[-10vw] left-[-22vw] w-[143vw] max-w-none sm:bottom-0 sm:left-1/2 sm:w-[145vw] sm:-translate-x-1/2 lg:w-[110vw]">
-          <Landscape eager sizes="(min-width: 1024px) 1100px, 143vw" />
-        </div>
-      </div>
+      </LandscapeBackdrop>
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-[26dvh] text-center sm:pb-[32dvh]">
         <Image

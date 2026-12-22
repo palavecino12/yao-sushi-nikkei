@@ -2,29 +2,34 @@
 
 import {
   AnimatePresence,
-  LayoutGroup,
   motion,
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { ModeSwitch } from "@/components/ui/ModeSwitch";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { hotRolls, rolls } from "@/data/rolls";
 import { HotRollsShowcase } from "./HotRollsShowcase";
 import { RollsCarousel } from "./RollsCarousel";
 
 type Mode = "rolls" | "hot";
 
-const tabs: { value: Mode; label: string }[] = [
-  { value: "rolls", label: "Rolls" },
-  { value: "hot", label: "Hot Rolls" },
+const modeOptions: { value: Mode; label: string }[] = [
+  { value: "rolls", label: "Clásicos" },
+  { value: "hot", label: "Hot" },
 ];
 
-/** Pestañas con los títulos + intercambio de contenido sin tocar el fondo. */
+/** Título, selector Clásicos / Hot e intercambio de contenido sin tocar el fondo. */
 export function RollsExperience() {
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState<Mode>("rolls");
   const [direction, setDirection] = useState(1);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Cada modo conserva su roll activo y la info compartida se arma con él.
+  const [rollIndex, setRollIndex] = useState(0);
+  const [hotIndex, setHotIndex] = useState(0);
+
+  const activeRoll = mode === "rolls" ? rolls[rollIndex] : hotRolls[hotIndex];
 
   const panelVariants: Variants = {
     enter: (dir: number) =>
@@ -40,106 +45,84 @@ export function RollsExperience() {
     setMode(nextMode);
   }
 
-  function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
-    const moves: Record<string, number> = {
-      ArrowLeft: index - 1,
-      ArrowRight: index + 1,
-      Home: 0,
-      End: tabs.length - 1,
-    };
-    if (!(event.key in moves)) return;
-    event.preventDefault();
-    const nextIndex = (moves[event.key] + tabs.length) % tabs.length;
-    selectMode(tabs[nextIndex].value);
-    tabRefs.current[nextIndex]?.focus();
-  }
-
   return (
     <div className="relative z-10 mx-auto flex min-h-full w-full flex-col items-center justify-center py-4 short:py-2 sm:py-5">
-      <h2 className="sr-only">Rolls</h2>
+      <SectionTitle className="mb-3 short:mb-2">Rolls</SectionTitle>
+      <ModeSwitch
+        label="Tipo de roll"
+        options={modeOptions}
+        value={mode}
+        onChange={selectMode}
+        layoutId="rolls-mode-indicator"
+      />
 
-      <LayoutGroup>
-        <div
-          role="tablist"
-          aria-label="Categorías de rolls"
-          className="flex items-center justify-center gap-1 px-2 sm:gap-2"
-        >
-          {tabs.map((tab, index) => {
-            const isActive = tab.value === mode;
-            return (
-              <button
-                key={tab.value}
-                ref={(element) => {
-                  tabRefs.current[index] = element;
-                }}
-                id={`rolls-tab-${tab.value}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls="rolls-panel"
-                tabIndex={isActive ? 0 : -1}
-                onClick={() => selectMode(tab.value)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className="relative cursor-pointer rounded-2xl px-2.5 py-1.5 font-display text-3xl leading-none sm:px-4 sm:py-2 sm:text-5xl lg:text-6xl"
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="rolls-tab-indicator"
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-2xl border-2 border-bordo bg-blush shadow-[3px_3px_0_0_var(--color-ink)]"
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 480, damping: 38 }
-                    }
-                  />
-                )}
-                <span
-                  className={`relative z-10 whitespace-nowrap ${
-                    isActive
-                      ? "title-sticker"
-                      : "text-bordo/55 transition-colors hover:text-bordo"
-                  }`}
-                >
-                  {tab.value === "hot" ? (
-                    <>
-                      <span className={isActive ? "text-sol" : "text-sol/60"}>Hot</span> Rolls
-                    </>
-                  ) : (
-                    tab.label
-                  )}
-                </span>
-              </button>
-            );
-          })}
+      {/*
+       * El stage visual tiene la misma altura en los dos modos y la info vive
+       * fuera del intercambio: así el nombre no se mueve al cambiar de tipo.
+       */}
+      <div className="mt-2 flex w-full flex-col items-center [--roll-stage:min(70vw,18rem)] short:mt-1 short:[--roll-stage:min(56vw,15rem)] sm:mt-3">
+        <div className="flex h-[calc(var(--roll-stage)_+_4.5rem)] w-full items-center justify-center short:h-[calc(var(--roll-stage)_+_2.25rem)]">
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.div
+              key={mode}
+              id="rolls-panel"
+              custom={direction}
+              variants={panelVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                duration: reduceMotion ? 0.15 : 0.28,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="flex h-full w-full justify-center"
+            >
+              {mode === "rolls" ? (
+                <RollsCarousel
+                  rolls={rolls}
+                  activeIndex={rollIndex}
+                  onActiveChange={setRollIndex}
+                />
+              ) : (
+                <HotRollsShowcase
+                  hotRolls={hotRolls}
+                  activeIndex={hotIndex}
+                  onActiveChange={setHotIndex}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </LayoutGroup>
 
-      <AnimatePresence mode="wait" initial={false} custom={direction}>
-        <motion.div
-          key={mode}
-          id="rolls-panel"
-          role="tabpanel"
-          aria-labelledby={`rolls-tab-${mode}`}
-          custom={direction}
-          variants={panelVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{
-            duration: reduceMotion ? 0.15 : 0.28,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="flex min-h-[29.5rem] w-full flex-col justify-center short:min-h-[21.5rem] sm:min-h-[30rem]"
-        >
-          {mode === "rolls" ? (
-            <RollsCarousel rolls={rolls} />
-          ) : (
-            <HotRollsShowcase hotRolls={hotRolls} />
-          )}
-        </motion.div>
-      </AnimatePresence>
+        <RollInfo roll={activeRoll} />
+      </div>
+    </div>
+  );
+}
 
+/** Nombre y descripción del roll activo, iguales en los dos modos. */
+function RollInfo({ roll }: { roll: { name: string; description: string } }) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div className="mx-auto mt-1 flex min-h-32 w-full max-w-xl justify-center px-4 short:mt-0 short:min-h-28">
+      <motion.div
+        key={roll.name}
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.45,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="flex flex-col items-center text-center"
+      >
+        <h3 className="menu-product-name text-4xl short:text-3xl sm:text-5xl">
+          {roll.name}
+        </h3>
+        <p className="mt-3 text-sm short:mt-2 short:text-xs sm:text-base">
+          {roll.description}
+        </p>
+      </motion.div>
     </div>
   );
 }

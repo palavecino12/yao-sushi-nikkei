@@ -23,13 +23,9 @@ export function Contact() {
 
         <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center py-8">
           <Image src="/images/brand/logo-vtracer-color.svg" alt="" width={640} height={500} className="mx-auto w-48" />
-          <SectionTitle className="mt-4">
-            Te
-            <br />
-            esperamos
-          </SectionTitle>
+          <SectionTitle className="mt-4">Te esperamos</SectionTitle>
 
-          <p className="mt-6 max-w-md text-base sm:text-lg">
+          <p className="section-subtitle mt-4">
             Elegí tu sucursal y hacé tu pedido por WhatsApp. Tenemos delivery y take away.
           </p>
 

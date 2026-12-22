@@ -304,7 +304,7 @@ function TableInfo({
         className="flex flex-col items-center text-center"
       >
         <p className="flex items-baseline gap-2 leading-none">
-          <span className="menu-product-name-dark text-5xl short:text-4xl sm:text-6xl">
+          <span className="font-display text-5xl short:text-4xl sm:text-6xl">
             {table.pieces}
           </span>
           <span className="font-display text-2xl short:text-xl">piezas</span>

@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { extraSauces } from "@/data/rolls";
 
 /** Adicionales informativos: se habilitan para el pedido cuando tengan precio. */
@@ -9,13 +10,8 @@ export function AdditionalSauces() {
       className="screen-section paper-bg relative isolate"
     >
       <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-5 py-12 text-center">
-        <h2
-          id="salsas-title"
-          className="title-sticker text-[clamp(2.8rem,12vw,5rem)]"
-        >
-          Salsas adicionales
-        </h2>
-        <p className="mt-4 max-w-sm text-sm text-ink/75 sm:text-base">
+        <SectionTitle id="salsas-title">Salsas</SectionTitle>
+        <p className="section-subtitle mt-4 text-ink">
           Elegí tu favorita para acompañar el pedido.
         </p>
         <ul className="mt-7 grid w-full max-w-md gap-3 sm:grid-cols-2">

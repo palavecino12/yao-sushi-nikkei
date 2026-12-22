@@ -3,6 +3,7 @@
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useOrder } from "@/components/order/OrderProvider";
+import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { rollPhotos, rolls } from "@/data/rolls";
 import { combinedTableInfo, sushiTables } from "@/data/tables";
@@ -172,42 +173,17 @@ export function TablesExperience() {
               }}
               className="relative z-0 flex flex-col items-center px-4"
             >
-              <SectionTitle className="title-sticker-light short:text-3xl">Tablas</SectionTitle>
+              <SectionTitle className="title-sticker-light">Tablas</SectionTitle>
 
-              <div
-                role="group"
-                aria-label="Tipo de tabla"
-                className="mt-2 inline-flex items-center gap-1 rounded-2xl border-2 border-ink bg-vino p-1 shadow-[3px_3px_0_0_var(--color-ink)] short:mt-1.5"
-              >
-                {modeOptions.map((option) => {
-                  const isActive = option.value === mode;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => handleModeChange(option.value)}
-                      aria-pressed={isActive}
-                      disabled={isBusy}
-                      className={`relative cursor-pointer rounded-xl px-3 py-1.5 font-display text-base leading-none transition-colors short:py-1 disabled:cursor-default sm:px-4 sm:text-lg ${
-                        isActive ? "text-bordo" : "text-white/85 hover:text-white"
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="tables-mode-indicator"
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-xl bg-blush shadow-[2px_2px_0_0_var(--color-ink)]"
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 480, damping: 38 }
-                          }
-                        />
-                      )}
-                      <span className="relative z-10">{option.label}</span>
-                    </button>
-                  );
-                })}
+              <div className="mt-3 short:mt-2">
+                <ModeSwitch
+                  label="Tipo de tabla"
+                  options={modeOptions}
+                  value={mode}
+                  onChange={handleModeChange}
+                  layoutId="tables-mode-indicator"
+                  disabled={isBusy}
+                />
               </div>
 
               <AnimatePresence mode="wait" initial={false}>
@@ -217,7 +193,7 @@ export function TablesExperience() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                   transition={{ duration: reduceMotion ? 0.15 : 0.22, ease: "easeOut" }}
-                  className="mx-auto mt-2 max-w-md px-4 text-sm short:mt-1 short:text-xs sm:text-base"
+                  className="section-subtitle mx-auto mt-3 px-4 short:mt-1.5 short:text-xs"
                 >
                   {activeMode.description}
                 </motion.p>

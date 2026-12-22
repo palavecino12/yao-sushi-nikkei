@@ -154,35 +154,58 @@ body {
     -webkit-text-stroke-color: var(--color-ink);
   }
 
-  /* Variantes de título de las historias: letra negra o roja con borde blanco. */
-  .title-sticker-ink {
-    color: var(--color-ink);
-    -webkit-text-stroke-color: #fff;
-  }
-
-  .title-sticker-sol {
-    color: var(--color-sol);
-    -webkit-text-stroke-color: #fff;
-  }
-
   /*
-   * Nombres y precios de productos de la carta. El nombre conserva el sticker
-   * de la marca y cambia solo el color del contorno cuando está sobre un fondo
-   * oscuro; el precio mantiene la misma pastilla en todas las secciones.
+   * Jerarquía de textos. Cada pantalla usa solo estos tres niveles:
+   * 1. `.section-title`: el título de la pantalla. Es el único con borde sticker.
+   * 2. `.section-subtitle`: la bajada que explica la pantalla, en Poppins.
+   * 3. `.menu-product-name`: nombre de un producto, en Lilita lisa con una rayita roja.
    */
+  .section-title {
+    font-size: clamp(2.75rem, 12vw, 4.5rem);
+    text-wrap: balance;
+  }
+
+  .section-subtitle {
+    max-width: 24rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
   .menu-product-name,
   .menu-product-name-dark {
-    position: relative;
     display: inline-block;
     font-family: var(--font-display);
-    line-height: 1;
-    color: #fff;
-    -webkit-text-stroke: 0.26em var(--color-bordo);
-    paint-order: stroke fill;
+    line-height: 1.05;
+    color: var(--color-bordo);
   }
 
+  /* Variante para fondos bordó. */
   .menu-product-name-dark {
-    -webkit-text-stroke-color: var(--color-ink);
+    color: #fff;
+  }
+
+  .menu-product-name::after,
+  .menu-product-name-dark::after {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 0.25rem;
+    margin: 0.35rem auto 0;
+    border-radius: 999px;
+    background: var(--color-sol);
+  }
+
+  .menu-product-name-dark::after {
+    background: var(--color-blush);
+  }
+
+  @media (min-width: 40rem) {
+    .section-subtitle {
+      font-size: 1rem;
+    }
   }
 
   .menu-product-price {

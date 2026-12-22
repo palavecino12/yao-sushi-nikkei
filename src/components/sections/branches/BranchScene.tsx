@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Sparkles } from "@/components/ui/Sparkles";
 import { Swirl } from "@/components/ui/Swirl";
 import type { Branch } from "@/data/branches";
@@ -61,9 +62,9 @@ export function BranchScene({ branch, index, total }: BranchSceneProps) {
               <p className="short:hidden inline-block rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
                 Sucursal {index + 1} de {total}
               </p>
-              <h2 className="title-sticker title-sticker-light mt-3 text-[clamp(2.4rem,11vw,3.75rem)] short:mt-0">
+              <SectionTitle className="title-sticker-light mt-3 short:mt-0 short:text-4xl">
                 {branch.name}
-              </h2>
+              </SectionTitle>
 
               <p className="mt-3 flex items-center justify-center gap-2 text-lg font-bold md:justify-start">
                 <PinIcon className="h-6 w-5 shrink-0 text-sol" />

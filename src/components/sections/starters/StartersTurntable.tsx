@@ -55,7 +55,7 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const NAME_CLASS =
-  "menu-product-name-dark text-[1.65rem] leading-[1.05] drop-shadow-[0_3px_0_rgba(18,13,12,1)] sm:text-3xl lg:text-[2rem]";
+  "menu-product-name-dark text-[1.65rem] leading-[1.05] sm:text-3xl lg:text-[2rem]";
 const PRICE_CLASS = "menu-product-price mt-1.5 text-xl sm:text-2xl";
 
 type DragState = {

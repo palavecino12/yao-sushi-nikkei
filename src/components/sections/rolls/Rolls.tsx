@@ -1,7 +1,7 @@
 import { Cloud } from "@/components/ui/Cloud";
 import { RollsExperience } from "./RollsExperience";
 
-/** Apartado de rolls: pestañas Rolls / Hot Rolls sobre el mismo fondo papel. */
+/** Apartado de rolls: selector Clásicos / Hot sobre el mismo fondo papel. */
 export function Rolls() {
   return (
     <section id="rolls" className="screen-section relative pt-6 sm:pt-10">

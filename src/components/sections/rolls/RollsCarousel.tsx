@@ -4,7 +4,6 @@
 // distancia al centro. El deslizamiento y el "imán" al centro son CSS nativo
 // (scroll-snap); Motion suaviza el seguimiento y maneja escala, opacidad y giro.
 import {
-  motion,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -15,12 +14,22 @@ import { useEffect, useRef, useState } from "react";
 import { rollPhotos, type Roll } from "@/data/rolls";
 import { RollCard } from "./RollCard";
 
-export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
+type RollsCarouselProps = {
+  rolls: Roll[];
+  activeIndex: number;
+  onActiveChange: (index: number) => void;
+};
+
+export function RollsCarousel({
+  rolls,
+  activeIndex,
+  onActiveChange,
+}: RollsCarouselProps) {
   const reduceMotion = useReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const positionsRef = useRef<number[]>([]);
-  const activeIndexRef = useRef(0);
+  const activeIndexRef = useRef(activeIndex);
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
   // El gesto táctil ya tiene interpolación nativa. Seguir un spring agregaba
@@ -46,7 +55,6 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
     return positions.length - 1;
   });
 
-  const [activeIndex, setActiveIndex] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -116,7 +124,7 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
 
   useMotionValueEvent(scrollX, "change", (x) => {
     const index = nearestIndex(x);
-    setActiveIndex((previous) => (previous === index ? previous : index));
+    if (index !== activeIndexRef.current) onActiveChange(index);
   });
 
   function goTo(index: number) {
@@ -141,7 +149,7 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
   }
 
   return (
-    <div className="relative mt-1 w-full [--card-w:min(70vw,18rem)] short:[--card-w:min(56vw,15rem)]">
+    <div className="relative h-full w-full">
       <div
         ref={scrollerRef}
         role="region"
@@ -156,7 +164,7 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
             <li
               key={roll.name}
               aria-label={roll.name}
-              className="-ml-16 w-[var(--card-w)] shrink-0 snap-center first:ml-0 sm:-ml-20"
+              className="-ml-16 w-[var(--roll-stage)] shrink-0 snap-center first:ml-0 sm:-ml-20"
             >
               <RollCard
                 roll={roll}
@@ -170,31 +178,6 @@ export function RollsCarousel({ rolls }: { rolls: Roll[] }) {
           ))}
         </ul>
       </div>
-
-      <RollInfo roll={rolls[activeIndex]} />
-    </div>
-  );
-}
-
-/** Nombre y descripción del roll activo. Se anima aparte del carrusel. */
-function RollInfo({ roll }: { roll: Roll }) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <div className="mx-auto mt-0 flex min-h-32 max-w-xl justify-center px-4 short:min-h-24">
-      <motion.div
-        key={roll.name}
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.45,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="flex flex-col items-center text-center"
-      >
-        <h3 className="menu-product-name text-4xl short:text-3xl sm:text-5xl">{roll.name}</h3>
-        <p className="mt-3 text-sm short:mt-2 short:text-xs sm:text-base">{roll.description}</p>
-      </motion.div>
     </div>
   );
 }

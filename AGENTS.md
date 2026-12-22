@@ -60,6 +60,10 @@ lo que eligió.
 - **Tipografías** (`src/fonts/`, servidas con `next/font/local`):
   - **Lilita One** para títulos y números (`font-display`).
   - **Poppins** para textos e interfaz (`font-sans`).
+- **Jerarquía** (clases en `globals.css`): `SectionTitle` / `.section-title` para el título de
+  cada pantalla (único con borde sticker), `.section-subtitle` para la bajada y
+  `.menu-product-name(-dark)` para nombres de producto (Lilita sin borde, con rayita). Los
+  selectores de modo usan `ui/ModeSwitch.tsx`.
   - El nombre en la portada y en el header usa las letras del logo como SVG
     (`src/components/ui/Wordmark.tsx`), no una fuente.
 - **Tono**: español rioplatense, **descontracturado**, juvenil, cercano, directo y apetitoso.
@@ -184,10 +188,11 @@ Reglas de esta etapa:
   Las olas quedan fijas y el contenido central usa `.screen-scroll` como respaldo para pantallas
   bajitas y para el armado. Al tocar la tabla activa en modo Para armar se abre el armado
   inline; al confirmar o cancelar se vuelve a la misma tabla con la animación de retorno.
-- El apartado de Rolls mantiene el fondo papel y cambia entre **Rolls** y **Hot Rolls** con
-  pestañas que son los propios títulos: la activa lleva el sticker y la pastilla se desliza con
-  `layoutId`; el contenido sale y entra con un fade/desplazamiento direccional. Las salsas
+- El apartado de Rolls mantiene el fondo papel: título, selector **Clásicos** / **Hot** con foto
+  (`ModeSwitch`) y el contenido entra y sale con un fade/desplazamiento direccional. Las salsas
   adicionales tienen una sección visual propia al final de la carta y fuera del índice.
+- Yao Poke muestra el bowl de arroz al centro y los ingredientes en ronda (`PokeBowl`); al tocar
+  uno se resalta y aparece su nombre. No usa scroll interno.
 
 ## Dirección del carrito y pedidos
 

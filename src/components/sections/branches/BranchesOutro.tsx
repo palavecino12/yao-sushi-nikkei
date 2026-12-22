@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
 import { LogoBadge } from "@/components/ui/LogoBadge";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Sparkles } from "@/components/ui/Sparkles";
 import { Swirl } from "@/components/ui/Swirl";
 import { Wave } from "@/components/ui/Wave";
@@ -16,12 +17,8 @@ export function BranchesOutro() {
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
           <Reveal className="flex flex-col items-center">
             <LogoBadge className="bob size-28" />
-            <p className="title-sticker title-sticker-light mt-6 text-[clamp(2.4rem,10vw,4.5rem)]">
-              ¿Ya sabés
-              <br />
-              qué querés?
-            </p>
-            <p className="mt-4 max-w-xs text-base text-white sm:text-lg">
+            <SectionTitle className="title-sticker-light mt-6">¿Ya sabés qué querés?</SectionTitle>
+            <p className="section-subtitle mt-4 text-white">
               Mirá la carta y llegá con el antojo decidido.
             </p>
             <Link href="/#menu" className="button-pill mt-6">

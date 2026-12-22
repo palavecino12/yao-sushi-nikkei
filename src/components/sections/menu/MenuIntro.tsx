@@ -39,13 +39,13 @@ export function MenuIntro() {
               <span className="title-sticker relative inline-block text-[clamp(2.4rem,11vw,4.5rem)]">
                 Nuestro
               </span>
-              <span className="title-sticker relative block text-[clamp(5rem,26vw,9.5rem)]">
+              <span className="title-sticker relative block text-[clamp(5rem,25.5vw,9.5rem)]">
                 MENÚ
                 <CutleryIcon className="bob absolute -right-[0.55em] top-[0.05em] size-[0.5em] text-sol [animation-delay:-1.2s]" />
               </span>
             </h2>
 
-            <p className="mt-4 max-w-sm text-base text-ink sm:text-lg">
+            <p className="section-subtitle mt-4 text-ink">
               Entradas, rolls, tablas y poke. Tocá una categoría y bajamos directo.
             </p>
 

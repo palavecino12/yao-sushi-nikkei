@@ -2,6 +2,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ChevronDownIcon, PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
 import { Sparkles } from "@/components/ui/Sparkles";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { branches } from "@/data/branches";
 
 /**
@@ -23,17 +24,15 @@ export function BranchesIntro() {
           <Reveal className="flex w-full max-w-3xl flex-col items-center">
             <LogoBadge className="bob size-24 sm:size-28" />
 
-            <h1 className="mt-5 font-display">
-              <span className="title-sticker title-sticker-ink relative inline-block text-[clamp(2.6rem,12vw,5.5rem)]">
+            <SectionTitle as="h1" className="title-sticker-light mt-5">
+              <span className="relative inline-block pr-[1em]">
                 ¿Dónde
-                <PinIcon className="bob absolute -right-[1.15em] -top-[0.35em] h-[1.1em] w-[0.95em] text-sol" />
-              </span>
-              <span className="title-sticker title-sticker-sol block text-[clamp(2.2rem,10.5vw,5rem)]">
-                encontrarnos?
-              </span>
-            </h1>
+                <PinIcon className="bob absolute right-0 -top-[0.3em] h-[1.05em] w-[0.9em] text-sol" />
+              </span>{" "}
+              encontrarnos?
+            </SectionTitle>
 
-            <p className="mt-5 max-w-sm text-base text-white sm:text-lg">
+            <p className="section-subtitle mt-4 text-white">
               Tres locales para que el sushi te quede cerca. Tocá el tuyo y te llevamos.
             </p>
 

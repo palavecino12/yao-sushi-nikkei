@@ -158,7 +158,7 @@ export function RollsCarousel({
         aria-label="Rolls"
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory touch-pan-x select-none overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none desk-fade-x pb-10 pt-8 transition-opacity desk:py-[calc(var(--roll-stage)*0.15)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
+        className={`snap-x snap-mandatory [touch-action:pan-x_pan-y] select-none overflow-x-auto overflow-y-visible overscroll-x-contain overscroll-y-auto desk-fade-x pb-10 pt-8 transition-opacity desk:py-[calc(var(--roll-stage)*0.15)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
       >
         <ul ref={listRef} className="flex w-max">
           {rolls.map((roll, index) => (

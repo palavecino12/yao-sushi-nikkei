@@ -25,7 +25,7 @@ export function Landscape({
       alt=""
       sizes={sizes}
       quality={90}
-      loading={eager ? "eager" : "lazy"}
+      {...(eager ? { preload: true, fetchPriority: "high" as const } : { loading: "lazy" as const })}
       className={`pointer-events-none h-auto w-full ${className}`}
     />
   );

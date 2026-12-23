@@ -232,7 +232,7 @@ export function RollsPicker({
           aria-label="Rolls para armar la tabla"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className={`desk-fade-x snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`desk-fade-x snap-x snap-mandatory [touch-action:pan-x_pan-y] overflow-x-auto overflow-y-visible overscroll-x-contain overscroll-y-auto pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             isReady ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -408,7 +408,7 @@ function RollPickerCard({
               src={roll.image}
               alt={`Roll ${roll.name}`}
               fill
-              sizes="(min-width: 1024px) 220px, 50vw"
+              sizes="(min-width: 1024px) 220px, 42vw"
               quality={90}
               draggable={false}
               className="scale-[1.15] object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"

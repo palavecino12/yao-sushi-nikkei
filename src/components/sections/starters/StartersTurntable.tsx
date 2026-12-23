@@ -603,7 +603,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
         onPointerUp={(event) => endDrag(event, false)}
         onPointerCancel={(event) => endDrag(event, true)}
         style={{ top: geometry?.tableTop ?? 0 }}
-        className="absolute inset-x-0 -bottom-6 z-20 touch-auto snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] sm:-bottom-10 [&::-webkit-scrollbar]:hidden"
+        className="absolute inset-x-0 -bottom-6 z-20 [touch-action:pan-x_pan-y] snap-x snap-mandatory overflow-x-auto overflow-y-visible overscroll-x-contain overscroll-y-auto select-none [scrollbar-width:none] sm:-bottom-10 [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex h-full" style={{ width: trackWidth }}>
           {Array.from({ length: stopCount }, (_, stop) => (

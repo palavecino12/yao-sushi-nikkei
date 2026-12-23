@@ -88,7 +88,7 @@ export function RollCard({
           src={image}
           alt={`Roll ${roll.name}`}
           fill
-          sizes="(min-width: 1024px) 700px, 95vw"
+          sizes="(min-width: 1024px) 700px, 68vw"
           quality={90}
           draggable={false}
           className="mobile-light-photo z-10 scale-[1.35] object-contain drop-shadow-[0_16px_12px_rgba(18,13,12,0.3)]"

@@ -54,7 +54,7 @@ export function Hero() {
             { src: "/rolls/roll-1.webp", className: "bottom-[2%] right-[-4%] w-[52%] rotate-12" },
           ].map((roll) => (
             <div key={roll.src} className={`bob absolute aspect-square ${roll.className}`}>
-              <Image src={roll.src} alt="" fill sizes="(min-width: 1024px) 520px, 1px" quality={90} loading="eager" className="scale-[1.2] object-contain drop-shadow-[0_18px_16px_rgba(18,13,12,0.35)]" />
+              <Image src={roll.src} alt="" fill sizes="(min-width: 1024px) 520px, 1px" quality={90} className="scale-[1.2] object-contain drop-shadow-[0_18px_16px_rgba(18,13,12,0.35)]" />
             </div>
           ))}
         </div>

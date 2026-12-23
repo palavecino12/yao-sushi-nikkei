@@ -6,10 +6,10 @@ import { Sparkles } from "@/components/ui/Sparkles";
 import { Swirl } from "@/components/ui/Swirl";
 import { Wave } from "@/components/ui/Wave";
 
-/** Cierre: invita a mirar la carta. La ola bordó de abajo se une con el footer. */
+/** Cierre: conecta la elección de sucursal con la carta. La ola bordó se une con el footer. */
 export function BranchesOutro() {
   return (
-    <section aria-label="Ir al menú" className="screen-section branch-screen">
+    <section aria-label="Continuar con el pedido" className="screen-section branch-screen">
       <div className="relative isolate flex min-h-full flex-col pt-6 sm:pt-10">
         <Swirl />
         <Sparkles variant={2} />
@@ -17,13 +17,20 @@ export function BranchesOutro() {
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
           <Reveal className="flex flex-col items-center">
             <LogoBadge className="bob size-28" />
-            <SectionTitle className="title-sticker-light mt-6">¿Ya sabés qué querés?</SectionTitle>
+            <SectionTitle className="title-sticker-light mt-6">
+              ¿Ya elegiste dónde pedir?
+            </SectionTitle>
             <p className="section-subtitle mt-4 text-white">
-              Mirá la carta y llegá con el antojo decidido.
+              Ahora elegí tus favoritos en la carta y armá tu pedido.
             </p>
-            <Link href="/#menu" className="button-pill mt-6">
-              Mirá nuestro menú
-            </Link>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/#menu" className="button-pill">
+                Mirá nuestro menú
+              </Link>
+              <a href="#sucursales" className="button-pill-ink">
+                Elegir otra sucursal
+              </a>
+            </div>
           </Reveal>
         </div>
 

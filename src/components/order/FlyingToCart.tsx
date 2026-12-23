@@ -39,6 +39,33 @@ function quadratic(a: number, control: number, b: number, t: number) {
   return inverse * inverse * a + 2 * inverse * t * control + t * t * b;
 }
 
+/** Interpola linealmente entre fotogramas `[progreso, valor]`. */
+function piecewise(t: number, frames: readonly (readonly [number, number])[]) {
+  for (let index = 1; index < frames.length; index += 1) {
+    const [fromT, fromValue] = frames[index - 1];
+    const [toT, toValue] = frames[index];
+    if (t <= toT) {
+      const local = toT === fromT ? 1 : (t - fromT) / (toT - fromT);
+      return fromValue + (toValue - fromValue) * local;
+    }
+  }
+  return frames[frames.length - 1][1];
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+// Inclinación máxima del vuelo: se nota, pero no da vuelta la foto.
+const MAX_TILT = 7;
+
+/** Inclinación leve siguiendo la dirección del recorrido. */
+function tiltFor(dx: number, dy: number) {
+  const direction = dx >= 0 ? 1 : -1;
+  const slope = Math.atan2(dy, Math.abs(dx)) * (180 / Math.PI);
+  return clamp(slope * 0.35 * direction, -MAX_TILT, MAX_TILT);
+}
+
 /**
  * Capa fija fuera del árbol de la página (en `body`) que lleva un producto o
  * una tabla hasta la bolsa del header. El contenido se encoge a lo largo del
@@ -79,21 +106,49 @@ function FlyingToCartView({
   const toY = to.y - from.height / 2;
 
   const distance = Math.hypot(toX - fromX, toY - fromY);
-  // Curva apenas inclinada: un desplazamiento suave más que un salto.
-  const lift = Math.min(30, Math.max(10, distance * 0.06));
+  // Saltito sutil: arco suave y elevación acotada para no exagerar el recorrido.
+  const lift = Math.min(40, Math.max(22, distance * 0.08));
   const controlX = (fromX + toX) / 2;
   const controlY = (fromY + toY) / 2 - lift * 2;
 
   const duration = Math.min(0.75, Math.max(0.55, 0.48 + distance / 1800));
   // Tamaño final: entra en la bolsa del header como un ícono chico.
   const longestSide = Math.max(from.width, from.height);
-  const targetScale = Math.max(0.08, Math.min(0.22, 34 / longestSide));
+  const targetScale = Math.max(0.08, Math.min(0.22, 42 / longestSide));
 
   const progress = useMotionValue(0);
   const x = useTransform(progress, (t) => quadratic(fromX, controlX, toX, t));
   const y = useTransform(progress, (t) => quadratic(fromY, controlY, toY, t));
-  // Se mantiene grande al principio y recién se achica hacia el final.
-  const scale = useTransform(progress, [0, 0.35, 1], [1, 0.9, targetScale]);
+
+  // Achique base: se mantiene grande al principio y recién se reduce al final.
+  const baseScale = (t: number) =>
+    piecewise(t, [
+      [0, 1],
+      [0.35, 0.9],
+      [1, targetScale],
+    ]);
+  // Micro estirón al despegar y compresión al llegar a la bolsa.
+  const bulge = (t: number) =>
+    piecewise(t, [
+      [0, 1],
+      [0.12, 1.035],
+      [0.3, 1],
+      [0.86, 1],
+      [0.95, 0.965],
+      [1, 1],
+    ]);
+  const scaleX = useTransform(progress, (t) => baseScale(t) / bulge(t));
+  const scaleY = useTransform(progress, (t) => baseScale(t) * bulge(t));
+
+  // Se inclina apenas al salir, acompaña la curva y vuelve derecho al llegar.
+  const startTilt = tiltFor(controlX - fromX, controlY - fromY);
+  const endTilt = tiltFor(toX - controlX, toY - controlY);
+  const rotate = useTransform(
+    progress,
+    [0, 0.22, 0.72, 1],
+    [0, startTilt, endTilt, 0],
+  );
+
   const opacity = useTransform(progress, [0, 0.85, 1], [1, 1, 0]);
 
   const onCompleteRef = useRef(onComplete);
@@ -117,7 +172,9 @@ function FlyingToCartView({
       style={{
         x,
         y,
-        scale,
+        scaleX,
+        scaleY,
+        rotate,
         opacity,
         width: from.width,
         height: from.height,

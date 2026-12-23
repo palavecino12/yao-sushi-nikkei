@@ -4,20 +4,19 @@
 // lista con fotos que scrollea, y abajo, siempre a la vista, total, sucursal y envío.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TakeawayBagIcon } from "@/components/ui/Icons";
 import { TableBoard } from "@/components/sections/tables/TableBoard";
 import { Wave } from "@/components/ui/Wave";
-import { branches } from "@/data/branches";
 import { formatPrice } from "@/lib/formatPrice";
 import { orderMessage, orderTotal, type OrderItem } from "@/lib/order";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { useOrder } from "./OrderProvider";
 
 export function OrderCart({ visible = true }: { visible?: boolean }) {
-  const { items, lastAdded } = useOrder();
+  const { items, lastAdded, isCartOpen, openCart, closeCart } = useOrder();
   const reduceMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
   const [noticeKey, setNoticeKey] = useState<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const count = items.reduce((total, item) => total + item.quantity, 0);
@@ -34,9 +33,9 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
   }, [lastAdded]);
 
   const close = useCallback(() => {
-    setOpen(false);
+    closeCart();
     triggerRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [closeCart]);
 
   return (
     <>
@@ -48,9 +47,9 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
             type="button"
             data-cart-target
             aria-label={`Abrir pedido, ${count} productos`}
-            aria-expanded={open}
+            aria-expanded={isCartOpen}
             aria-controls="mi-pedido"
-            onClick={() => setOpen(true)}
+            onClick={openCart}
             initial={
               reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 12 }
             }
@@ -63,7 +62,7 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
                 ? { duration: 0.15 }
                 : { type: "spring", stiffness: 380, damping: 26, mass: 0.8 }
             }
-            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl border-2 border-bordo bg-white shadow-[3px_3px_0_0_var(--color-ink)] active:translate-y-0.5 motion-safe:transition-[translate]"
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 grid size-14 shrink-0 cursor-pointer place-items-center rounded-2xl border-2 border-bordo bg-white shadow-[3px_3px_0_0_var(--color-ink)] active:translate-y-0.5 motion-safe:transition-[translate] sm:size-16"
           >
             <motion.span
               key={`bolsa-${lastAdded?.key ?? 0}`}
@@ -75,7 +74,7 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
               }
               transition={{ duration: 0.5 }}
             >
-              <TakeawayBagIcon className="size-8" />
+              <TakeawayBagIcon className="size-10 sm:size-11" />
             </motion.span>
             {count > 0 && (
               <motion.span
@@ -83,7 +82,7 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
                 aria-hidden="true"
                 initial={reduceMotion ? false : { scale: 1.6 }}
                 animate={{ scale: 1 }}
-                className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-ink px-1 font-display text-sm leading-none text-white"
+                className="absolute -right-2 -top-2 grid h-7 min-w-7 place-items-center rounded-full border-2 border-white bg-ink px-1 font-display text-base leading-none text-white sm:h-8 sm:min-w-8 sm:text-lg"
               >
                 {count}
               </motion.span>
@@ -93,27 +92,27 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
       </AnimatePresence>
 
       <AnimatePresence>
-        {visible && noticeKey !== null && !open && lastAdded && count > 0 && (
+        {visible && noticeKey !== null && !isCartOpen && lastAdded && count > 0 && (
           <motion.p
             key={noticeKey}
             role="status"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))_+_3.5rem)] right-4 z-40 max-w-[calc(100vw-2rem)] truncate rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-bordo shadow-[3px_3px_0_0_var(--color-ink)]"
+            className="pointer-events-none fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))_+_4.25rem)] right-4 z-40 max-w-[calc(100vw-2rem)] truncate rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-bordo shadow-[3px_3px_0_0_var(--color-ink)] sm:bottom-[calc(max(1rem,env(safe-area-inset-bottom))_+_4.75rem)]"
           >
             ✓ Sumaste {lastAdded.name}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <AnimatePresence>{open && <OrderPanel onClose={close} />}</AnimatePresence>
+      <AnimatePresence>{isCartOpen && <OrderPanel onClose={close} />}</AnimatePresence>
     </>
   );
 }
 
 function OrderPanel({ onClose }: { onClose: () => void }) {
-  const { items, branch, setBranchSlug, clearItems } = useOrder();
+  const { items, branch, clearItems, startBranchPick } = useOrder();
   const reduceMotion = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const total = orderTotal(items);
@@ -204,35 +203,43 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
               ))}
             </ul>
 
-            <div className="shrink-0 border-t-2 border-ink bg-blush px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-              <fieldset>
-                <legend className="text-xs font-bold">¿En qué sucursal retirás o pedís?</legend>
-                <div className="mt-1.5 grid grid-cols-3 gap-2">
-                  {branches.map((option) => (
-                    <label
-                      key={option.slug}
-                      className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-2 border-bordo bg-white px-1 text-center text-xs font-bold leading-tight text-bordo has-checked:border-ink has-checked:bg-bordo has-checked:text-white has-checked:shadow-[2px_2px_0_0_var(--color-ink)] has-focus-visible:outline-3 has-focus-visible:outline-sol"
-                    >
-                      <input
-                        type="radio"
-                        name="sucursal"
-                        value={option.slug}
-                        checked={branch?.slug === option.slug}
-                        onChange={() => setBranchSlug(option.slug)}
-                        className="sr-only"
-                      />
-                      {option.name}
-                    </label>
-                  ))}
+            <div className="shrink-0 border-t-2 border-ink bg-white px-4 py-3">
+              {branch ? (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0">
+                    <span className="block text-xs font-bold text-bordo">
+                      Pedís en
+                    </span>
+                    <span className="block truncate font-display text-xl leading-tight text-bordo">
+                      {branch.name}
+                    </span>
+                  </p>
+                  <Link
+                    href="/sucursales"
+                    onClick={startBranchPick}
+                    className="shrink-0 rounded-full border-2 border-bordo bg-white px-3 py-1.5 text-xs font-bold text-bordo shadow-[2px_2px_0_0_var(--color-ink)] active:translate-y-0.5"
+                  >
+                    Cambiar
+                  </Link>
                 </div>
-              </fieldset>
+              ) : (
+                <Link
+                  href="/sucursales"
+                  onClick={startBranchPick}
+                  className="flex min-h-11 w-full items-center justify-center rounded-full border-2 border-bordo bg-white px-4 text-center text-sm font-bold text-bordo shadow-[2px_2px_0_0_var(--color-ink)] active:translate-y-0.5"
+                >
+                  Elegir sucursal para continuar
+                </Link>
+              )}
+            </div>
 
-              <div className="mt-3 flex items-baseline justify-between font-display text-2xl text-bordo">
+            <div className="shrink-0 border-t-2 border-ink bg-blush px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+              <div className="flex items-baseline justify-between font-display text-2xl text-bordo">
                 <span>Total</span>
                 <span>{formatPrice(total)}</span>
               </div>
 
-              {branch ? (
+              {branch && (
                 <a
                   href={whatsappUrl(branch.whatsapp, orderMessage(branch, items))}
                   target="_blank"
@@ -242,10 +249,6 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
                 >
                   Aceptar y enviar por WhatsApp
                 </a>
-              ) : (
-                <p className="mt-2 flex min-h-11 items-center justify-center rounded-full border-2 border-dashed border-bordo px-3 text-center text-sm font-bold text-bordo">
-                  Elegí una sucursal para enviar
-                </p>
               )}
             </div>
           </>

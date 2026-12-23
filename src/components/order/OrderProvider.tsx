@@ -25,6 +25,14 @@ type OrderContextValue = {
   setQuantity: (id: string, quantity: number) => void;
   setBranchSlug: (slug: string) => void;
   clearItems: () => void;
+  /** Panel "Mi pedido" abierto, controlado acá para poder abrirlo al volver de sucursales. */
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  /** El cliente viene del carrito a elegir sucursal en `/sucursales`. */
+  pickingBranch: boolean;
+  startBranchPick: () => void;
+  finishBranchPick: () => void;
   /** Último producto sumado; `key` cambia en cada agregado para volver a animar. */
   lastAdded: { name: string; key: number } | null;
 };
@@ -34,6 +42,8 @@ const OrderContext = createContext<OrderContextValue | null>(null);
 export function OrderProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<OrderItem[]>([]);
   const [branchSlug, setBranchSlugState] = useState<string | null>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [pickingBranch, setPickingBranch] = useState(false);
 
   const [lastAdded, setLastAdded] = useState<OrderContextValue["lastAdded"]>(null);
   const [flights, setFlights] = useState<ProductFlight[]>([]);
@@ -120,6 +130,15 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
   const clearItems = useCallback(() => setItems([]), []);
 
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+
+  const startBranchPick = useCallback(() => {
+    setIsCartOpen(false);
+    setPickingBranch(true);
+  }, []);
+  const finishBranchPick = useCallback(() => setPickingBranch(false), []);
+
   const branch = useMemo(
     () => branches.find((item) => item.slug === branchSlug) ?? null,
     [branchSlug],
@@ -136,6 +155,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       setQuantity,
       setBranchSlug,
       clearItems,
+      isCartOpen,
+      openCart,
+      closeCart,
+      pickingBranch,
+      startBranchPick,
+      finishBranchPick,
       lastAdded,
     }),
     [
@@ -148,6 +173,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       setQuantity,
       setBranchSlug,
       clearItems,
+      isCartOpen,
+      openCart,
+      closeCart,
+      pickingBranch,
+      startBranchPick,
+      finishBranchPick,
       lastAdded,
     ],
   );

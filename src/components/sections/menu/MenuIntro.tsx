@@ -36,7 +36,7 @@ export function MenuIntro() {
 
             {/* h2: el h1 de la página es el del Hero. */}
             <h2 className="mt-5 font-display">
-              <span className="title-sticker relative inline-block text-[clamp(2.4rem,11vw,4.5rem)]">
+              <span className="title-sticker relative inline-block text-[clamp(2.7rem,12.5vw,5rem)]">
                 Nuestro
               </span>
               <span className="title-sticker relative block text-[clamp(5rem,25.5vw,9.5rem)]">

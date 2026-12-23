@@ -34,15 +34,18 @@ export function Hero() {
           <YaoWordmark outline={80} className="w-60 text-white stroke-bordo sm:w-80" />
           <SushiNikkeiWordmark outline={36} className="w-68 text-white stroke-bordo sm:w-88" />
         </h1>
-        {/* Indicación sutil: abajo sigue la carta. Lleva a la primera sección del menú. */}
-        <a
-          href="#menu"
-          className="mt-6 flex flex-col items-center text-sm font-bold text-bordo"
-        >
-          Deslizá y mirá el menú
-          <ChevronDownIcon className="size-6 motion-safe:animate-bounce" />
-        </a>
+        <p className="mt-4 text-base font-semibold text-bordo sm:text-lg">
+          Una nueva forma de disfrutar sushi
+        </p>
       </div>
+      {/* Indicación sutil: abajo sigue la carta. Lleva a la primera sección del menú. */}
+      <a
+        href="#menu"
+        className="absolute inset-x-0 bottom-6 z-10 flex flex-col items-center text-sm font-bold text-bordo sm:bottom-8"
+      >
+        Deslizá y mirá el menú
+        <ChevronDownIcon className="size-6 motion-safe:animate-bounce" />
+      </a>
     </section>
   );
 }

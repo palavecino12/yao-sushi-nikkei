@@ -27,7 +27,7 @@ export function HotRollsShowcase({
   }
 
   return (
-    <div className="relative mx-auto flex h-full w-full max-w-lg items-center justify-center">
+    <div className="relative mx-auto flex h-full w-full max-w-lg items-center justify-center desk:max-w-none">
       {/* Aura roja tipo sombra detrás del roll activo, que aumenta y baja. */}
       <motion.div
         aria-hidden
@@ -108,7 +108,8 @@ export function HotRollsShowcase({
                 src={roll.image}
                 alt=""
                 fill
-                sizes="(min-width: 640px) 288px, 70vw"
+                sizes="(min-width: 1024px) 650px, 90vw"
+                quality={90}
                 draggable={false}
                 className="z-10 scale-[1.25] object-contain drop-shadow-[0_14px_10px_rgba(18,13,12,0.26)]"
               />

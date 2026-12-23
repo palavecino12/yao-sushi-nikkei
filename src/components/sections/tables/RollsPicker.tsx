@@ -20,6 +20,7 @@ import {
   useState,
   type Ref,
 } from "react";
+import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { rollPhotos, rolls, type Roll } from "@/data/rolls";
 
 const rollCards = rolls.map((roll, index) => ({
@@ -208,6 +209,7 @@ export function RollsPicker({
 
   return (
     <div className="relative mt-3 w-full text-ink short:mt-0">
+      <CarouselArrows index={activeIndex} total={rollCards.length} noun="Roll" onChange={goTo} />
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { x: "100%", opacity: 0 }}
         animate={
@@ -230,7 +232,7 @@ export function RollsPicker({
           aria-label="Rolls para armar la tabla"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className={`snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`desk-fade-x snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             isReady ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -406,7 +408,8 @@ function RollPickerCard({
               src={roll.image}
               alt={`Roll ${roll.name}`}
               fill
-              sizes="(min-width: 1024px) 144px, 38vw"
+              sizes="(min-width: 1024px) 220px, 50vw"
+              quality={90}
               draggable={false}
               className="scale-[1.15] object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
             />

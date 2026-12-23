@@ -11,6 +11,7 @@ import {
   useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { rollPhotos, type Roll } from "@/data/rolls";
 import { RollCard } from "./RollCard";
 
@@ -157,14 +158,14 @@ export function RollsCarousel({
         aria-label="Rolls"
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory touch-pan-x select-none overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none pb-10 pt-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
+        className={`snap-x snap-mandatory touch-pan-x select-none overflow-x-auto overflow-y-hidden overscroll-x-contain overscroll-y-none desk-fade-x pb-10 pt-8 transition-opacity desk:py-[calc(var(--roll-stage)*0.15)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
       >
         <ul ref={listRef} className="flex w-max">
           {rolls.map((roll, index) => (
             <li
               key={roll.name}
               aria-label={roll.name}
-              className="-ml-16 w-[var(--roll-stage)] shrink-0 snap-center first:ml-0 sm:-ml-20"
+              className="-ml-16 w-[var(--roll-stage)] shrink-0 snap-center first:ml-0 sm:-ml-20 desk:-ml-[calc(var(--roll-stage)*0.2)] desk:first:ml-0"
             >
               <RollCard
                 roll={roll}
@@ -178,6 +179,10 @@ export function RollsCarousel({
           ))}
         </ul>
       </div>
+      <CarouselArrows index={activeIndex} total={rolls.length} noun="Roll" onChange={goTo} />
+      <p aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden text-center font-display text-lg text-bordo desk:block">
+        {activeIndex + 1} / {rolls.length}
+      </p>
     </div>
   );
 }

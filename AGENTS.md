@@ -62,8 +62,12 @@ lo que eligió.
   - **Poppins** para textos e interfaz (`font-sans`).
 - **Jerarquía** (clases en `globals.css`): `SectionTitle` / `.section-title` para el título de
   cada pantalla (único con borde sticker), `.section-subtitle` para la bajada y
-  `.menu-product-name(-dark)` para nombres de producto (Lilita sin borde, con rayita). Los
+  `.menu-product-name(-dark)` para nombres de producto (Lilita sin borde). Los
   selectores de modo usan `ui/ModeSwitch.tsx`.
+  - Las categorías de la carta usan `ui/SectionLabel` (sello sólido). `SectionTitle` queda para
+    los títulos de portada, cierre y sucursales. Los precios van en número liso, sin pastilla.
+  - **Escritorio**: variante `desk:` (≥64rem de ancho y ≥36rem de alto; `desklow:` para poco
+    alto) y `lib/useIsDesk.ts`. Las flechas (`ui/CarouselArrows`) solo existen ahí.
   - El nombre en la portada y en el header usa las letras del logo como SVG
     (`src/components/ui/Wordmark.tsx`), no una fuente.
 - **Tono**: español rioplatense, **descontracturado**, juvenil, cercano, directo y apetitoso.

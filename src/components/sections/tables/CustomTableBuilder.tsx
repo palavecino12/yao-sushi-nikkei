@@ -25,7 +25,7 @@ type CustomTableBuilderProps = {
   onCancel: () => void;
 };
 
-const BOARD_WIDTH = "min(86vw, 24rem, 44svh)";
+const BOARD_WIDTH = "var(--board-w, min(86vw, 24rem, 44svh))";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function pseudoRandom(seed: number) {
@@ -385,7 +385,7 @@ export function CustomTableBuilder({
   const tableDuration = reduceMotion ? 0 : 0.55;
 
   return (
-    <div className="flex w-full flex-col items-center">
+    <div className="flex w-full flex-col items-center desk:grid desk:max-w-[84rem] desk:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] desk:grid-rows-[auto_auto_auto] desk:content-center desk:gap-x-8 desk:px-8 desk:[--board-w:min(42vw,38rem,56svh)]">
       <motion.h2
         initial={reduceMotion ? false : { opacity: 0, y: 18 }}
         animate={
@@ -396,12 +396,12 @@ export function CustomTableBuilder({
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.25,
           ease: EASE,
         }}
-        className="title-sticker title-sticker-light px-4 text-3xl sm:text-4xl"
+        className="title-sticker title-sticker-light px-4 text-3xl sm:text-4xl desk:col-start-1 desk:row-start-1 desk:self-end desk:justify-self-center desk:text-5xl"
       >
         Armá tu tabla
       </motion.h2>
 
-      <div className="relative mt-4 flex w-full justify-center short:mt-2">
+      <div className="relative mt-4 flex w-full justify-center short:mt-2 desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0 desk:self-center">
         <div
           className="relative"
           style={{
@@ -460,7 +460,7 @@ export function CustomTableBuilder({
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.35,
           ease: EASE,
         }}
-        className="mt-4 flex w-full max-w-sm flex-col items-center gap-2.5 px-4 short:mt-2 short:gap-2"
+        className="mt-4 flex w-full max-w-sm flex-col items-center gap-2.5 px-4 short:mt-2 short:gap-2 desk:col-start-1 desk:row-start-2 desk:mt-6 desk:self-start desk:justify-self-center"
       >
         <button
           type="button"
@@ -503,6 +503,7 @@ export function CustomTableBuilder({
         </div>
       </motion.div>
 
+      <div className="contents desk:col-span-2 desk:row-start-3 desk:block desk:w-full desk:min-w-0">
       <RollsPicker
         ref={rollsRef}
         counts={counts}
@@ -512,6 +513,7 @@ export function CustomTableBuilder({
         onAdd={handleAdd}
         onRemove={handleRemove}
       />
+      </div>
 
       <FlyingPieceLayer
         flights={flights}

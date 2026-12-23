@@ -116,12 +116,12 @@ export function SiteHeader() {
             isClaro ? "opacity-100" : "opacity-0"
           }`}
         />
-        <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-4 max-[25rem]:px-3">
+        <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center desk:max-w-[84rem] desk:px-8 justify-between px-4 max-[25rem]:px-3">
           <Brand surface={headerStyle.surface} />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:gap-6">
             {isHome ? (
               <>
-                <DesktopNav surface={headerStyle.surface} />
+                <DesktopNav surface={headerStyle.surface} activeId={activeId} />
                 {/* Siempre visible (también en celular): es la forma de llegar a las sucursales. */}
                 <Link href="/sucursales" className="sticker-button">
                   <PinIcon className="h-6 w-5 text-sol max-[23rem]:hidden" />

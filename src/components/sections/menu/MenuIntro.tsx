@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Reveal } from "@/components/motion/Reveal";
 import { Cloud } from "@/components/ui/Cloud";
 import { ChevronDownIcon, CutleryIcon } from "@/components/ui/Icons";
@@ -19,7 +20,7 @@ export function MenuIntro() {
     <section id="menu" aria-label="Nuestro menú" className="screen-section">
       <div className="relative isolate flex min-h-full flex-col pt-6 sm:pt-10">
         {/* Fondo: nubes que se mecen y el paisaje asomando al pie, como en la carta. */}
-        <LandscapeBackdrop>
+        <LandscapeBackdrop className="desk:opacity-50">
           <Cloud
             variant={1}
             className="hero-cloud right-[-2.5rem] top-6 w-32 opacity-50 sm:right-[6vw] sm:w-52"
@@ -30,26 +31,59 @@ export function MenuIntro() {
           />
         </LandscapeBackdrop>
 
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 text-center">
-          <Reveal className="flex w-full max-w-3xl flex-col items-center">
-            <LogoBadge className="bob size-24 sm:size-28" showRing={false} />
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 text-center desk:pb-28 desklow:pb-24">
+          <Reveal className="flex w-full max-w-3xl flex-col items-center desk:max-w-6xl">
+            <LogoBadge className="bob size-24 sm:size-28 desk:!hidden" showRing={false} />
 
             {/* h2: el h1 de la página es el del Hero. */}
-            <h2 className="mt-5 font-display">
-              <span className="title-sticker relative inline-block text-[clamp(2.7rem,12.5vw,5rem)]">
+            <h2 className="mt-5 font-display desk:mt-0 desk:flex desk:items-baseline desk:gap-8">
+              <span className="title-sticker relative inline-block text-[clamp(2.7rem,12.5vw,5rem)] desk:text-[min(7vw,6.5rem)]">
                 Nuestro
               </span>
-              <span className="title-sticker relative block text-[clamp(5rem,25.5vw,9.5rem)]">
+              <span className="title-sticker relative block text-[clamp(5rem,25.5vw,9.5rem)] desk:text-[min(7vw,6.5rem)]">
                 MENÚ
                 <CutleryIcon className="bob absolute -right-[0.55em] top-[0.05em] size-[0.5em] text-sol [animation-delay:-1.2s]" />
               </span>
             </h2>
 
-            <p className="section-subtitle mt-4 text-ink">
+            <p className="section-subtitle mt-4 text-ink desk:max-w-none desk:text-lg">
               Entradas, rolls, tablas y poke. Tocá una categoría y bajamos directo.
             </p>
 
-            <nav aria-label="Apartados del menú" className="mt-6 w-full">
+            {/* Escritorio: el índice muestra la comida de cada apartado. */}
+            <nav aria-label="Apartados del menú con fotos" className="mt-10 hidden w-full desk:block desklow:mt-5">
+              <ul className="grid grid-cols-4 gap-6">
+                {indexItems.map((item, index) => (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      className={`group flex h-[min(38svh,22rem)] flex-col overflow-hidden rounded-3xl border-2 border-ink bg-bordo text-white shadow-[6px_6px_0_0_var(--color-ink)] transition-transform hover:-translate-y-2 motion-reduce:transform-none ${index % 2 === 0 ? "-rotate-1" : "rotate-1"}`}
+                    >
+                      <span className="relative block min-h-0 flex-1">
+                        <span aria-hidden="true" className="absolute left-1/2 top-1/2 aspect-square h-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sol" />
+                        {item.image && (
+                          <Image
+                            src={item.image}
+                            alt=""
+                            fill
+                            sizes="480px"
+                            quality={90}
+                            className={`object-contain drop-shadow-[0_12px_10px_rgba(18,13,12,0.4)] transition-transform duration-300 ${
+                              item.id === "tablas" ? "scale-[1.12] group-hover:scale-[1.2]" : item.id === "entradas" ? "scale-[1.2] group-hover:scale-[1.3]" : "scale-[1.08] group-hover:scale-[1.16]"
+                            }`}
+                          />
+                        )}
+                      </span>
+                      <span className="relative block border-t-2 border-ink bg-paper py-3 text-center font-display text-2xl text-bordo">
+                        {item.label}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Apartados del menú" className="mt-6 w-full desk:hidden">
               <ul className="grid grid-cols-4 divide-x-2 divide-white/90 overflow-hidden rounded-2xl bg-bordo text-white shadow-[4px_4px_0_0_var(--color-ink)]">
                 {indexItems.map((item) => (
                   <li key={item.id} className="flex">
@@ -68,7 +102,7 @@ export function MenuIntro() {
 
         <a
           href="#entradas"
-          className="relative z-10 mx-auto mb-5 flex flex-col items-center text-sm font-bold text-bordo"
+          className="relative z-10 mx-auto mb-5 flex flex-col items-center text-sm font-bold text-bordo desk:hidden"
         >
           Deslizá
           <ChevronDownIcon className="size-6 motion-safe:animate-bounce" />

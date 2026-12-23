@@ -225,3 +225,47 @@ export function computeTurntableGeometry({
 
   return geometry;
 }
+
+/** Ancho de la columna de texto de Entradas en escritorio. */
+export function deskPanelWidth(width: number) {
+  return Math.min(520, Math.max(360, width * 0.36));
+}
+
+/** Escala de los platos vecinos en escritorio. */
+const DESK_SIDE_SCALE = 0.62;
+
+/**
+ * Escritorio: el texto ocupa una columna a la izquierda y la mesa se centra en
+ * el espacio que queda. El anillo se calcula a partir del plato para que los
+ * vecinos nunca pisen al protagonista.
+ */
+export function computeDeskGeometry(width: number, height: number): TurntableGeometry | null {
+  if (width <= 0 || height <= 0) return null;
+
+  const panel = deskPanelWidth(width);
+  const stage = width - panel;
+  // Tope de 600 px: más grande que eso las fotos originales pierden definición.
+  const plateSize = Math.min(height * 0.66, stage * 0.62, 600);
+  const orbitRadius = plateSize * 0.74;
+  const tableRadius = orbitRadius + plateSize / 2 + 22;
+  const focusX = panel + stage * 0.5;
+  const focusY = height * 0.53;
+  const tableTop = focusY - plateSize / 2 - 22;
+
+  return {
+    width,
+    height,
+    tableSize: tableRadius * 2,
+    tableRadius,
+    tableTop,
+    tableCenterX: focusX,
+    tableCenterY: tableTop + tableRadius,
+    plateSize,
+    sideScale: DESK_SIDE_SCALE,
+    orbitRadius,
+    focusX,
+    focusY,
+    angleStep: PLATE_ANGLE_STEP,
+    step: Math.max(1, plateSize * 0.6),
+  };
+}

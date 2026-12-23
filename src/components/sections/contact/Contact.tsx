@@ -10,7 +10,7 @@ export function Contact() {
     <section id="contacto" className="screen-section text-center">
       <div className="relative isolate flex min-h-full flex-col px-4 pt-6 sm:pt-10">
         {/* Mismo paisaje al pie que el resto de la carta, con nubes propias del cierre. */}
-        <LandscapeBackdrop>
+        <LandscapeBackdrop className="desk:opacity-50">
           <Cloud
             variant={3}
             className="hero-cloud left-[-2.5rem] top-8 w-32 opacity-60 sm:left-[6vw] sm:w-52"
@@ -25,7 +25,7 @@ export function Contact() {
           <Image src="/images/brand/logo-vtracer-color.svg" alt="" width={640} height={500} className="mx-auto w-48" />
           <SectionTitle className="mt-4">¿Listo para pedir?</SectionTitle>
 
-          <p className="section-subtitle mt-4">
+          <p className="section-subtitle mt-4 desk:max-w-xl desk:text-lg">
             Elegí tu sucursal, armá tu pedido y mandalo por WhatsApp. Tenemos delivery y take away.
           </p>
 

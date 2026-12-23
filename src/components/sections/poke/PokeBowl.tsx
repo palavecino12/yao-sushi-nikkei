@@ -23,17 +23,18 @@ export function PokeBowl({ base, ingredients }: PokeBowlProps) {
     activeIndex === null ? base.name : ingredients[activeIndex].name;
 
   return (
-    <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center pb-8">
+    <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center pb-8 desk:contents">
       {/* La ronda es cuadrada y ocupa el lugar libre: se mide contra esta caja (`cqw`/`cqh`). */}
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
-        <div className="relative aspect-square w-[min(100cqw,100cqh-1.5rem,30rem)]">
+      <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center [container-type:size] desk:col-start-2 desk:row-span-full desk:row-start-1 desk:h-full">
+        <div className="relative aspect-square w-[min(100cqw,100cqh-1.5rem,30rem)] desk:w-[min(100cqw,100cqh-1.5rem,40rem)]">
           {/* La base va siempre incluida: queda siempre seleccionada. */}
           <div className="absolute inset-[28%] rounded-full border-4 border-ink bg-sol shadow-[0_12px_0_0_var(--color-ink)]">
             <Image
               src={base.image}
               alt={base.name}
               fill
-              sizes="(min-width: 640px) 220px, 44vw"
+              sizes="(min-width: 1024px) 320px, 50vw"
+              quality={90}
               draggable={false}
               className="scale-110 object-contain"
             />
@@ -70,7 +71,8 @@ export function PokeBowl({ base, ingredients }: PokeBowlProps) {
                     src={ingredient.image}
                     alt=""
                     fill
-                    sizes="(min-width: 640px) 125px, 26vw"
+                    sizes="(min-width: 1024px) 230px, 36vw"
+                    quality={90}
                     draggable={false}
                     className="scale-[1.35] object-contain"
                   />
@@ -81,11 +83,28 @@ export function PokeBowl({ base, ingredients }: PokeBowlProps) {
         </div>
       </div>
 
-      <p aria-live="polite" className="mt-2">
-        <span className="menu-product-name text-3xl short:text-2xl sm:text-4xl">
+      <div className="relative z-10 flex flex-col items-center desk:col-start-1 desk:row-start-4 desk:mt-10 desk:items-start">
+      <p aria-live="polite" className="mt-2 desk:mt-0">
+        <span className="menu-product-name text-3xl short:text-2xl sm:text-4xl desk:text-6xl">
           {activeName}
         </span>
       </p>
+      {/* Lista de ingredientes: en escritorio también se elige por nombre. */}
+      <ul className="mt-6 hidden max-w-sm flex-wrap gap-2 desk:flex">
+        {ingredients.map((ingredient, index) => (
+          <li key={ingredient.name}>
+            <button
+              type="button"
+              aria-pressed={activeIndex === index}
+              onClick={() => setActiveIndex(activeIndex === index ? null : index)}
+              className="cursor-pointer rounded-full border-2 border-bordo bg-white px-4 py-1.5 text-sm font-bold text-bordo transition-colors hover:bg-blush aria-pressed:border-ink aria-pressed:bg-bordo aria-pressed:text-white aria-pressed:shadow-[3px_3px_0_0_var(--color-ink)]"
+            >
+              {ingredient.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+      </div>
     </div>
   );
 }

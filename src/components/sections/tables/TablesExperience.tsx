@@ -4,7 +4,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/r
 import { useEffect, useState } from "react";
 import { useOrder } from "@/components/order/OrderProvider";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
-import { SectionTitle } from "@/components/ui/SectionTitle";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { rollPhotos, rolls } from "@/data/rolls";
 import { combinedTableInfo, sushiTables } from "@/data/tables";
 import { CustomTableBuilder } from "./CustomTableBuilder";
@@ -155,7 +155,7 @@ export function TablesExperience() {
           <motion.div
             initial={false}
             animate={{ opacity: 1 }}
-            className="flex w-full flex-col items-center"
+            className="flex w-full flex-col items-center desk:grid desk:max-w-[84rem] desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:grid-rows-[auto_auto] desk:content-center desk:gap-x-6 desk:px-8"
           >
             <motion.div
               initial={isReturning ? (reduceMotion ? false : { opacity: 0, y: -36 }) : false}
@@ -171,11 +171,11 @@ export function TablesExperience() {
                 delay: reduceMotion ? 0 : isReturning ? 0.4 : 0,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="relative z-0 flex flex-col items-center px-4"
+              className="relative z-0 flex flex-col items-center px-4 desk:col-start-1 desk:row-start-1 desk:items-start desk:self-end desk:px-0 desk:text-left"
             >
-              <SectionTitle className="title-sticker-light">Tablas</SectionTitle>
+              <SectionLabel on="dark">Tablas</SectionLabel>
 
-              <div className="mt-3 short:mt-2">
+              <div className="mt-5 short:mt-3 desk:mt-6 desklow:mt-3">
                 <ModeSwitch
                   label="Tipo de tabla"
                   options={modeOptions}
@@ -193,7 +193,7 @@ export function TablesExperience() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                   transition={{ duration: reduceMotion ? 0.15 : 0.22, ease: "easeOut" }}
-                  className="section-subtitle mx-auto mt-3 px-4 short:mt-1.5 short:text-xs"
+                  className="section-subtitle mx-auto mt-3 px-4 short:mt-1.5 short:text-xs desk:mx-0 desk:mt-4 desk:min-h-12 desk:px-0"
                 >
                   {activeMode.description}
                 </motion.p>

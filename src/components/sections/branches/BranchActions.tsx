@@ -27,7 +27,7 @@ export function BranchActions({ branch, onOpenMap, isMapOpen }: BranchActionsPro
   };
 
   return (
-    <div className="relative z-10 mt-5 flex flex-col items-center gap-3 px-2 md:col-span-2 md:flex-row md:justify-center">
+    <div className={`relative z-10 mt-5 flex flex-col items-center gap-3 px-2 md:col-span-2 md:flex-row md:justify-center ${isMapOpen ? "" : "desk:col-span-1 desk:mt-0 desk:flex-col desk:gap-5"}`}>
       <div className="flex w-full max-w-xs flex-col items-center gap-2">
         <Link
           href="/#menu"

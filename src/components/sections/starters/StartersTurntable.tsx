@@ -24,14 +24,18 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { SectionTitle } from "@/components/ui/SectionTitle";
+import { ArrowButton } from "@/components/ui/CarouselArrows";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { AddToOrder } from "@/components/order/AddToOrder";
 import type { Starter } from "@/data/starters";
 import { formatPrice } from "@/lib/formatPrice";
+import { DESK_QUERY, useIsDesk } from "@/lib/useIsDesk";
 import { StarterPlate } from "./StarterPlate";
 import { TurntableTable } from "./TurntableTable";
 import {
+  computeDeskGeometry,
   computeTurntableGeometry,
+  deskPanelWidth,
   HEADER_WAVE_TOP,
   HEADER_WAVE_TOP_SM,
   PLATE_ANGLE_STEP,
@@ -55,8 +59,8 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const NAME_CLASS =
-  "menu-product-name-dark text-[1.65rem] leading-[1.05] sm:text-3xl lg:text-[2rem]";
-const PRICE_CLASS = "menu-product-price mt-1.5 text-xl sm:text-2xl";
+  "menu-product-name-dark text-[2rem] leading-[1.05] sm:text-4xl desk:text-[clamp(3rem,4.6vw,4.5rem)] desk:leading-[0.95] desk:text-balance";
+const PRICE_CLASS = "menu-product-price menu-product-price-dark mt-2 text-2xl sm:text-3xl desk:mt-5 desk:text-5xl";
 
 type DragState = {
   pointerId: number;
@@ -67,6 +71,7 @@ type DragState = {
 
 export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const reduceMotion = useReducedMotion();
+  const isDesk = useIsDesk();
   const total = starters.length;
   const stopCount = total * STOP_COPIES;
   const centerStart = total * CENTER_COPY;
@@ -128,6 +133,16 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     const width = container.clientWidth;
     const height = container.clientHeight;
     if (width <= 0 || height <= 0) return;
+
+    if (window.matchMedia(DESK_QUERY).matches) {
+      const next = computeDeskGeometry(width, height);
+      setGeometry((previous) =>
+        previous && next && previous.width === next.width && previous.height === next.height
+          ? previous
+          : next,
+      );
+      return;
+    }
 
     // La ola del header mide 24 px en mobile y 40 px desde `sm` (ver
     // `top-6 sm:top-10` en el bloque de abajo): texto y mesa bajan ese alto
@@ -393,51 +408,51 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const trackWidth = geometry
     ? geometry.width + (stopCount - 1) * geometry.step
     : "100%";
-  const isRowLayout = headerLayout.row;
+  const isRowLayout = !isDesk && headerLayout.row;
   const headerPadding = isRowLayout
     ? headerLayout.wide
       ? "12px 40px"
       : "8px 16px"
     : "12px 16px 4px";
   const headerGap = isRowLayout ? (headerLayout.wide ? "1.5rem" : "1rem") : "0.5rem";
-  const infoAlignment = isRowLayout ? "items-end" : "items-center";
+  const infoAlignment = isDesk ? "items-start" : isRowLayout ? "items-end" : "items-center";
 
   return (
     <div ref={containerRef} className="relative size-full">
       {/* Texto: título arriba y plato activo justo encima de la mesa. */}
       <div
         ref={headerRef}
-        style={{
+        style={isDesk ? { width: deskPanelWidth(geometry?.width ?? 1280) } : {
           flexDirection: isRowLayout ? "row" : "column",
           alignItems: isRowLayout ? "center" : undefined,
           gap: headerGap,
           padding: headerPadding,
           textAlign: isRowLayout ? "left" : "center",
         }}
-        className="pointer-events-none absolute inset-x-0 top-6 z-30 flex justify-between sm:top-10"
+        className={`pointer-events-none absolute z-30 flex ${
+          isDesk
+            ? "inset-y-0 left-0 flex-col items-start justify-center gap-10 pl-[max(2rem,calc((100vw-84rem)/2+2rem))] pr-4 text-left"
+            : "inset-x-0 top-6 justify-between sm:top-10"
+        }`}
       >
         <div ref={titleRef} className="shrink-0">
-          <SectionTitle
-            className={`drop-shadow-[0_4px_0_rgba(18,13,12,1)] ${isRowLayout ? "text-left" : "text-center"}`}
-          >
-            Entradas
-          </SectionTitle>
+          <SectionLabel on="dark">Entradas</SectionLabel>
         </div>
 
         <div
           ref={infoRef}
-          className={`min-w-0 ${isRowLayout ? "max-w-[34rem] text-right" : ""}`}
+          className={`min-w-0 ${isDesk ? "w-full" : isRowLayout ? "max-w-[34rem] text-right" : "mt-3"}`}
         >
           <div
             className={`grid w-full ${
-              isRowLayout ? "w-auto justify-items-end" : "justify-items-center"
+              isDesk ? "justify-items-start" : isRowLayout ? "w-auto justify-items-end" : "justify-items-center"
             }`}
           >
             {/* Copias invisibles: reservan el alto y ancho del nombre más largo. */}
             <div
               aria-hidden="true"
               className={`invisible col-start-1 row-start-1 grid w-full ${
-                isRowLayout ? "justify-items-end" : "justify-items-center"
+                isDesk ? "justify-items-start" : isRowLayout ? "justify-items-end" : "justify-items-center"
               }`}
             >
               {starters.map((starter) => (
@@ -456,7 +471,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
               aria-live="polite"
               aria-atomic="true"
               className={`col-start-1 row-start-1 w-full ${
-                isRowLayout ? "text-right" : "text-center"
+                isDesk ? "text-left" : isRowLayout ? "text-right" : "text-center"
               }`}
             >
                 <motion.div
@@ -473,7 +488,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
                   <p className={PRICE_CLASS}>{formatPrice(active.price)}</p>
                   {/* El bloque de texto ignora los toques: el control tiene que volver a recibirlos. */}
                   <AddToOrder
-                    className="pointer-events-auto mt-3"
+                    className="pointer-events-auto mt-3 desk:mt-8 desk:!self-start"
                     item={{
                       id: `starter-${active.name}`,
                       name: active.name,
@@ -485,7 +500,43 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
             </div>
           </div>
         </div>
+
+        {/* La carta completa de entradas, con precio: se elige sin deslizar. */}
+        <ul className="pointer-events-auto hidden w-full max-w-sm border-t-2 border-white/25 pt-3 desk:block desklow:!hidden">
+          {starters.map((starter, index) => (
+            <li key={starter.name}>
+              <button
+                type="button"
+                onClick={() => goTo(index)}
+                aria-current={index === activeIndex}
+                className="flex w-full cursor-pointer items-baseline gap-2 py-1.5 text-left text-sm text-white/75 transition-colors hover:text-white aria-[current=true]:font-bold aria-[current=true]:text-white"
+              >
+                <span aria-hidden="true" className={`size-2 shrink-0 self-center rounded-full ${index === activeIndex ? "bg-blush" : "bg-white/25"}`} />
+                <span>{starter.name}</span>
+                <span aria-hidden="true" className="min-w-4 flex-1 border-b-2 border-dotted border-white/25" />
+                <span className="tabular-nums">{formatPrice(starter.price)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
+
+      {/* En escritorio la mesa se funde hacia la columna de texto. */}
+      {isDesk && geometry && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-20 bg-[linear-gradient(90deg,#800000_62%,rgba(128,0,0,0))]"
+          style={{ width: deskPanelWidth(geometry.width) + 90 }}
+        />
+      )}
+
+      {/* La mesa gira sin fin, así que acá las flechas nunca llegan a un límite. */}
+      {geometry && isDesk && (
+        <>
+          <ArrowButton direction="prev" label="Entrada anterior" onClick={() => moveBy(-1)} className="absolute z-30" style={{ left: geometry.focusX - geometry.plateSize / 2 - 76, top: geometry.focusY - 28 }} />
+          <ArrowButton direction="next" label="Entrada siguiente" onClick={() => moveBy(1)} className="absolute z-30" style={{ left: geometry.focusX + geometry.plateSize / 2 + 20, top: geometry.focusY - 28 }} />
+        </>
+      )}
 
       {/* Lista accesible de todos los platos (la información visible cambia con el foco). */}
       <ul className="sr-only">

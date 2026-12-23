@@ -121,7 +121,10 @@ export function StarterPlate({
             src={starter.image}
             alt=""
             fill
-            sizes={`${Math.ceil(plateSize)}px`}
+            // La foto se dibuja más ancha que el plato (tiene margen transparente):
+            // pedir el ancho real evita que Next entregue un archivo chico y borroso.
+            sizes={`${Math.ceil((plateSize * starter.plate.width) / 100)}px`}
+            quality={90}
             draggable={false}
             className="mobile-light-photo pointer-events-none select-none object-contain [filter:contrast(1.06)_saturate(1.1)]"
           />

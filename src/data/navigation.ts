@@ -1,6 +1,3 @@
-/** Links del header en desktop. "Sucursales" va aparte, como botón siempre visible. */
-export const mainNav = [{ href: "/#menu", label: "Menú" }];
-
 /**
  * Color de la barra del header según el fondo de la sección activa.
  * Va siempre al revés del fondo: `bordo` (texto blanco) sobre fondos claros
@@ -21,12 +18,14 @@ export const menuSections: {
   label: string;
   header: HeaderStyle;
   inIndex?: boolean;
+  /** Foto de la tarjeta del índice en escritorio. */
+  image?: string;
 }[] = [
   { id: "menu", label: "Menú", header: { surface: "bordo" } },
-  { id: "entradas", label: "Entradas", header: { surface: "claro" }, inIndex: true },
-  { id: "rolls", label: "Rolls", header: { surface: "bordo" }, inIndex: true },
-  { id: "tablas", label: "Tablas", header: { surface: "claro" }, inIndex: true },
-  { id: "poke", label: "Yao Poke", header: { surface: "bordo" }, inIndex: true },
+  { id: "entradas", label: "Entradas", header: { surface: "claro" }, inIndex: true, image: "/starters/Langostinos-apanados.webp" },
+  { id: "rolls", label: "Rolls", header: { surface: "bordo" }, inIndex: true, image: "/rolls/roll-4.webp" },
+  { id: "tablas", label: "Tablas", header: { surface: "claro" }, inIndex: true, image: "/tables/tabla-45piezas.webp" },
+  { id: "poke", label: "Yao Poke", header: { surface: "bordo" }, inIndex: true, image: "/poke/salmon.webp" },
   { id: "salsas", label: "Salsas adicionales", header: { surface: "bordo" } },
   { id: "contacto", label: "Pedidos", header: { surface: "bordo" } },
 ];

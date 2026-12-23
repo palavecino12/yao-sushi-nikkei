@@ -13,6 +13,7 @@ import {
 } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AddToOrder } from "@/components/order/AddToOrder";
+import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { PlateIcon } from "@/components/ui/Icons";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
@@ -176,7 +177,8 @@ export function TablesCarousel({
   }
 
   return (
-    <div className="relative z-10 mt-1 w-full [--card-w:min(62vw,16rem)] short:mt-0 sm:mt-2">
+    <div className="relative z-10 mt-1 w-full [--card-w:min(62vw,16rem)] short:mt-0 sm:mt-2 desk:contents desk:[--card-w:calc(min(66svh,40rem)*0.63-3.25rem)]">
+      <div className="relative w-full desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:min-w-0 desk:self-center">
       <div
         ref={scrollerRef}
         data-carousel-scroller
@@ -185,7 +187,7 @@ export function TablesCarousel({
         aria-label={carouselLabel}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 ${
+        className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 ${
           isReady ? "opacity-100" : "opacity-0"
         } ${
           // Al volver del armado la tabla baja desde arriba: extendemos el área
@@ -267,11 +269,15 @@ export function TablesCarousel({
           })}
         </ul>
       </div>
+      <CarouselArrows index={activeIndex} total={tables.length} noun="Tabla" onChange={goTo} />
+      </div>
 
       <TableInfo
         table={tables[activeIndex]}
         variant={variant}
         onSelectTable={onSelectTable}
+        tables={tables}
+        onPick={goTo}
       />
     </div>
   );
@@ -282,7 +288,11 @@ function TableInfo({
   table,
   variant,
   onSelectTable,
+  tables,
+  onPick,
 }: {
+  tables: SushiTable[];
+  onPick: (index: number) => void;
   table: SushiTable;
   variant: "daily" | "custom";
   onSelectTable?: (pieces: number) => void;
@@ -292,7 +302,21 @@ function TableInfo({
   const price = isCustom ? table.customPrice : table.dailyPrice;
 
   return (
-    <div className="mx-auto mt-3 flex min-h-36 max-w-xl justify-center short:mt-2 short:min-h-32">
+    <div className="mx-auto mt-3 flex min-h-36 max-w-xl flex-col items-center short:mt-2 short:min-h-32 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
+      {/* Selector directo de tamaño: en escritorio no hace falta deslizar. */}
+      <div role="group" aria-label="Cantidad de piezas" className="mb-6 hidden gap-2 desk:flex desklow:mb-3">
+        {tables.map((option, index) => (
+          <button
+            key={option.pieces}
+            type="button"
+            aria-pressed={option.pieces === table.pieces}
+            onClick={() => onPick(index)}
+            className="grid size-14 cursor-pointer desklow:size-11 place-items-center rounded-2xl border-2 border-white/40 font-display text-xl text-white transition-colors hover:border-white aria-pressed:border-ink aria-pressed:bg-paper aria-pressed:text-bordo aria-pressed:shadow-[3px_3px_0_0_var(--color-ink)]"
+          >
+            {option.pieces}
+          </button>
+        ))}
+      </div>
       <motion.div
         key={`${variant}-${table.pieces}`}
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -301,29 +325,29 @@ function TableInfo({
           duration: reduceMotion ? 0 : 0.45,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="flex flex-col items-center text-center"
+        className="flex flex-col items-center text-center desk:items-start desk:text-left"
       >
         <p className="flex items-baseline gap-2 leading-none">
-          <span className="font-display text-5xl short:text-4xl sm:text-6xl">
+          <span className="font-display text-5xl short:text-4xl sm:text-6xl desk:text-8xl desklow:!text-6xl">
             {table.pieces}
           </span>
-          <span className="font-display text-2xl short:text-xl">piezas</span>
+          <span className="font-display text-2xl short:text-xl desk:text-4xl">piezas</span>
         </p>
-        <p className="menu-product-price mt-2 text-2xl short:mt-1.5 short:text-xl sm:text-3xl">
+        <p className="menu-product-price menu-product-price-dark mt-3 text-3xl short:mt-1.5 short:text-2xl sm:text-4xl desk:mt-4 desk:text-5xl desklow:mt-2 desklow:!text-3xl">
           {formatPrice(price)}
         </p>
         {isCustom ? (
           <button
             type="button"
             onClick={() => onSelectTable?.(table.pieces)}
-            className="add-button mt-3"
+            className="add-button mt-4 desk:mt-6 desklow:mt-3"
           >
             <PlateIcon className="size-6" />
             Armar esta tabla
           </button>
         ) : (
           <AddToOrder
-            className="mt-3"
+            className="mt-4 desk:mt-6 desk:!self-start desklow:mt-3"
             item={{
               id: `table-daily-${table.pieces}`,
               name: `Tabla combinada · ${table.pieces} piezas`,

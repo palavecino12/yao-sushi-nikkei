@@ -41,7 +41,8 @@ export function TableCard({
         src={table.image}
         alt={`Tabla de ${table.pieces} piezas`}
         fill
-        sizes="(min-width: 1024px) 260px, 62vw"
+        sizes="(min-width: 1024px) 820px, 80vw"
+        quality={90}
         draggable={false}
         className="scale-[1.26] object-cover"
       />

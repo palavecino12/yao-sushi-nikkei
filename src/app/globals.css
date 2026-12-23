@@ -2,6 +2,11 @@
 
 /* Celulares bajitos (o apaisados): variante `short:` para compactar pantallas de alto fijo. */
 @custom-variant short (@media (max-height: 44rem));
+/* Escritorio: ancho y alto suficientes para la composición en columnas (ver `lib/useIsDesk`). */
+@custom-variant desk (@media (min-width: 64rem) and (min-height: 36rem));
+
+/* Escritorio bajito (notebooks con poco alto): compacta la composición. */
+@custom-variant desklow (@media (min-width: 64rem) and (min-height: 36rem) and (max-height: 46rem));
 
 /* Colores y tipografías de la marca: generan clases como `bg-bordo` o `font-display`. */
 @theme inline {
@@ -187,37 +192,91 @@ body {
     color: #fff;
   }
 
-  .menu-product-name::after,
-  .menu-product-name-dark::after {
-    content: "";
-    display: block;
-    width: 2.5rem;
-    height: 0.25rem;
-    margin: 0.35rem auto 0;
-    border-radius: 999px;
-    background: var(--color-sol);
-  }
-
-  .menu-product-name-dark::after {
-    background: var(--color-blush);
-  }
-
   @media (min-width: 40rem) {
     .section-subtitle {
       font-size: 1rem;
     }
   }
 
+  /* Precio: número grande y liso. La única pastilla de cada ficha es el botón. */
   .menu-product-price {
     display: inline-block;
-    border: 2px solid var(--color-bordo);
+    font-family: var(--font-display);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--color-bordo);
+  }
+
+  .menu-product-price-dark {
+    color: var(--color-blush);
+  }
+
+  /* Etiqueta de categoría: sello sólido, apenas inclinado. Ver `ui/SectionLabel`. */
+  .section-label {
+    display: inline-block;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.75rem;
+    background: var(--color-bordo);
+    padding: 0.4em 0.85em 0.35em;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+    rotate: -2deg;
+  }
+
+  .section-label-dark {
+    background: var(--color-paper);
+    color: var(--color-bordo);
+  }
+
+  /* Flechas de carrusel: ocultas salvo en escritorio. */
+  .carousel-arrow {
+    display: none;
+    pointer-events: auto;
+    width: 3.5rem;
+    height: 3.5rem;
+    cursor: pointer;
+    place-items: center;
+    border: 2px solid var(--color-ink);
     border-radius: 999px;
     background: #fff;
-    padding: 0.125rem 1rem;
-    font-family: var(--font-display);
-    line-height: 1.1;
     color: var(--color-bordo);
-    box-shadow: 3px 3px 0 0 var(--color-ink);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.2s;
+  }
+
+  .carousel-arrow:enabled:hover {
+    background: var(--color-sol);
+    color: #fff;
+  }
+
+  .carousel-arrow:enabled:active {
+    box-shadow: 1px 1px 0 0 var(--color-ink);
+  }
+
+  .carousel-arrow:disabled {
+    cursor: default;
+    opacity: 0.3;
+    box-shadow: none;
+  }
+
+  @media (min-width: 64rem) and (min-height: 36rem) {
+    .carousel-arrow {
+      display: grid;
+    }
+
+    .section-label {
+      font-size: 1.75rem;
+    }
+
+    /* Funde los bordes del carrusel para que las vecinas no se corten en seco. */
+    .desk-fade-x {
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    }
   }
 
   /* Líneas finas horizontales encima del fondo, como la textura de las historias. */

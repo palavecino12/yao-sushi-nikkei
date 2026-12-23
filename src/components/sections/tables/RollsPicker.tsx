@@ -6,7 +6,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -33,6 +32,7 @@ export type RollSourcePose = {
   centerY: number;
   side: number; // tamaño real en pantalla, sin contar el giro
   rotation: number; // grados
+  src?: string; // archivo que el navegador ya descargó para este roll
 };
 
 export type RollsPickerHandle = {
@@ -88,14 +88,6 @@ export function RollsPicker({
   );
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
-  // Las tarjetas acompañan el scroll con un leve retardo y se asientan suaves.
-  const smoothScrollX = useSpring(scrollX, {
-    stiffness: 120,
-    damping: 20,
-    mass: 0.6,
-  });
-  const cardScrollX = reduceMotion ? scrollX : smoothScrollX;
-
   // Medimos las posiciones de snap para centrar la primera y la última tarjeta,
   // y animamos con un índice fraccional continuo igual que el carrusel de rolls.
   const progress = useTransform(() => {
@@ -103,7 +95,7 @@ export function RollsPicker({
     const positions = positionsRef.current;
     if (positions.length === 0) return 0;
 
-    const x = cardScrollX.get();
+    const x = scrollX.get();
     if (x <= positions[0]) return 0;
 
     for (let i = 0; i < positions.length - 1; i++) {
@@ -168,7 +160,12 @@ export function RollsPicker({
     });
     setIsReady(true);
 
+    // Solo importa el ancho: un cambio de alto no mueve las posiciones y
+    // recentrar en ese momento cortaría el gesto.
+    let width = scroller.clientWidth;
     const observer = new ResizeObserver(() => {
+      if (scroller.clientWidth === width) return;
+      width = scroller.clientWidth;
       const current = activeIndexRef.current;
       measure();
       scroller.scrollTo({
@@ -232,7 +229,7 @@ export function RollsPicker({
           aria-label="Rolls para armar la tabla"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className={`desk-fade-x snap-x snap-mandatory [touch-action:pan-x_pan-y] overflow-x-auto overflow-y-visible overscroll-x-contain overscroll-y-auto pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain pb-6 pt-10 short:pb-1 short:pt-6 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             isReady ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -346,7 +343,8 @@ function RollPickerCard({
     const wrapper = rollRef.current;
     if (!wrapper) return undefined;
 
-    const image = wrapper.querySelector("img") ?? wrapper;
+    const img = wrapper.querySelector("img");
+    const image = img ?? wrapper;
     const rect = image.getBoundingClientRect();
     const rotation = rotate.get();
     const radians = (rotation * Math.PI) / 180;
@@ -360,6 +358,8 @@ function RollPickerCard({
       centerY: rect.top + rect.height / 2,
       side: rect.width / bboxFactor,
       rotation,
+      // Solo sirve si terminó de cargar: la pieza que vuela reutiliza este archivo.
+      src: img?.complete && img.naturalWidth > 0 ? img.currentSrc : undefined,
     };
   }, [rotate]);
 

@@ -2,6 +2,8 @@
 
 /* Celulares bajitos (o apaisados): variante `short:` para compactar pantallas de alto fijo. */
 @custom-variant short (@media (max-height: 44rem));
+/* Celulares de alto intermedio: no entran en `short:` pero Tablas necesita ajustar el aire. */
+@custom-variant snug (@media (min-height: 44.0625rem) and (max-height: 50rem) and (max-width: 63.999rem));
 /* Escritorio: ancho y alto suficientes para la composición en columnas (ver `lib/useIsDesk`). */
 @custom-variant desk (@media (min-width: 64rem) and (min-height: 36rem));
 
@@ -81,13 +83,38 @@ body {
    * con `scroll-snap-stop: always` el navegador frenaría en el primer apartado intermedio.
    * Se vuelve a prender al terminar, con la pantalla ya alineada.
    */
-  html.snap-off {
+  html.snap-off,
+  html.snap-off .page-scroll {
     scroll-snap-type: none;
   }
 
+  /*
+   * En pantallas táctiles no scrollea el documento sino `.page-scroll`. Así el navegador
+   * no esconde su barra mientras deslizás: el alto de las pantallas no cambia y el
+   * scroll-snap no tiene que reacomodar la página de golpe.
+   */
+  @media (hover: none) and (pointer: coarse) {
+    html:has(.page-scroll) {
+      overflow: hidden;
+      scroll-snap-type: none;
+    }
+
+    .page-scroll {
+      height: calc(100dvh - 4rem);
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+      scroll-snap-type: y mandatory;
+    }
+
+    .page-scroll > footer {
+      scroll-snap-align: end;
+    }
+  }
+
   /* Cada apartado ocupa una pantalla y el scroll cae justo en su inicio. */
-  .menu-snap > section,
-  .sucursales-snap > section {
+  .menu-snap > main > section,
+  .sucursales-snap > main > section {
     scroll-snap-align: start;
     /* Un gesto vertical debe avanzar a la siguiente pantalla completa. */
     scroll-snap-stop: always;
@@ -123,7 +150,7 @@ body {
    * propio scroll vertical, el gesto queda atrapado entre ese contenedor y el
    * scroll-snap de la página.
    */
-  .sucursales-snap > .branch-screen {
+  .sucursales-snap .branch-screen {
     overflow-y: visible;
   }
 

@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 
 export default function SucursalesPage() {
   return (
-    <>
-      <main className="sucursales-snap">
+    <div className="page-scroll sucursales-snap">
+      <main>
         <Branches />
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

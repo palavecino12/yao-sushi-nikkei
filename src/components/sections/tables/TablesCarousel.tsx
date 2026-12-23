@@ -140,7 +140,12 @@ export function TablesCarousel({
     setIsReady(true);
 
     // Si cambia el tamaño (por ejemplo, al girar el teléfono) se mantiene centrada la misma tabla.
+    // Solo importa el ancho: un cambio de alto no mueve las posiciones y
+    // recentrar en ese momento cortaría el gesto.
+    let width = scroller.clientWidth;
     const observer = new ResizeObserver(() => {
+      if (scroller.clientWidth === width) return;
+      width = scroller.clientWidth;
       const current = activeIndexRef.current;
       measure();
       centerOn(current);
@@ -187,7 +192,7 @@ export function TablesCarousel({
         aria-label={carouselLabel}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 ${
+        className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 snug:pb-5 ${
           isReady ? "opacity-100" : "opacity-0"
         } ${
           // Al volver del armado la tabla baja desde arriba: extendemos el área
@@ -302,7 +307,7 @@ function TableInfo({
   const price = isCustom ? table.customPrice : table.dailyPrice;
 
   return (
-    <div className="mx-auto mt-3 flex min-h-36 max-w-xl flex-col items-center short:mt-2 short:min-h-32 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
+    <div className="mx-auto mt-3 flex min-h-36 max-w-xl flex-col items-center short:mt-2 short:min-h-32 snug:mt-1 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
       {/* Selector directo de tamaño: en escritorio no hace falta deslizar. */}
       <div role="group" aria-label="Cantidad de piezas" className="mb-6 hidden gap-2 desk:flex desklow:mb-3">
         {tables.map((option, index) => (

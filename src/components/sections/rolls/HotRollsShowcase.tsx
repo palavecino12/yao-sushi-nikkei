@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
+import { useRef } from "react";
 
 type HotRoll = {
   name: string;
@@ -21,30 +22,34 @@ export function HotRollsShowcase({
   onActiveChange,
 }: HotRollsShowcaseProps) {
   const reduceMotion = useReducedMotion();
+  // Aura, vapor y vaivén corren sin fin: solo mientras la pantalla se ve.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(stageRef);
+  const isLooping = !reduceMotion && inView;
 
   function toggle() {
     onActiveChange((activeIndex + 1) % hotRolls.length);
   }
 
   return (
-    <div className="relative mx-auto flex h-full w-full max-w-lg items-center justify-center desk:max-w-none">
+    <div ref={stageRef} className="relative mx-auto flex h-full w-full max-w-lg items-center justify-center desk:max-w-none">
       {/* Aura roja tipo sombra detrás del roll activo, que aumenta y baja. */}
       <motion.div
         aria-hidden
         animate={
-          reduceMotion
-            ? undefined
-            : { scale: [0.9, 1.1, 0.9], opacity: [0.65, 1, 0.65] }
+          isLooping
+            ? { scale: [0.9, 1.1, 0.9], opacity: [0.65, 1, 0.65] }
+            : { scale: 0.9, opacity: 0.65 }
         }
         transition={
-          reduceMotion
-            ? undefined
-            : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+          isLooping
+            ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+            : { duration: 0 }
         }
         className="pointer-events-none absolute inset-0 z-0 m-auto size-[min(82vw,22rem)] rounded-full bg-[radial-gradient(circle,rgba(227,34,39,0.42)_0%,rgba(227,34,39,0.16)_48%,rgba(227,34,39,0)_72%)] short:size-[min(70vw,18rem)]"
       />
 
-      {!reduceMotion && <Steam />}
+      {isLooping && <Steam />}
 
       {hotRolls.map((roll, index) => {
         const isActive = index === activeIndex;
@@ -84,12 +89,12 @@ export function HotRollsShowcase({
             {/* El activo tiene un vaivén suave; el padre maneja el intercambio. */}
             <motion.span
               animate={
-                !reduceMotion && isActive
+                isLooping && isActive
                   ? { y: [0, -5, 0] }
                   : { y: 0 }
               }
               transition={
-                !reduceMotion && isActive
+                isLooping && isActive
                   ? {
                       repeat: Infinity,
                       duration: 3.2,

@@ -144,7 +144,7 @@ export function TableCardFrame({
       role={onActivate ? "button" : undefined}
       tabIndex={onActivate ? (isActive ? 0 : -1) : undefined}
       aria-label={onActivate && isActive ? "Armar esta tabla" : undefined}
-      className={`flex h-[min(38svh,23rem)] w-fit items-end justify-center short:h-[min(32svh,19rem)] sm:w-full desk:h-[min(66svh,40rem)] ${
+      className={`flex h-[min(38svh,23rem,100svh-28.75rem)] w-fit items-end justify-center short:h-[min(32svh,19rem)] sm:w-full desk:h-[min(66svh,40rem)] ${
         isActive && !onActivate ? "" : "cursor-pointer"
       }`}
     >

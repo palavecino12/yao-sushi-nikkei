@@ -110,7 +110,12 @@ export function RollsCarousel({
 
     // Si cambia el tamaño (por ejemplo, al girar el teléfono) se mantiene
     // centrado el mismo roll.
+    // Solo importa el ancho: un cambio de alto no mueve las posiciones y
+    // recentrar en ese momento cortaría el gesto.
+    let width = scroller.clientWidth;
     const observer = new ResizeObserver(() => {
+      if (scroller.clientWidth === width) return;
+      width = scroller.clientWidth;
       const current = activeIndexRef.current;
       measure();
       scroller.scrollTo({
@@ -158,7 +163,7 @@ export function RollsCarousel({
         aria-label="Rolls"
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`snap-x snap-mandatory [touch-action:pan-x_pan-y] select-none overflow-x-auto overflow-y-visible overscroll-x-contain overscroll-y-auto desk-fade-x pb-10 pt-8 transition-opacity desk:py-[calc(var(--roll-stage)*0.15)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
+        className={`snap-x snap-mandatory select-none overflow-x-auto overflow-y-hidden overscroll-x-contain desk-fade-x pb-10 pt-8 transition-opacity desk:py-[calc(var(--roll-stage)*0.15)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-4 ${isReady ? "opacity-100" : "opacity-0"}`}
       >
         <ul ref={listRef} className="flex w-max">
           {rolls.map((roll, index) => (

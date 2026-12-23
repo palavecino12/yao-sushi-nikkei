@@ -21,7 +21,10 @@ type CustomTableBuilderProps = {
   table: SushiTable;
   initialAssembly: Record<number, string>; // índice de lugar -> nombre del roll
   rollImages: Record<string, string>;
-  onConfirm: (assembly: Record<number, string>) => void;
+  onConfirm: (
+    assembly: Record<number, string>,
+    filled: Record<number, string>, // índice de lugar -> imagen del roll
+  ) => void;
   onCancel: () => void;
 };
 
@@ -43,6 +46,9 @@ export function CustomTableBuilder({
   const reduceMotion = useReducedMotion();
   const [assembly, setAssembly] = useState<Record<number, string>>(initialAssembly);
   const [flights, setFlights] = useState<PieceFlight[]>([]);
+  // Imagen ya descargada de cada roll (la del carrusel). La usan el vuelo, la
+  // tabla y el carrito, así ninguno espera una descarga nueva.
+  const [pieceImages, setPieceImages] = useState<Record<string, string>>({});
   const [risingPieces, setRisingPieces] = useState<RisingPiece[]>([]);
   const [closingAction, setClosingAction] = useState<"confirm" | "cancel" | null>(null);
   const [tableFlight, setTableFlight] = useState<TableFlight | null>(null);
@@ -90,10 +96,10 @@ export function CustomTableBuilder({
       Object.fromEntries(
         Object.entries(assembly).map(([slot, rollName]) => [
           Number(slot),
-          rollImages[rollName],
+          pieceImages[rollName] ?? rollImages[rollName],
         ]),
       ) as Record<number, string>,
-    [assembly, rollImages],
+    [assembly, pieceImages, rollImages],
   );
 
   const verticalAspect = table.pieces === 15 ? 0.48 : 0.63;
@@ -138,12 +144,17 @@ export function CustomTableBuilder({
     if (slot >= table.pieces) return;
 
     commitAssembly({ ...previous, [slot]: rollName });
+    const loaded = source?.src;
+    if (loaded) {
+      setPieceImages((current) => ({ ...current, [rollName]: loaded }));
+    }
 
     if (reduceMotion || !source) return;
 
     const anchor = getSlotAnchor(slot);
     const image = rollImages[rollName];
     if (!anchor || !image) return;
+    // El lugar existe en el DOM aunque esté vacío: se puede medir en el acto.
     const target = measureSlotPose(anchor);
     if (!target) return;
 
@@ -152,7 +163,7 @@ export function CustomTableBuilder({
       id: flightIdRef.current,
       kind: "add",
       slot,
-      image,
+      image: loaded ?? image,
       from: {
         x: source.centerX,
         y: source.centerY,
@@ -179,7 +190,7 @@ export function CustomTableBuilder({
     const incoming = flights.find(
       (flight) => flight.kind === "add" && flight.slot === lastSlot,
     );
-    const image = rollImages[rollName];
+    const image = pieceImages[rollName] ?? rollImages[rollName];
     const fromAnchor = !reduceMotion && !incoming ? getSlotAnchor(lastSlot) : null;
     const from = fromAnchor ? measureSlotPose(fromAnchor) : undefined;
     const rollPose =
@@ -232,7 +243,7 @@ export function CustomTableBuilder({
   function handleConfirm() {
     if (!canConfirm || isClosing) return;
     if (reduceMotion) {
-      onConfirm(assembly);
+      onConfirm(assembly, filledImages);
       return;
     }
     setClosingAction("confirm");
@@ -247,14 +258,14 @@ export function CustomTableBuilder({
     const board = boardRef.current;
     const target = document.querySelector<HTMLElement>("[data-cart-target]");
     if (!board || !target) {
-      onConfirm(assemblyRef.current);
+      onConfirm(assemblyRef.current, filledImages);
       return;
     }
 
     const boardRect = board.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     if (boardRect.width <= 0 || boardRect.height <= 0) {
-      onConfirm(assemblyRef.current);
+      onConfirm(assemblyRef.current, filledImages);
       return;
     }
 
@@ -280,7 +291,7 @@ export function CustomTableBuilder({
   function handleTableFlightComplete() {
     setTableFlight(null);
     stageRef.current = "idle";
-    onConfirm(assemblyRef.current);
+    onConfirm(assemblyRef.current, filledImages);
   }
 
   function handleCancel() {
@@ -321,7 +332,7 @@ export function CustomTableBuilder({
         if (incomingAddSlots.has(slot)) continue;
 
         const anchor = anchors.get(slot);
-        const image = rollImages[rollName];
+        const image = pieceImages[rollName] ?? rollImages[rollName];
         if (!anchor || !image) continue;
         const from = measureSlotPose(anchor);
         if (!from) continue;

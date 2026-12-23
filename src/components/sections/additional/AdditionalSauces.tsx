@@ -9,7 +9,7 @@ export function AdditionalSauces() {
       aria-labelledby="salsas-title"
       className="screen-section paper-bg relative isolate"
     >
-      <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-5 py-12 text-center desk:grid desk:max-w-6xl desk:grid-cols-[1fr_1.1fr] desk:content-center desk:items-center desk:gap-x-20 desk:text-left">
+      <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-5 py-12 short:py-6 text-center desk:grid desk:max-w-6xl desk:grid-cols-[1fr_1.1fr] desk:content-center desk:items-center desk:gap-x-20 desk:text-left">
         <div className="flex flex-col items-center desk:col-start-1 desk:row-start-1 desk:items-start">
           <SectionLabel id="salsas-title">Salsas</SectionLabel>
           <p className="menu-product-name mt-8 !hidden text-6xl leading-[0.95] desk:!block">El toque final</p>

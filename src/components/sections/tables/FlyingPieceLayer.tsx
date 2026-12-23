@@ -6,7 +6,6 @@ import {
   useMotionValue,
   useTransform,
 } from "motion/react";
-import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
@@ -82,6 +81,23 @@ export function FlyingPieceLayer({
       ))}
     </>,
     document.body,
+  );
+}
+
+/**
+ * `<img>` a propósito (no `next/image`): recibe el archivo exacto que ya se ve en
+ * pantalla, así sale de la caché y la pieza se ve desde el primer frame.
+ * Con `next/image` se pedía otra variante y llegaba cuando el vuelo ya terminaba.
+ */
+function PieceImage({ src }: { src: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      draggable={false}
+      className="absolute inset-0 size-full object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
+    />
   );
 }
 
@@ -163,15 +179,7 @@ function FlyingPiece({
       }}
       className="pointer-events-none fixed left-0 top-0 z-[100] will-change-transform"
     >
-      <Image
-        src={flight.image}
-        alt=""
-        fill
-        sizes="(min-width: 1024px) 144px, 38vw"
-        loading="eager"
-        draggable={false}
-        className="object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
-      />
+      <PieceImage src={flight.image} />
     </motion.div>
   );
 }
@@ -216,15 +224,7 @@ function RisingPieceView({
       onAnimationEnd={() => onComplete()}
       className="piece-rise pointer-events-none fixed left-0 top-0 z-[100] will-change-transform"
     >
-      <Image
-        src={piece.image}
-        alt=""
-        fill
-        sizes="(min-width: 1024px) 144px, 38vw"
-        loading="eager"
-        draggable={false}
-        className="object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
-      />
+      <PieceImage src={piece.image} />
     </div>
   );
 }

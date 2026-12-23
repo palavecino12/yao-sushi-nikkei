@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { onPageScroll } from "@/lib/onPageScroll";
 
 /** Clase que apaga el scroll-snap mientras dura el viaje (ver `globals.css`). */
 const SNAP_OFF = "snap-off";
@@ -26,13 +27,14 @@ export function SmoothHashScroll() {
     let idleTimer = 0;
     let safetyTimer = 0;
     let animating = false;
+    let stopListening = () => {};
 
     const restoreSnap = () => {
       if (!animating) return;
       animating = false;
       window.clearTimeout(idleTimer);
       window.clearTimeout(safetyTimer);
-      window.removeEventListener("scroll", onScroll);
+      stopListening();
       root.classList.remove(SNAP_OFF);
     };
 
@@ -73,7 +75,7 @@ export function SmoothHashScroll() {
       restoreSnap();
       animating = true;
       root.classList.add(SNAP_OFF);
-      window.addEventListener("scroll", onScroll, { passive: true });
+      stopListening = onPageScroll(onScroll);
       // `block: "start"` respeta el `scroll-padding-top` del header (4rem).
       section.scrollIntoView({ behavior: "smooth", block: "start" });
       safetyTimer = window.setTimeout(restoreSnap, SAFETY_MS);

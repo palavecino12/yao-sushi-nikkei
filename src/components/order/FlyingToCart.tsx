@@ -18,6 +18,7 @@ export type FlightOrigin = {
   y: number; // centro
   width: number;
   height: number;
+  src?: string; // imagen ya cargada que se ve en el origen
 };
 
 export type FlightTarget = {

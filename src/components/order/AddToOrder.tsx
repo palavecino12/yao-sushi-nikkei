@@ -14,7 +14,9 @@ type AddToOrderProps = {
 function elementOrigin(element: Element): FlightOrigin | undefined {
   const rect = element.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return undefined;
+  const img = element.querySelector("img");
   return {
+    src: img?.complete && img.naturalWidth > 0 ? img.currentSrc : undefined,
     x: rect.left + rect.width / 2,
     y: rect.top + rect.height / 2,
     width: rect.width,

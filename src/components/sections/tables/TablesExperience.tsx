@@ -95,7 +95,7 @@ export function TablesExperience() {
     setOpeningPieces(pieces);
   }
 
-  function handleConfirm(assembly: Assembly) {
+  function handleConfirm(assembly: Assembly, filled: Record<number, string>) {
     if (selectedPieces === null) return;
     const table = sushiTables.find((item) => item.pieces === selectedPieces);
     if (table) {
@@ -109,12 +109,7 @@ export function TablesExperience() {
         .map(([rollName, amount]) => `${amount} x ${rollName}`)
         .join(", ");
 
-      // Guardamos también la foto de cada roll en su lugar para dibujar la tabla llena en el carrito.
-      const filled: Record<number, string> = {};
-      for (const [slot, rollName] of Object.entries(assembly)) {
-        filled[Number(slot)] = rollImages[rollName];
-      }
-
+      // `filled` guarda la foto de cada lugar para dibujar la tabla llena en el carrito.
       addItem({
         id: `table-custom-${table.pieces}-${detail}`,
         name: `Tabla para armar · ${table.pieces} piezas`,
@@ -141,7 +136,7 @@ export function TablesExperience() {
 
   return (
     <LayoutGroup>
-      <div className="mx-auto flex min-h-full w-full flex-1 flex-col items-center justify-center py-4 short:py-2">
+      <div className="mx-auto flex min-h-full w-full flex-1 flex-col items-center justify-center-safe">
         {selectedTable ? (
           <CustomTableBuilder
             key={`build-${selectedTable.pieces}`}
@@ -175,7 +170,7 @@ export function TablesExperience() {
             >
               <SectionLabel on="dark">Tablas</SectionLabel>
 
-              <div className="mt-5 short:mt-3 desk:mt-6 desklow:mt-3">
+              <div className="mt-5 short:mt-3 snug:mt-2 desk:mt-6 desklow:mt-3">
                 <ModeSwitch
                   label="Tipo de tabla"
                   options={modeOptions}
@@ -193,7 +188,7 @@ export function TablesExperience() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                   transition={{ duration: reduceMotion ? 0.15 : 0.22, ease: "easeOut" }}
-                  className="section-subtitle mx-auto mt-3 px-4 short:mt-1.5 short:text-xs desk:mx-0 desk:mt-4 desk:min-h-12 desk:px-0"
+                  className="section-subtitle mx-auto mt-3 px-4 short:mt-1.5 short:text-xs snug:mt-1.5 desk:mx-0 desk:mt-4 desk:min-h-12 desk:px-0"
                 >
                   {activeMode.description}
                 </motion.p>

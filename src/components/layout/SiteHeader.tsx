@@ -16,6 +16,7 @@ import {
 } from "@/data/navigation";
 import { OrderCart } from "@/components/order/OrderCart";
 import { DesktopNav } from "./DesktopNav";
+import { onPageScroll } from "@/lib/onPageScroll";
 
 // El carrito acompaña solo los apartados de la carta: desde "Nuestro menú" hasta las salsas.
 const cartFirstSection = menuSections.findIndex((section) => section.id === "menu");
@@ -57,11 +58,11 @@ function useActiveMenuSection(
     };
 
     frame = requestAnimationFrame(update);
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    const stopListening = onPageScroll(scheduleUpdate);
     window.addEventListener("resize", scheduleUpdate);
 
     return () => {
-      window.removeEventListener("scroll", scheduleUpdate);
+      stopListening();
       window.removeEventListener("resize", scheduleUpdate);
       if (frame !== 0) cancelAnimationFrame(frame);
     };

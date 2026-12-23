@@ -10,6 +10,7 @@ import { Swirl } from "@/components/ui/Swirl";
 import type { Branch } from "@/data/branches";
 import { BranchActions } from "./BranchActions";
 import { BranchMap } from "./BranchMap";
+import { onPageScroll } from "@/lib/onPageScroll";
 
 type BranchSceneProps = {
   branch: Branch;
@@ -29,9 +30,7 @@ export function BranchScene({ branch, index, total }: BranchSceneProps) {
     if (!isMapOpen) return;
 
     const closeOnScroll = () => setIsMapOpen(false);
-    window.addEventListener("scroll", closeOnScroll, { passive: true });
-
-    return () => window.removeEventListener("scroll", closeOnScroll);
+    return onPageScroll(closeOnScroll);
   }, [isMapOpen]);
 
   return (

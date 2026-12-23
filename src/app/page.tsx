@@ -13,8 +13,8 @@ import { Tables } from "@/components/sections/tables/Tables";
 // La página solo decide el orden: cada sección vive en su propio archivo.
 export default function Home() {
   return (
-    <>
-      <main className="menu-snap">
+    <div className="page-scroll menu-snap">
+      <main>
         <Hero />
         <MenuIntro />
         <Starters />
@@ -25,6 +25,6 @@ export default function Home() {
         <Contact />
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

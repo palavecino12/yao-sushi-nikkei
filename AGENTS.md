@@ -175,7 +175,7 @@ Reglas de esta etapa:
   desktop), recortado por la pantalla. Cada pantalla pone sus propias nubes dentro de esa capa,
   cerca del paisaje, y se mecen despacio en su lugar (`.hero-cloud`, solo con movimiento activo).
 - El scroll vertical con snap aplica **a la carta y a `/sucursales`**:
-  `html:has(.menu-snap, .sucursales-snap)` activa `scroll-snap-type: y mandatory` y
+  `html:has(.menu-snap, .sucursales-snap)` (y `.page-scroll` en táctil) activa `scroll-snap-type: y mandatory` y
   `.menu-snap > section` / `.sucursales-snap > section` definen `scroll-snap-align: start` /
   `scroll-snap-stop: always`. Un gesto vertical debe llevar a la siguiente pantalla completa;
   no cambiar `mandatory` por `proximity` ni quitar `scroll-snap-stop: always` sin que se pida
@@ -237,6 +237,17 @@ Reglas de esta etapa:
 - Los carruseles táctiles usan scroll nativo. No agregar `useSpring` sobre el `scrollX` o
   `scrollY` que mueve visualmente las tarjetas: el retraso artificial hace que el dedo, el
   snap y la escena queden desincronizados.
+- En táctil el scroll vertical vive en `.page-scroll` (no en el documento) para que la barra
+  del navegador no cambie el alto a mitad del gesto. El footer va adentro. Para escuchar el
+  scroll de la página usar `lib/onPageScroll`, no `window`.
+- Los carruseles no recentran mientras hay un dedo apoyado ni ante cambios solo de alto.
+- Todo carrusel horizontal lleva `overflow-y-hidden`. Con `overflow-x-auto`, `overflow-y:
+  visible` se computa como `auto`: el carrusel pasa a scrollear en vertical y se queda con el
+  gesto que debía pasar de pantalla. No restringir `touch-action` (bloquea el zoom).
+- Una pantalla con `.screen-scroll` / `.screen-section` no debe sobrar por unos pocos píxeles:
+  ese sobrante también se come el primer gesto. Ajustar el aire antes que dejar scroll interno.
+- Las animaciones de vuelo reutilizan el archivo ya cargado (`currentSrc`) en un `<img>`;
+  pedir otra variante con `next/image` hace que la imagen llegue tarde.
 - No usar `scroll-behavior: smooth` de forma global ni `background-attachment: fixed` en la
   textura del papel: ambos pueden forzar recomposición durante el gesto en teléfonos. El
   scroll animado de los índices (`SmoothHashScroll`) usa `scrollIntoView` nativo por click,

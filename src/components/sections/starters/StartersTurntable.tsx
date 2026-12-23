@@ -84,6 +84,8 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const activeIndexRef = useRef(0);
   const dragRef = useRef<DragState | null>(null);
   const recenterTimerRef = useRef<number | null>(null);
+  const touchingRef = useRef(false); // hay un dedo sobre el carrusel
+  const placedStepRef = useRef(0); // paso con el que se posicionó el scroll
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [geometry, setGeometry] = useState<TurntableGeometry | null>(null);
@@ -248,7 +250,8 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     }
     recenterTimerRef.current = window.setTimeout(() => {
       recenterTimerRef.current = null;
-      if (dragRef.current) return;
+      // Recentrar con el dedo (o el mouse) encima le saca la mesa de la mano.
+      if (dragRef.current || touchingRef.current) return;
       recenterIfNeeded();
     }, RECENTER_DELAY);
   }, [recenterIfNeeded]);
@@ -267,6 +270,11 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   useIsomorphicLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || !geometry) return;
+
+    // La geometría también cambia al cambiar el texto del plato activo. Si el paso
+    // es el mismo, el scroll ya está bien: moverlo cortaría el gesto en curso.
+    if (placedStepRef.current === geometry.step) return;
+    placedStepRef.current = geometry.step;
 
     stepPx.set(geometry.step);
     scroller.scrollTo({
@@ -329,6 +337,13 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
       event.preventDefault();
       goTo(total - 1);
     }
+  }
+
+  // Eventos `touch` y no `pointer`: cuando el navegador toma el gesto para
+  // scrollear cancela el puntero aunque el dedo siga apoyado.
+  function handleTouch(event: React.TouchEvent<HTMLDivElement>) {
+    touchingRef.current = event.touches.length > 0;
+    if (!touchingRef.current) scheduleRecenter();
   }
 
   // Arrastre con mouse en escritorio; el touch usa el scroll nativo del browser.
@@ -598,12 +613,15 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
         aria-label="Entradas. Deslizá horizontalmente para recorrer los platos."
         tabIndex={0}
         onKeyDown={handleKeyDown}
+        onTouchStart={handleTouch}
+        onTouchEnd={handleTouch}
+        onTouchCancel={handleTouch}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={(event) => endDrag(event, false)}
         onPointerCancel={(event) => endDrag(event, true)}
         style={{ top: geometry?.tableTop ?? 0 }}
-        className="absolute inset-x-0 -bottom-6 z-20 [touch-action:pan-x_pan-y] snap-x snap-mandatory overflow-x-auto overflow-y-visible overscroll-x-contain overscroll-y-auto select-none [scrollbar-width:none] sm:-bottom-10 [&::-webkit-scrollbar]:hidden"
+        className="absolute inset-x-0 -bottom-6 z-20 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] sm:-bottom-10 [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex h-full" style={{ width: trackWidth }}>
           {Array.from({ length: stopCount }, (_, stop) => (

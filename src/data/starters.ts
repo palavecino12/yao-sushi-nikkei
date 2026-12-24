@@ -2,6 +2,8 @@ export type Starter = {
   name: string;
   price: number;
   image: string;
+  /** Variante de tamaño para nombres especialmente largos en pantallas chicas. */
+  titleSize?: "default" | "compact";
   /**
    * Recorte del plato dentro del PNG, en porcentaje de su caja cuadrada.
    * Los archivos tienen márgenes distintos, así que estos valores hacen que
@@ -44,6 +46,7 @@ export const starters: Starter[] = [
     name: "Empanadas de camarón y queso",
     price: 7500,
     image: "/starters/Empanadas-camaron-queso.webp",
+    titleSize: "compact",
     plate: { width: 147.53, height: 109.23, left: -23.26, top: -4.8 },
   },
 ];

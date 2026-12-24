@@ -60,7 +60,13 @@ const useIsomorphicLayoutEffect =
 
 const NAME_CLASS =
   "menu-product-name-dark text-[2rem] leading-[1.05] sm:text-4xl desk:text-[clamp(3rem,4.6vw,4.5rem)] desk:leading-[0.95] desk:text-balance";
+const COMPACT_NAME_CLASS =
+  "menu-product-name-dark text-[1.75rem] leading-[1.05] sm:text-3xl desk:text-[clamp(3rem,4.6vw,4.5rem)] desk:leading-[0.95] desk:text-balance";
 const PRICE_CLASS = "menu-product-price menu-product-price-dark mt-2 text-2xl sm:text-3xl desk:mt-5 desk:text-5xl";
+
+function nameClass(titleSize: "default" | "compact" | undefined) {
+  return titleSize === "compact" ? COMPACT_NAME_CLASS : NAME_CLASS;
+}
 
 type DragState = {
   pointerId: number;
@@ -86,6 +92,8 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const recenterTimerRef = useRef<number | null>(null);
   const touchingRef = useRef(false); // hay un dedo sobre el carrusel
   const placedStepRef = useRef(0); // paso con el que se posicionó el scroll
+  const sceneViewportRef = useRef<{ width: number; height: number } | null>(null);
+  const stableHeaderHeightRef = useRef<number | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [geometry, setGeometry] = useState<TurntableGeometry | null>(null);
@@ -136,6 +144,21 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
     const height = container.clientHeight;
     if (width <= 0 || height <= 0) return;
 
+    // El texto activo puede cambiar de alto al pasar de un producto a otro.
+    // La mesa no debe seguir ese cambio: solo se toma una nueva referencia
+    // cuando cambia realmente el viewport, por ejemplo al rotar el teléfono.
+    const previousViewport = sceneViewportRef.current;
+    const viewportChanged =
+      !previousViewport ||
+      previousViewport.width !== width ||
+      previousViewport.height !== height;
+    if (viewportChanged) {
+      sceneViewportRef.current = { width, height };
+      stableHeaderHeightRef.current = header.getBoundingClientRect().height;
+    }
+    const stableHeaderHeight =
+      stableHeaderHeightRef.current ?? header.getBoundingClientRect().height;
+
     if (window.matchMedia(DESK_QUERY).matches) {
       const next = computeDeskGeometry(width, height);
       setGeometry((previous) =>
@@ -180,7 +203,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
       width,
       height,
       topOffset,
-      headerHeight: header.getBoundingClientRect().height,
+      headerHeight: stableHeaderHeight,
       rowLayout: isRow,
       desktop: wide,
       headerBlocks: [relativeRect(title), relativeRect(info)],
@@ -475,7 +498,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
                   key={starter.name}
                   className={`col-start-1 row-start-1 flex flex-col ${infoAlignment}`}
                 >
-                  <span className={NAME_CLASS}>{starter.name}</span>
+                  <span className={nameClass(starter.titleSize)}>{starter.name}</span>
                   <span className={PRICE_CLASS}>{formatPrice(starter.price)}</span>
                 </div>
               ))}
@@ -499,7 +522,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
                 }}
                 className={`flex flex-col ${infoAlignment}`}
                 >
-                  <h3 className={NAME_CLASS}>{active.name}</h3>
+                  <h3 className={nameClass(active.titleSize)}>{active.name}</h3>
                   <p className={PRICE_CLASS}>{formatPrice(active.price)}</p>
                   {/* El bloque de texto ignora los toques: el control tiene que volver a recibirlos. */}
                   <AddToOrder

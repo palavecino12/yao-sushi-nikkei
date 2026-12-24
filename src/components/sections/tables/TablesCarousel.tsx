@@ -1,8 +1,9 @@
 "use client";
 
 // Client Component: mide el scroll horizontal y anima cada tabla según su
-// distancia al centro. El deslizamiento y el "imán" al centro son CSS nativo
-// (scroll-snap); Motion suaviza el seguimiento y maneja escala, opacidad y giro.
+// distancia al centro. En táctil el gesto lo maneja `useSwipeSteps` (de a una
+// tabla); con trackpad, el "imán" es CSS (scroll-snap). Motion maneja escala,
+// opacidad y giro.
 import {
   motion,
   useMotionValue,
@@ -11,14 +12,14 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AddToOrder } from "@/components/order/AddToOrder";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { PlateIcon } from "@/components/ui/Icons";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
-import { EmptyTableCard } from "./EmptyTableCard";
 import { TableCard } from "./TableCard";
+import { useSwipeSteps } from "./useSwipeSteps";
 
 type TablesCarouselProps = {
   tables: SushiTable[];
@@ -28,6 +29,8 @@ type TablesCarouselProps = {
   leavingPieces?: number | null;
   /** "cancel": vuelve girando y bajando; "added": entra vacío tras viajar al carrito. */
   returnMode?: "cancel" | "added" | null;
+  /** `eager` cuando el apartado está por verse. */
+  imageLoading?: "eager" | "lazy";
 };
 
 export function TablesCarousel({
@@ -37,6 +40,7 @@ export function TablesCarousel({
   onSelectTable,
   leavingPieces = null,
   returnMode = null,
+  imageLoading = "lazy",
 }: TablesCarouselProps) {
   const isCustom = variant === "custom";
   const carouselLabel = isCustom ? "Tablas para armar" : "Tablas combinadas del día";
@@ -160,13 +164,21 @@ export function TablesCarousel({
     setActiveIndex((previous) => (previous === index ? previous : index));
   });
 
-  function goTo(index: number) {
-    const target = Math.min(tables.length - 1, Math.max(0, index));
-    scrollerRef.current?.scrollTo({
-      left: positionsRef.current[target] ?? 0,
-      behavior: reduceMotion ? "instant" : "smooth",
-    });
-  }
+  const swipe = useSwipeSteps(scrollerRef, positionsRef, reduceMotion);
+  const cancelSwipe = swipe.cancel;
+
+  // Referencia estable para que `memo` evite renderizar las tablas que no cambian.
+  const goTo = useCallback(
+    (index: number) => {
+      const target = Math.min(tables.length - 1, Math.max(0, index));
+      cancelSwipe();
+      scrollerRef.current?.scrollTo({
+        left: positionsRef.current[target] ?? 0,
+        behavior: reduceMotion ? "instant" : "smooth",
+      });
+    },
+    [cancelSwipe, reduceMotion, tables.length],
+  );
 
   function handleKeyDown(event: React.KeyboardEvent) {
     const moves: Record<string, number> = {
@@ -192,7 +204,8 @@ export function TablesCarousel({
          aria-label={carouselLabel}
          tabIndex={0}
          onKeyDown={handleKeyDown}
-         className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 snug:pb-5 ${
+         {...swipe.handlers}
+         className={`desk-fade-x touch-pan-y touch-pinch-zoom select-none snap-x snap-mandatory overflow-x-auto [-webkit-touch-callout:none] overflow-y-hidden overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 snug:pb-5 ${
           isReady ? "opacity-100" : "opacity-0"
         } ${
           // Al volver del armado la tabla baja desde arriba: extendemos el área
@@ -243,34 +256,22 @@ export function TablesCarousel({
               }}
               className="-ml-16 flex w-[var(--card-w)] shrink-0 snap-center items-center justify-center first:ml-0 sm:-ml-20 sm:first:ml-0 desk:-ml-[calc(var(--card-w)*0.2)] desk:first:ml-0"
             >
-              {isCustom ? (
-                <EmptyTableCard
-                  table={table}
-                  index={index}
-                  progress={progress}
-                  isActive={index === activeIndex}
-                  onSelect={() => goTo(index)}
-                  onActivate={
-                    onSelectTable ? () => onSelectTable(table.pieces) : undefined
-                  }
-                  layoutId={
-                    index === activeIndex && onSelectTable && !isAddedReturn
-                      ? `custom-table-${table.pieces}`
-                      : undefined
-                  }
-                  returnFromHorizontal={isCancelReturn && index === activeIndex}
-                  contentKey={variant}
-                />
-              ) : (
-                <TableCard
-                  table={table}
-                  index={index}
-                  progress={progress}
-                  isActive={index === activeIndex}
-                  onSelect={() => goTo(index)}
-                  contentKey={variant}
-                />
-              )}
+              <TableCard
+                table={table}
+                index={index}
+                progress={progress}
+                variant={variant}
+                isActive={index === activeIndex}
+                onSelect={goTo}
+                onActivate={isCustom ? onSelectTable : undefined}
+                layoutId={
+                  isCustom && index === activeIndex && onSelectTable && !isAddedReturn
+                    ? `custom-table-${table.pieces}`
+                    : undefined
+                }
+                returnFromHorizontal={isCancelReturn && index === activeIndex}
+                loading={imageLoading}
+              />
             </motion.li>
             );
           })}

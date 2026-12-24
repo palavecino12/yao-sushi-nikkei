@@ -22,7 +22,6 @@ type TableCardFrameProps = {
   heightPercent: number; // alto relativo de la tabla dentro de la tarjeta (0 a 1)
   layoutId?: string;
   returnFromHorizontal?: boolean; // vuelve del armado: rota y baja a la vez
-  contentKey?: string; // al cambiar, el contenido (combinada / vacía) hace crossfade
   /** Id del producto para medir desde dónde arranca el vuelo al carrito. */
   productImageId?: string;
   children: ReactNode;
@@ -42,7 +41,6 @@ export function TableCardFrame({
   heightPercent,
   layoutId,
   returnFromHorizontal = false,
-  contentKey,
   productImageId,
   children,
 }: TableCardFrameProps) {
@@ -163,21 +161,11 @@ export function TableCardFrame({
           rotate,
           transformOrigin: "center bottom",
         }}
-        className={`relative shrink-0 overflow-hidden rounded-xl shadow-xl shadow-black/40 ${shape}`}
+        // `will-change`: cada tabla es una capa propia. Sin esto, cada frame del
+        // deslizamiento volvía a pintar la foto, la sombra y los contornos.
+        className={`relative shrink-0 overflow-hidden rounded-xl shadow-xl shadow-black/40 will-change-transform ${shape}`}
       >
-        {contentKey ? (
-          <motion.div
-            key={contentKey}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: reduceMotion ? 0.15 : 0.28, ease: EASE }}
-            className="absolute inset-0"
-          >
-            {children}
-          </motion.div>
-        ) : (
-          children
-        )}
+        {children}
       </motion.div>
     </div>
   );

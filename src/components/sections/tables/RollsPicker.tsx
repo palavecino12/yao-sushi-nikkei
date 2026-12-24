@@ -27,6 +27,9 @@ const rollCards = rolls.map((roll, index) => ({
   image: rollPhotos[index % rollPhotos.length],
 }));
 
+export const PICKER_IMAGE_SIZES = "(min-width: 1024px) 220px, 42vw";
+export const PICKER_IMAGE_QUALITY = 90;
+
 export type RollSourcePose = {
   centerX: number;
   centerY: number;
@@ -408,8 +411,10 @@ function RollPickerCard({
               src={roll.image}
               alt={`Roll ${roll.name}`}
               fill
-              sizes="(min-width: 1024px) 220px, 42vw"
-              quality={90}
+              sizes={PICKER_IMAGE_SIZES}
+              quality={PICKER_IMAGE_QUALITY}
+              loading="eager"
+              decoding="sync"
               draggable={false}
               className="scale-[1.15] object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
             />

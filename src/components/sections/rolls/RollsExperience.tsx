@@ -6,13 +6,28 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { hotRolls, rolls } from "@/data/rolls";
-import { HotRollsShowcase } from "./HotRollsShowcase";
+import { hotRolls, rollPhotos, rolls } from "@/data/rolls";
+import { usePreloadImages } from "@/lib/usePreloadImages";
+import {
+  HOT_ROLL_IMAGE_QUALITY,
+  HOT_ROLL_IMAGE_SIZES,
+  HotRollsShowcase,
+} from "./HotRollsShowcase";
+import { ROLL_IMAGE_QUALITY, ROLL_IMAGE_SIZES } from "./RollCard";
 import { RollsCarousel } from "./RollsCarousel";
+
+const rollSectionImages = [
+  ...rollPhotos.map((src) => ({ src, sizes: ROLL_IMAGE_SIZES, quality: ROLL_IMAGE_QUALITY })),
+  ...hotRolls.map((roll) => ({
+    src: roll.image,
+    sizes: HOT_ROLL_IMAGE_SIZES,
+    quality: HOT_ROLL_IMAGE_QUALITY,
+  })),
+];
 
 type Mode = "rolls" | "hot";
 
@@ -29,6 +44,9 @@ export function RollsExperience() {
   // Cada modo conserva su roll activo y la info compartida se arma con él.
   const [rollIndex, setRollIndex] = useState(0);
   const [hotIndex, setHotIndex] = useState(0);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const imageLoading = usePreloadImages(rootRef, rollSectionImages) ? "eager" : "lazy";
 
   const activeRoll = mode === "rolls" ? rolls[rollIndex] : hotRolls[hotIndex];
 
@@ -47,7 +65,7 @@ export function RollsExperience() {
   }
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-full w-full flex-col items-center justify-center py-4 short:py-2 sm:py-5 desk:grid desk:max-w-[84rem] desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_auto_auto_1fr] desk:content-center desk:items-start desk:justify-items-start desk:gap-x-8 desk:px-8">
+    <div ref={rootRef} className="relative z-10 mx-auto flex min-h-full w-full flex-col items-center justify-center py-4 short:py-2 sm:py-5 desk:grid desk:max-w-[84rem] desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_auto_auto_1fr] desk:content-center desk:items-start desk:justify-items-start desk:gap-x-8 desk:px-8">
       <SectionLabel className="mb-5 short:mb-3 desk:col-start-1 desk:row-start-2 desk:mb-6">Rolls</SectionLabel>
       <div className="desk:col-start-1 desk:row-start-3">
       <ModeSwitch
@@ -87,12 +105,14 @@ export function RollsExperience() {
                   rolls={rolls}
                   activeIndex={rollIndex}
                   onActiveChange={setRollIndex}
+                  imageLoading={imageLoading}
                 />
               ) : (
                 <HotRollsShowcase
                   hotRolls={hotRolls}
                   activeIndex={hotIndex}
                   onActiveChange={setHotIndex}
+                  imageLoading={imageLoading}
                 />
               )}
             </motion.div>

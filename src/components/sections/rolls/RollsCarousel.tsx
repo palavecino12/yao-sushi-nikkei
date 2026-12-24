@@ -19,12 +19,14 @@ type RollsCarouselProps = {
   rolls: Roll[];
   activeIndex: number;
   onActiveChange: (index: number) => void;
+  imageLoading: "eager" | "lazy";
 };
 
 export function RollsCarousel({
   rolls,
   activeIndex,
   onActiveChange,
+  imageLoading,
 }: RollsCarouselProps) {
   const reduceMotion = useReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -179,6 +181,7 @@ export function RollsCarousel({
                 progress={progress}
                 isActive={index === activeIndex}
                 onSelect={() => goTo(index)}
+                loading={imageLoading}
               />
             </li>
           ))}

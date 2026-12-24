@@ -1,13 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import { memo } from "react";
 
 type TableBoardProps = {
   pieces: number; // cantidad de contornos a dibujar
   image: string; // foto de la tabla vacía
   filled?: Record<number, string>; // índice de lugar -> imagen del roll
   inFlight?: ReadonlySet<number>; // lugares cuya pieza todavía está viajando
+  loading?: "eager" | "lazy";
 };
+
+export const BOARD_IMAGE_SIZES = "(min-width: 1024px) 260px, 62vw";
 
 type BoardArea = {
   x: number;
@@ -208,7 +212,13 @@ function fitShape(
  * con formas variadas según la fila y la posición. Los lugares que están en
  * `filled` se dibujan con la foto del roll correspondiente.
  */
-export function TableBoard({ pieces, image, filled, inFlight }: TableBoardProps) {
+export const TableBoard = memo(function TableBoard({
+  pieces,
+  image,
+  filled,
+  inFlight,
+  loading = "eager",
+}: TableBoardProps) {
   const total = Math.max(0, Math.floor(pieces));
   const board = total > 0 && total <= 15 ? NARROW_BOARD : WIDE_BOARD;
   const dense = total >= 100;
@@ -220,9 +230,12 @@ export function TableBoard({ pieces, image, filled, inFlight }: TableBoardProps)
         src={image}
         alt={`Tabla vacía de ${total} piezas`}
         fill
-        sizes="(min-width: 1024px) 260px, 62vw"
+        sizes={BOARD_IMAGE_SIZES}
+        loading={loading}
+        // Si ya está descargada, se pinta en el mismo frame en que se monta.
+        decoding="sync"
         draggable={false}
-        className="scale-[1.26] object-cover"
+        className="pointer-events-none scale-[1.26] object-cover"
       />
       <svg
         viewBox="0 0 1024 1024"
@@ -299,4 +312,4 @@ export function TableBoard({ pieces, image, filled, inFlight }: TableBoardProps)
       </svg>
     </>
   );
-}
+});

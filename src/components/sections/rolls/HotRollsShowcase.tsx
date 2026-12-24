@@ -4,6 +4,9 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
 
+export const HOT_ROLL_IMAGE_SIZES = "(min-width: 1024px) 650px, 90vw";
+export const HOT_ROLL_IMAGE_QUALITY = 90;
+
 type HotRoll = {
   name: string;
   description: string;
@@ -14,12 +17,14 @@ type HotRollsShowcaseProps = {
   hotRolls: HotRoll[];
   activeIndex: number;
   onActiveChange: (index: number) => void;
+  imageLoading: "eager" | "lazy";
 };
 
 export function HotRollsShowcase({
   hotRolls,
   activeIndex,
   onActiveChange,
+  imageLoading,
 }: HotRollsShowcaseProps) {
   const reduceMotion = useReducedMotion();
   // Aura, vapor y vaivén corren sin fin: solo mientras la pantalla se ve.
@@ -113,8 +118,10 @@ export function HotRollsShowcase({
                 src={roll.image}
                 alt=""
                 fill
-                sizes="(min-width: 1024px) 650px, 90vw"
-                quality={90}
+                sizes={HOT_ROLL_IMAGE_SIZES}
+                quality={HOT_ROLL_IMAGE_QUALITY}
+                loading={imageLoading}
+                decoding="sync"
                 draggable={false}
                 className="z-10 scale-[1.25] object-contain drop-shadow-[0_14px_10px_rgba(18,13,12,0.26)]"
               />

@@ -9,6 +9,9 @@ import {
 import Image from "next/image";
 import type { Roll } from "@/data/rolls";
 
+export const ROLL_IMAGE_SIZES = "(min-width: 1024px) 700px, 68vw";
+export const ROLL_IMAGE_QUALITY = 90;
+
 type RollCardProps = {
   roll: Roll;
   index: number;
@@ -16,6 +19,7 @@ type RollCardProps = {
   progress: MotionValue<number>; // índice fraccional continuo del carrusel
   isActive: boolean;
   onSelect: () => void;
+  loading: "eager" | "lazy";
 };
 
 export function RollCard({
@@ -25,6 +29,7 @@ export function RollCard({
   progress,
   isActive,
   onSelect,
+  loading,
 }: RollCardProps) {
   const reduceMotion = useReducedMotion();
 
@@ -88,8 +93,10 @@ export function RollCard({
           src={image}
           alt={`Roll ${roll.name}`}
           fill
-          sizes="(min-width: 1024px) 700px, 68vw"
-          quality={90}
+          sizes={ROLL_IMAGE_SIZES}
+          quality={ROLL_IMAGE_QUALITY}
+          loading={loading}
+          decoding="sync"
           draggable={false}
           className="mobile-light-photo z-10 scale-[1.35] object-contain drop-shadow-[0_16px_12px_rgba(18,13,12,0.3)]"
         />

@@ -1,13 +1,17 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOrder } from "@/components/order/OrderProvider";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { rollPhotos, rolls } from "@/data/rolls";
 import { combinedTableInfo, sushiTables } from "@/data/tables";
+import { usePreloadImages } from "@/lib/usePreloadImages";
 import { CustomTableBuilder } from "./CustomTableBuilder";
+import { PICKER_IMAGE_QUALITY, PICKER_IMAGE_SIZES } from "./RollsPicker";
+import { BOARD_IMAGE_SIZES } from "./TableBoard";
+import { TABLE_PHOTO_QUALITY, TABLE_PHOTO_SIZES } from "./TableCard";
 import { TablesCarousel } from "./TablesCarousel";
 
 type Mode = "daily" | "custom";
@@ -19,6 +23,19 @@ type ReturnMode = "cancel" | "added";
 const rollImages = Object.fromEntries(
   rolls.map((roll, index) => [roll.name, rollPhotos[index % rollPhotos.length]]),
 );
+
+// Todo lo que se puede llegar a ver en el apartado, en cualquiera de los dos modos.
+const tableImages = [
+  ...sushiTables.flatMap((table) => [
+    { src: table.image, sizes: TABLE_PHOTO_SIZES, quality: TABLE_PHOTO_QUALITY },
+    { src: table.emptyImage, sizes: BOARD_IMAGE_SIZES },
+  ]),
+  ...rollPhotos.map((src) => ({
+    src,
+    sizes: PICKER_IMAGE_SIZES,
+    quality: PICKER_IMAGE_QUALITY,
+  })),
+];
 
 const modeOptions: { value: Mode; label: string; description: string }[] = [
   {
@@ -46,6 +63,8 @@ export function TablesExperience() {
   const [returnPieces, setReturnPieces] = useState<number>(sushiTables[0].pieces);
   const [returnMode, setReturnMode] = useState<ReturnMode | null>(null);
   const isReturning = returnMode !== null;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isNear = usePreloadImages(rootRef, tableImages);
 
   const isOpening = openingPieces !== null;
   const isBusy = isOpening || isReturning;
@@ -136,7 +155,7 @@ export function TablesExperience() {
 
   return (
     <LayoutGroup>
-      <div className="mx-auto flex min-h-full w-full flex-1 flex-col items-center justify-center-safe">
+      <div ref={rootRef} className="mx-auto flex min-h-full w-full flex-1 flex-col items-center justify-center-safe">
         {selectedTable ? (
           <CustomTableBuilder
             key={`build-${selectedTable.pieces}`}
@@ -202,6 +221,7 @@ export function TablesExperience() {
               onSelectTable={mode === "custom" ? handleSelectTable : undefined}
               leavingPieces={openingPieces}
               returnMode={returnMode}
+              imageLoading={isNear ? "eager" : "lazy"}
             />
           </motion.div>
         )}

@@ -16,6 +16,7 @@ import {
 } from "./RollsPicker";
 import { FlyingTable, type TableFlight } from "./FlyingTable";
 import { TableBoard } from "./TableBoard";
+import { TABLE_MOTION, TABLE_TIMERS } from "./tableMotion";
 
 type CustomTableBuilderProps = {
   table: SushiTable;
@@ -29,7 +30,6 @@ type CustomTableBuilderProps = {
 };
 
 const BOARD_WIDTH = "var(--board-w, min(86vw, 24rem, 44svh))";
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 function pseudoRandom(seed: number) {
   const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
@@ -373,14 +373,15 @@ export function CustomTableBuilder({
     );
   }
 
-  // El cancelar mantiene la salida corta de siempre: a los 180 ms vuelve el carrusel.
-  // Al confirmar, en cambio, esperamos a que la tabla gire, vuele y aterrice.
+  // El cancelar tiene una salida corta: a los 150 ms se desvanece la UI y
+  // vuelve el carrusel. La tabla queda visible para el morph compartido de
+  // retorno. Al confirmar, en cambio, esperamos a que gire, vuele y aterrice.
   useEffect(() => {
     if (closingAction !== "cancel") return;
 
     const timer = window.setTimeout(
       () => onCancel(),
-      reduceMotion ? 0 : 180,
+      reduceMotion ? 0 : TABLE_TIMERS.cancelExitMs,
     );
 
     return () => window.clearTimeout(timer);
@@ -393,7 +394,7 @@ export function CustomTableBuilder({
     }
   }, [closingAction, reduceMotion]);
 
-  const tableDuration = reduceMotion ? 0 : 0.55;
+  const tableDuration = reduceMotion ? 0 : TABLE_MOTION.openBoardS;
 
   return (
     <div className="flex w-full flex-col items-center desk:grid desk:max-w-[84rem] desk:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] desk:grid-rows-[auto_auto_auto] desk:content-center desk:gap-x-8 desk:px-8 desk:[--board-w:min(42vw,38rem,56svh)]">
@@ -403,9 +404,13 @@ export function CustomTableBuilder({
           isClosing ? { opacity: 0, y: -24 } : { opacity: 1, y: 0 }
         }
         transition={{
-          duration: reduceMotion ? 0 : isClosing ? 0.18 : 0.35,
+          duration: reduceMotion
+            ? 0
+            : isClosing
+              ? TABLE_MOTION.cancelExitS
+              : 0.35,
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.25,
-          ease: EASE,
+          ease: TABLE_MOTION.ease,
         }}
         className="title-sticker title-sticker-light px-4 text-3xl sm:text-4xl desk:col-start-1 desk:row-start-1 desk:self-end desk:justify-self-center desk:text-5xl"
       >
@@ -431,17 +436,16 @@ export function CustomTableBuilder({
                 initial={reduceMotion ? false : { rotate: 0, scale: 0.96 }}
                 animate={
                   closingAction === "confirm"
-                    ? { rotate: 0, scale: 1 }
-                    : { rotate: 90, scale: 1 }
+                    ? { rotate: 0, scale: 1, opacity: 1 }
+                    : { rotate: 90, scale: 1, opacity: 1 }
                 }
                 transition={{
-                  duration:
-                    reduceMotion
-                      ? 0
-                      : closingAction === "confirm"
-                        ? 0.3
-                        : tableDuration,
-                  ease: EASE,
+                  duration: reduceMotion
+                    ? 0
+                    : closingAction === "confirm"
+                      ? TABLE_MOTION.confirmTurnS
+                      : tableDuration,
+                  ease: TABLE_MOTION.ease,
                 }}
                 onAnimationComplete={handleBoardAnimationComplete}
                 style={{
@@ -467,9 +471,13 @@ export function CustomTableBuilder({
         initial={reduceMotion ? false : { opacity: 0, y: 18 }}
         animate={isClosing ? { opacity: 0, y: 18 } : { opacity: 1, y: 0 }}
         transition={{
-          duration: reduceMotion ? 0 : isClosing ? 0.18 : 0.4,
+          duration: reduceMotion
+            ? 0
+            : isClosing
+              ? TABLE_MOTION.cancelExitS
+              : 0.4,
           delay: reduceMotion ? 0 : isClosing ? 0 : 0.35,
-          ease: EASE,
+          ease: TABLE_MOTION.ease,
         }}
         className="mt-4 flex w-full max-w-sm flex-col items-center gap-2.5 px-4 short:mt-2 short:gap-2 desk:col-start-1 desk:row-start-2 desk:mt-6 desk:self-start desk:justify-self-center"
       >

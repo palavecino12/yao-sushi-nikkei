@@ -293,6 +293,90 @@ La app debe sentirse **fluida**. Criterios al animar o agregar interacción:
 - Accesibilidad: imágenes con `alt` descriptivo (o `alt=""` si son decorativas), `aria-label`
   en regiones y controles, `:focus-visible` visible (definido en `globals.css`).
 
+### Animaciones de las tablas (carrusel, armado y retorno)
+
+Contrato de lo que hoy funciona en el apartado de Tablas; no romperlo al tocar animaciones.
+Duraciones, curva y timers viven en `src/components/sections/tables/tableMotion.ts`
+(`TABLE_MOTION` y `TABLE_TIMERS`). Si cambia una duración, ajustar primero `TABLE_MOTION`: los
+timers de React (`TablesExperience`, `CustomTableBuilder`) se derivan de ahí y tienen que
+superar siempre a la animación que acompañan. No repartir números mágicos nuevos por los
+componentes.
+
+**Carrusel y gesto (`TablesCarousel.tsx`, `useSwipeSteps.ts`)**
+
+- El scroll horizontal es nativo: el navegador decide el eje sin cancelarle el `touchmove`.
+  `useSwipeSteps` solo decide a qué tabla acomodarse al soltar (umbral de 24 px o flick de
+  0,35 px/ms desde la tabla de origen), apaga `scroll-snap` mientras hace un único
+  `scrollTo({ behavior: "smooth" })`, ancla el destino durante la inercia y devuelve el imán
+  con `scrollend` más un respaldo de 700 ms. No volver a escribir `scrollLeft` cuadro por
+  cuadro ni a usar un spring sobre el scroll: el dedo, el snap y la escena se desincronizan.
+- Un gesto vertical scrollea la página y no toca el carrusel. Dos gestos cortos seguidos
+  avanzan dos tablas; tocar durante un viaje completa el salto en curso y arranca desde esa
+  tabla. El gesto de una sola tabla, el tope en las puntas y el bloqueo de `touch-pan-y` solo
+  para movimiento reducido (o durante el retorno de cancelar) son parte del contrato.
+- Las posiciones se miden con los subpíxeles reales del layout (ancho calculado, márgenes y
+  `gap`), no con `offsetLeft`/`offsetWidth`/`clientWidth` redondeados: ese redondeo dejaba la
+  tabla activa a fracciones de píxel del centro y apenas inclinada. Mantener
+  `overflow-y-hidden`, las vecinas visibles, el clic en una vecina para centrarla, las flechas
+  y el teclado (`←`, `→`, `Home`, `End`). No recentrar mientras hay un dedo apoyado ni ante
+  cambios que solo modifican el alto; al cambiar el ancho se mantiene centrada la misma tabla.
+  Al montar, `centerOn` usa salto instantáneo y sincroniza `scrollX` con `jump` para que la
+  activa no arranque inclinada.
+- Con `prefers-reduced-motion` el swipe salta a la tabla vecina sin viaje animado, sin giros
+  ni escalas, y el carrusel queda con `touch-pan-y`.
+
+**Abrir el armado**
+
+- `handleSelectTable` está guardado por `isBusy` (`isOpening || isReturning`), el modo
+  `custom` y `selectedPieces`. Primero salen el encabezado y las vecinas
+  (`TABLE_TIMERS.openDelayMs`, 280 ms) y recién después se monta `CustomTableBuilder`.
+- La tarjeta activa del carrusel y el tablero del armado comparten
+  `layoutId="custom-table-${pieces}"` dentro del `LayoutGroup`. El tablero entra girando
+  0° → 90° (`TABLE_MOTION.openBoardS`, 550 ms) mientras el morph compartido lo lleva a su
+  lugar; título, controles y `RollsPicker` entran con sus delays. Mientras el armado está
+  abierto, el selector de modo (`ModeSwitch`) sigue deshabilitado por `isBusy`.
+
+**Volver al carrusel (cancelar)**
+
+- Al tocar **Volver**, la UI del armado (título, controles y picker) se va con fade y
+  desplazamiento en `TABLE_MOTION.cancelExitS` (150 ms). El tablero **no** se desvanece ni se
+  mueve: queda visible, acostado a 90° y con opacidad 1, para entregar su pose al retorno.
+- A los 150 ms se desmonta el armado y se monta el carrusel con `returnMode="cancel"` y la
+  misma tabla activa ya centrada. El marco activo vuelve a tomar el `layoutId` compartido y
+  `returnFromHorizontal`: Motion hace el morph inverso desde la pose del tablero hasta la
+  tarjeta del carrusel mientras `returnRotate` gira 90° → 0° en `cancelMorphS` (550 ms) con
+  la curva compartida. Las vecinas y el encabezado vuelven con su fade/desplazamiento y los
+  delays de `neighborEnterDelayS` / `headerReturnDelayS`.
+- `returnRotate` se reinicia a 0 cuando termina el retorno, cuando se limpia el efecto y
+  cuando `returnFromHorizontal` deja de estar activo. No sacar esos cleanups: son los que
+  garantizan que ninguna interrupción deje una tabla torcida. No volver a una rotación
+  propia de 90°→0° con `layoutId` desactivado ni a extender el scroller con paddings
+  gigantes.
+- Durante el retorno de cancelar `lockHorizontal` bloquea solo el cambio horizontal: no se
+  enganchan los handlers de `useSwipeSteps`, `goTo` ignora flechas/teclado/clics, la rueda
+  horizontal de trackpad se frena con un listener `passive: false` y el scroller queda con
+  `touch-pan-y`. La rueda y el gesto verticales siguen scrolleando la página normalmente.
+  `returnMode` se mantiene `cancelReturnMs` (700 ms desde que se monta el carrusel; ~850 ms
+  desde el clic) y recién ahí se libera el bloqueo, se restaura el `snap` y se habilita el
+  selector. Los taps durante el retorno no pueden reabrir el armado.
+- Con movimiento reducido el cancelar es inmediato: sin giro, sin morph y sin bloqueo
+  horizontal; la tabla vuelve derecha y el selector queda habilitado al instante.
+
+**Confirmar y sumar al pedido**
+
+- Al confirmar, el tablero gira 90° → 0° en `TABLE_MOTION.confirmTurnS` (300 ms); recién
+  cuando termina ese giro sale el vuelo al carrito (`FlyingTable`). El armado espera a que
+  aterrice y recién entonces llama a `handleConfirm`. Mantener los vuelos de piezas
+  (`FlyingPieceLayer`: agregar, quitar y subir al limpiar) y el `onAnimationComplete` que
+  dispara el vuelo de la tabla.
+- El carrusel vuelve con `returnMode="added"` durante `TABLE_TIMERS.addedReturnMs` (450 ms):
+  la tabla activa entra derecha desde abajo con fade y escala (0,4 s + 0,05 s), las vecinas
+  entran desde los costados y el encabezado vuelve con su delay. No se comparte `layoutId` en
+  este retorno y no se gira nada; el selector se habilita al terminar el tiempo.
+- `isBusy` sigue bloqueando reabrir el armado o cambiar de modo durante todo el retorno, y
+  las acciones del armado (`handleCancel`, `handleConfirm`, `handleAdd`, `handleRemove`,
+  `handleClear`) están guardadas por `isClosing`.
+
 ## Convenciones de código
 
 - Comentarios y textos de interfaz en español; mantener el estilo y los nombres existentes.

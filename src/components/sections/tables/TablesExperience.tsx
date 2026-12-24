@@ -13,11 +13,12 @@ import { PICKER_IMAGE_QUALITY, PICKER_IMAGE_SIZES } from "./RollsPicker";
 import { BOARD_IMAGE_SIZES } from "./TableBoard";
 import { TABLE_PHOTO_QUALITY, TABLE_PHOTO_SIZES } from "./TableCard";
 import { TablesCarousel } from "./TablesCarousel";
+import { TABLE_MOTION, TABLE_TIMERS } from "./tableMotion";
 
 type Mode = "daily" | "custom";
 type Assembly = Record<number, string>; // índice de lugar -> nombre del roll
-// "cancel": la tabla vuelve girando y bajando. "added": viajó al carrito y el
-// carrusel reaparece vacío con una entrada suave.
+// "cancel": vuelve con el morph compartido (giro 90°→0° hasta su lugar);
+// "added": viajó al carrito y el carrusel reaparece con una entrada derecha y suave.
 type ReturnMode = "cancel" | "added";
 
 const rollImages = Object.fromEntries(
@@ -83,24 +84,29 @@ export function TablesExperience() {
         setSelectedPieces(openingPieces);
         setOpeningPieces(null);
       },
-      reduceMotion ? 0 : 280,
+      reduceMotion ? 0 : TABLE_TIMERS.openDelayMs,
     );
 
     return () => window.clearTimeout(timer);
   }, [openingPieces, reduceMotion]);
 
-  // El retorno dura lo mismo que la bajada de la tabla, la entrada de las vecinas
-  // y la vuelta retardada del encabezado.
+  // El retorno "cancel" espera a que termine el morph compartido; el "added"
+  // acompaña la entrada de la tabla activa y las vecinas. El selector se
+  // habilita cuando el retorno termina.
   useEffect(() => {
-    if (!isReturning) return;
+    if (returnMode === null) return;
 
+    const duration =
+      returnMode === "cancel"
+        ? TABLE_TIMERS.cancelReturnMs
+        : TABLE_TIMERS.addedReturnMs;
     const timer = window.setTimeout(
       () => setReturnMode(null),
-      reduceMotion ? 0 : 900,
+      reduceMotion ? 0 : duration,
     );
 
     return () => window.clearTimeout(timer);
-  }, [isReturning, reduceMotion]);
+  }, [returnMode, reduceMotion]);
 
   function handleModeChange(nextMode: Mode) {
     if (nextMode === mode || isBusy || selectedPieces !== null) return;
@@ -108,7 +114,7 @@ export function TablesExperience() {
   }
 
   function handleSelectTable(pieces: number) {
-    if (mode !== "custom" || isOpening || selectedPieces !== null) return;
+    if (mode !== "custom" || isBusy || selectedPieces !== null) return;
     setReturnMode(null);
     setReturnPieces(pieces);
     setOpeningPieces(pieces);
@@ -182,8 +188,12 @@ export function TablesExperience() {
               }
               transition={{
                 duration: reduceMotion ? 0 : 0.32,
-                delay: reduceMotion ? 0 : isReturning ? 0.4 : 0,
-                ease: [0.22, 1, 0.36, 1],
+                delay: reduceMotion
+                  ? 0
+                  : isReturning
+                    ? TABLE_MOTION.headerReturnDelayS
+                    : 0,
+                ease: TABLE_MOTION.ease,
               }}
               className="relative z-0 flex flex-col items-center px-4 desk:col-start-1 desk:row-start-1 desk:items-start desk:self-end desk:px-0 desk:text-left"
             >

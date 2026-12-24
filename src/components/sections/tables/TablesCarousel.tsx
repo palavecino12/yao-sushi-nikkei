@@ -1,9 +1,11 @@
 "use client";
 
 // Client Component: mide el scroll horizontal y anima cada tabla según su
-// distancia al centro. En táctil el gesto lo maneja `useSwipeSteps` (de a una
-// tabla); con trackpad, el "imán" es CSS (scroll-snap). Motion maneja escala,
-// opacidad y giro.
+// distancia al centro. El arrastre es scroll horizontal nativo (el navegador
+// decide el eje y no se le cancela el gesto); en táctil `useSwipeSteps` decide
+// a qué tabla acomodarse al soltar, de a una, con un único scroll suave del
+// navegador. Con trackpad, el "imán" es CSS (scroll-snap). Motion maneja
+// escala, opacidad y giro.
 import {
   motion,
   useMotionValue,
@@ -19,6 +21,7 @@ import { PlateIcon } from "@/components/ui/Icons";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
 import { TableCard } from "./TableCard";
+import { TABLE_MOTION } from "./tableMotion";
 import { useSwipeSteps } from "./useSwipeSteps";
 
 type TablesCarouselProps = {
@@ -27,7 +30,7 @@ type TablesCarouselProps = {
   initialPieces?: number;
   onSelectTable?: (pieces: number) => void;
   leavingPieces?: number | null;
-  /** "cancel": vuelve girando y bajando; "added": entra vacío tras viajar al carrito. */
+  /** "cancel": vuelve con morph compartido; "added": entrada derecha tras viajar al carrito. */
   returnMode?: "cancel" | "added" | null;
   /** `eager` cuando el apartado está por verse. */
   imageLoading?: "eager" | "lazy";
@@ -48,8 +51,11 @@ export function TablesCarousel({
   const isLeaving = leavingPieces !== null;
   const isReturning = returnMode !== null;
   const isCancelReturn = returnMode === "cancel";
-  const isAddedReturn = returnMode === "added";
+  const returningPieces = isCancelReturn ? initialPieces : undefined;
   const reduceMotion = useReducedMotion();
+  // Durante el morph de retorno se bloquea solo el cambio horizontal; el
+  // scroll vertical de la página sigue disponible.
+  const lockHorizontal = isCancelReturn && !reduceMotion;
   const initialIndex = Math.max(
     0,
     tables.findIndex((table) => table.pieces === initialPieces),
@@ -86,9 +92,32 @@ export function TablesCarousel({
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [isReady, setIsReady] = useState(isReturning);
 
+  const syncActive = useCallback((index: number) => {
+    activeIndexRef.current = index;
+    setActiveIndex((previous) => (previous === index ? previous : index));
+  }, []);
+
   useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
+
+  // En escritorio el trackpad puede mover el carrusel con rueda horizontal;
+  // durante el morph también se frena, sin interferir con la rueda vertical.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || !lockHorizontal) return;
+
+    function blockHorizontalWheel(event: WheelEvent) {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+        event.preventDefault();
+      }
+    }
+
+    scroller.addEventListener("wheel", blockHorizontalWheel, {
+      passive: false,
+    });
+    return () => scroller.removeEventListener("wheel", blockHorizontalWheel);
+  }, [lockHorizontal]);
 
   function nearestIndex(x: number) {
     const positions = positionsRef.current;
@@ -115,17 +144,36 @@ export function TablesCarousel({
       const cards = Array.from(list!.children) as HTMLElement[];
       if (cards.length === 0) return;
 
-      const viewport = scroller!.clientWidth;
-      const first = cards[0];
-      const last = cards[cards.length - 1];
+      const viewport = scroller!.getBoundingClientRect().width;
+      const styles = cards.map((card) => getComputedStyle(card));
+      const widths = styles.map(
+        (style, index) => parseFloat(style.width) || cards[index].offsetWidth,
+      );
 
       // Centra la primera y la última aunque tengan anchos diferentes.
-      list!.style.paddingLeft = `${Math.max(0, viewport / 2 - first.offsetWidth / 2)}px`;
-      list!.style.paddingRight = `${Math.max(0, viewport / 2 - last.offsetWidth / 2)}px`;
-
-      positionsRef.current = cards.map(
-        (card) => card.offsetLeft + card.offsetWidth / 2 - viewport / 2,
+      const paddingLeft = Math.max(0, viewport / 2 - widths[0] / 2);
+      const paddingRight = Math.max(
+        0,
+        viewport / 2 - widths[widths.length - 1] / 2,
       );
+      list!.style.paddingLeft = `${paddingLeft}px`;
+      list!.style.paddingRight = `${paddingRight}px`;
+
+      // Posiciones con los subpíxeles reales del layout: `offsetLeft` y
+      // `offsetWidth` redondean a enteros y dejaban la tabla activa unos
+      // píxeles fuera del centro (y por lo tanto apenas inclinada).
+      const gapValue = parseFloat(getComputedStyle(list!).columnGap);
+      const gap = Number.isFinite(gapValue) ? gapValue : 0;
+      const positions: number[] = [];
+      let left = paddingLeft;
+      cards.forEach((_, index) => {
+        const style = styles[index];
+        left += parseFloat(style.marginLeft) || 0;
+        positions.push(left + widths[index] / 2 - viewport / 2);
+        left += widths[index] + (parseFloat(style.marginRight) || 0) + gap;
+      });
+
+      positionsRef.current = positions;
       layoutVersion.set(layoutVersion.get() + 1);
     }
 
@@ -164,12 +212,13 @@ export function TablesCarousel({
     setActiveIndex((previous) => (previous === index ? previous : index));
   });
 
-  const swipe = useSwipeSteps(scrollerRef, positionsRef, reduceMotion);
+  const swipe = useSwipeSteps(scrollerRef, positionsRef, reduceMotion, syncActive);
   const cancelSwipe = swipe.cancel;
 
   // Referencia estable para que `memo` evite renderizar las tablas que no cambian.
   const goTo = useCallback(
     (index: number) => {
+      if (lockHorizontal) return;
       const target = Math.min(tables.length - 1, Math.max(0, index));
       cancelSwipe();
       scrollerRef.current?.scrollTo({
@@ -177,10 +226,11 @@ export function TablesCarousel({
         behavior: reduceMotion ? "instant" : "smooth",
       });
     },
-    [cancelSwipe, reduceMotion, tables.length],
+    [cancelSwipe, lockHorizontal, reduceMotion, tables.length],
   );
 
   function handleKeyDown(event: React.KeyboardEvent) {
+    if (lockHorizontal) return;
     const moves: Record<string, number> = {
       ArrowLeft: activeIndex - 1,
       ArrowRight: activeIndex + 1,
@@ -204,16 +254,13 @@ export function TablesCarousel({
          aria-label={carouselLabel}
          tabIndex={0}
          onKeyDown={handleKeyDown}
-         {...swipe.handlers}
-         className={`desk-fade-x touch-pan-y touch-pinch-zoom select-none snap-x snap-mandatory overflow-x-auto [-webkit-touch-callout:none] overflow-y-hidden overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 snug:pb-5 ${
-          isReady ? "opacity-100" : "opacity-0"
-        } ${
-          // Al volver del armado la tabla baja desde arriba: extendemos el área
-          // de recorte del scroller para que no la corte en su borde superior.
-          isCustom && isCancelReturn
-            ? "-mt-[100svh] pt-[calc(100svh+1rem)]"
-            : "pt-3 short:pt-2 sm:pt-4"
-        }`}
+         {...(lockHorizontal ? {} : swipe.handlers)}
+         className={`desk-fade-x select-none snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-touch-callout:none] pb-8 pt-3 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-2 snug:pb-5 sm:pt-4 ${
+          // Con movimiento reducido el cambio de tabla es instantáneo y durante
+          // el morph de retorno no se cambia de tabla: se bloquea el arrastre
+          // horizontal nativo sin tocar el gesto vertical de la página.
+          reduceMotion || lockHorizontal ? "touch-pan-y" : ""
+        } ${isReady ? "opacity-100" : "opacity-0"}`}
       >
         {/* En mobile cada tabla ocupa su ancho real y el gap es menor; el padding lateral se mide en JS. */}
         {/* Las cajas de snap son estables, pero las tablas se superponen para
@@ -223,7 +270,8 @@ export function TablesCarousel({
             const side = index < activeIndex ? -1 : 1;
             const shouldLeave = isLeaving && index !== activeIndex;
             const shouldEnter = isReturning && index !== activeIndex;
-            const isAddedActive = isAddedReturn && index === activeIndex;
+            const isAddedActive =
+              returnMode === "added" && index === activeIndex;
 
             return (
             <motion.li
@@ -247,12 +295,10 @@ export function TablesCarousel({
                 duration: reduceMotion ? 0 : 0.4,
                 delay: reduceMotion
                   ? 0
-                  : shouldEnter
-                    ? 0.18
-                    : isAddedActive
-                      ? 0.05
-                      : 0,
-                ease: [0.22, 1, 0.36, 1],
+                  : shouldEnter || isAddedActive
+                    ? TABLE_MOTION.neighborEnterDelayS
+                    : 0,
+                ease: TABLE_MOTION.ease,
               }}
               className="-ml-16 flex w-[var(--card-w)] shrink-0 snap-center items-center justify-center first:ml-0 sm:-ml-20 sm:first:ml-0 desk:-ml-[calc(var(--card-w)*0.2)] desk:first:ml-0"
             >
@@ -265,11 +311,17 @@ export function TablesCarousel({
                 onSelect={goTo}
                 onActivate={isCustom ? onSelectTable : undefined}
                 layoutId={
-                  isCustom && index === activeIndex && onSelectTable && !isAddedReturn
+                  isCustom &&
+                  onSelectTable &&
+                  (isCancelReturn
+                    ? table.pieces === returningPieces
+                    : returnMode !== "added" && index === activeIndex)
                     ? `custom-table-${table.pieces}`
                     : undefined
                 }
-                returnFromHorizontal={isCancelReturn && index === activeIndex}
+                returnFromHorizontal={
+                  isCancelReturn && table.pieces === returningPieces
+                }
                 loading={imageLoading}
               />
             </motion.li>

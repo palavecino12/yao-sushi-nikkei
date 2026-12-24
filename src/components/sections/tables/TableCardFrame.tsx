@@ -9,8 +9,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { TABLE_MOTION } from "./tableMotion";
 
 type TableCardFrameProps = {
   index: number;
@@ -21,7 +20,8 @@ type TableCardFrameProps = {
   shape: string;
   heightPercent: number; // alto relativo de la tabla dentro de la tarjeta (0 a 1)
   layoutId?: string;
-  returnFromHorizontal?: boolean; // vuelve del armado: rota y baja a la vez
+  /** Vuelve del armado: arranca acostada (90°) y se endereza en su lugar. */
+  returnFromHorizontal?: boolean;
   /** Id del producto para medir desde dónde arranca el vuelo al carrito. */
   productImageId?: string;
   children: ReactNode;
@@ -76,16 +76,27 @@ export function TableCardFrame({
     -12 * depth,
   ]);
 
-  // Al volver del armado la tabla arranca horizontal (90°) y se endereza
-  // mientras la animación compartida la baja hasta su lugar en el carrusel.
-  const returnRotate = useMotionValue(returnFromHorizontal && !reduceMotion ? 90 : 0);
+  // Al volver del armado la tabla arranca acostada (90°) y se endereza mientras
+  // el morph compartido la lleva a su lugar en el carrusel. El valor se
+  // reinicia a 0 cuando termina el retorno o el efecto se limpia, para que
+  // ninguna interrupción pueda dejar una tabla inclinada.
+  const returnRotate = useMotionValue(
+    returnFromHorizontal && !reduceMotion ? 90 : 0,
+  );
+
   useEffect(() => {
     if (!returnFromHorizontal || reduceMotion) return;
+    returnRotate.set(90);
     const controls = animate(returnRotate, 0, {
-      duration: 0.55,
-      ease: EASE,
+      duration: TABLE_MOTION.cancelMorphS,
+      ease: TABLE_MOTION.ease,
     });
     return () => controls.stop();
+  }, [reduceMotion, returnFromHorizontal, returnRotate]);
+
+  useEffect(() => {
+    if (returnFromHorizontal && !reduceMotion) return;
+    returnRotate.set(0);
   }, [reduceMotion, returnFromHorizontal, returnRotate]);
 
   const rotate = useTransform(
@@ -152,7 +163,12 @@ export function TableCardFrame({
         transition={
           reduceMotion
             ? { duration: 0 }
-            : { layout: { duration: 0.55, ease: EASE } }
+            : {
+                layout: {
+                  duration: TABLE_MOTION.cancelMorphS,
+                  ease: TABLE_MOTION.ease,
+                },
+              }
         }
         style={{
           height: `${heightPercent * 100}%`,

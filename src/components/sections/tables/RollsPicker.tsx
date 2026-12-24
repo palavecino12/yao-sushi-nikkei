@@ -21,6 +21,7 @@ import {
 } from "react";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { rollPhotos, rolls, type Roll } from "@/data/rolls";
+import { TABLE_MOTION } from "./tableMotion";
 
 const rollCards = rolls.map((roll, index) => ({
   ...roll,
@@ -220,9 +221,13 @@ export function RollsPicker({
             : { x: 0, opacity: 1 }
         }
         transition={{
-          duration: reduceMotion ? 0.15 : isClosing ? 0.22 : 0.5,
+          duration: reduceMotion
+            ? 0.15
+            : isClosing
+              ? TABLE_MOTION.cancelExitS
+              : 0.5,
           delay: reduceMotion || isClosing ? 0 : enterDelay,
-          ease: [0.22, 1, 0.36, 1],
+          ease: TABLE_MOTION.ease,
         }}
       >
         <div

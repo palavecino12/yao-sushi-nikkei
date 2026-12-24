@@ -91,6 +91,8 @@ export function TablesExperience() {
   // El destino se mide después de montar el carrusel. La tabla que vuelve se
   // dibuja en una capa fija para que ningún overflow de la pantalla la recorte.
   useEffect(() => {
+    // Mientras siga el armado, todavía no hay tarjeta de destino para medir.
+    if (selectedPieces !== null) return;
     if (!cancelFlight || reduceMotion || cancelFlight.target) return;
 
     const frame = window.requestAnimationFrame(() => {
@@ -115,7 +117,7 @@ export function TablesExperience() {
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [cancelFlight, reduceMotion]);
+  }, [cancelFlight, reduceMotion, selectedPieces]);
 
   // Primero salen las tablas vecinas y el encabezado; recién después se monta el armado.
   useEffect(() => {
@@ -201,8 +203,16 @@ export function TablesExperience() {
     setSelectedPieces(null);
   }
 
+  function handleCancelStart(
+    origin: TableReturnOrigin,
+    filled: Record<number, string>,
+  ) {
+    if (selectedPieces === null) return;
+    setCancelFlight({ pieces: selectedPieces, origin, filled });
+  }
+
   function handleCancel(
-    origin?: TableReturnOrigin,
+    _origin?: TableReturnOrigin,
     filled: Record<number, string> = {},
     assembly: Assembly = {},
   ) {
@@ -211,13 +221,6 @@ export function TablesExperience() {
         ...current,
         [selectedPieces]: { assembly, filled },
       }));
-    }
-    if (selectedPieces !== null && origin && !reduceMotion) {
-      setCancelFlight({
-        pieces: selectedPieces,
-        origin,
-        filled,
-      });
     }
     setReturnMode("cancel");
     setSelectedPieces(null);
@@ -234,6 +237,7 @@ export function TablesExperience() {
             rollImages={rollImages}
             initialFilled={tableDrafts[selectedTable.pieces]?.filled}
             onConfirm={handleConfirm}
+            onCancelStart={handleCancelStart}
             onCancel={handleCancel}
           />
         ) : (
@@ -305,9 +309,11 @@ export function TablesExperience() {
           </motion.div>
         )}
       </div>
-      {cancelFlight?.target && !reduceMotion && (
+      {cancelFlight && !reduceMotion && (
         <TableReturnOverlay
-          flight={cancelFlight as TableReturnFlight & { target: TableReturnOrigin }}
+          flight={cancelFlight}
+          // Se prepara casi invisible y releva a la original cuando esta se desmonta.
+          isWaiting={selectedPieces !== null}
           onComplete={() => setCancelFlight(null)}
         />
       )}
@@ -317,9 +323,11 @@ export function TablesExperience() {
 
 function TableReturnOverlay({
   flight,
+  isWaiting,
   onComplete,
 }: {
-  flight: TableReturnFlight & { target: TableReturnOrigin };
+  flight: TableReturnFlight;
+  isWaiting: boolean;
   onComplete: () => void;
 }) {
   const { origin, target } = flight;
@@ -338,13 +346,15 @@ function TableReturnOverlay({
         height: startHeight,
         rotate: 90,
       }}
-      animate={{
-        left: target.x - target.width / 2,
-        top: target.y - target.height / 2,
-        width: target.width,
-        height: target.height,
-        rotate: 0,
-      }}
+      animate={
+        target && {
+          left: target.x - target.width / 2,
+          top: target.y - target.height / 2,
+          width: target.width,
+          height: target.height,
+          rotate: 0,
+        }
+      }
       transition={{
         duration: TABLE_MOTION.cancelMorphS,
         ease: TABLE_MOTION.ease,
@@ -352,7 +362,7 @@ function TableReturnOverlay({
       onAnimationComplete={onComplete}
       aria-hidden="true"
       className="pointer-events-none fixed z-[80] overflow-hidden rounded-xl shadow-xl shadow-black/40"
-      style={{ transformOrigin: "center center" }}
+      style={{ transformOrigin: "center center", opacity: isWaiting ? 0.01 : 1 }}
     >
       <TableBoard
         pieces={flight.pieces}

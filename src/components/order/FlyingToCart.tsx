@@ -32,6 +32,8 @@ type FlyingToCartProps = {
   onComplete: () => void;
   className?: string;
   children: ReactNode;
+  /** Ya montado y casi invisible, esperando para arrancar. */
+  paused?: boolean;
 };
 
 /** Punto de una curva de Bézier cuadrática. */
@@ -78,11 +80,13 @@ export function FlyingToCart({
   onComplete,
   className = "",
   children,
+  paused,
 }: FlyingToCartProps) {
   if (typeof document === "undefined") return null;
 
   return createPortal(
     <FlyingToCartView
+      paused={paused}
       from={from}
       to={to}
       onComplete={onComplete}
@@ -100,6 +104,7 @@ function FlyingToCartView({
   onComplete,
   className,
   children,
+  paused = false,
 }: FlyingToCartProps) {
   const fromX = from.x - from.width / 2;
   const fromY = from.y - from.height / 2;
@@ -159,15 +164,18 @@ function FlyingToCartView({
 
   useEffect(() => {
     progress.set(0);
+    if (paused) return;
     const controls = animate(progress, 1, {
       duration,
       ease: EASE,
       onComplete: () => onCompleteRef.current(),
     });
     return () => controls.stop();
-  }, [duration, progress]);
+  }, [duration, paused, progress]);
 
   return (
+    // 0.01 y no 0: así el navegador ya dibuja las imágenes antes de mostrarlas.
+    <div style={paused ? { opacity: 0.01 } : undefined}>
     <motion.div
       aria-hidden="true"
       style={{
@@ -185,5 +193,6 @@ function FlyingToCartView({
     >
       {children}
     </motion.div>
+    </div>
   );
 }

@@ -27,6 +27,11 @@ type CustomTableBuilderProps = {
     assembly: Record<number, string>,
     filled: Record<number, string>, // índice de lugar -> imagen del roll
   ) => void;
+  /** Avisa al tocar "Volver", para preparar la copia que vuelve al carrusel. */
+  onCancelStart: (
+    origin: TableReturnOrigin,
+    filled: Record<number, string>,
+  ) => void;
   onCancel: (
     origin?: TableReturnOrigin,
     filled?: Record<number, string>,
@@ -54,6 +59,7 @@ export function CustomTableBuilder({
   rollImages,
   initialFilled = {},
   onConfirm,
+  onCancelStart,
   onCancel,
 }: CustomTableBuilderProps) {
   const reduceMotion = useReducedMotion();
@@ -269,6 +275,31 @@ export function CustomTableBuilder({
       onConfirm(assembly, filledImages);
       return;
     }
+    // La copia que vuela se monta ya, oculta, donde la tabla quedará vertical.
+    const board = boardRef.current?.getBoundingClientRect();
+    const target = document
+      .querySelector<HTMLElement>("[data-cart-target]")
+      ?.getBoundingClientRect();
+    if (board && target && board.width > 0 && board.height > 0) {
+      flightIdRef.current += 1;
+      setTableFlight({
+        id: flightIdRef.current,
+        pieces: table.pieces,
+        image: table.emptyImage,
+        filled: filledImages,
+        from: {
+          x: board.left + board.width / 2,
+          y: board.top + board.height / 2,
+          width: board.height,
+          height: board.width,
+        },
+        to: {
+          x: target.left + target.width / 2,
+          y: target.top + target.height / 2,
+        },
+        paused: true,
+      });
+    }
     setClosingAction("confirm");
   }
 
@@ -292,9 +323,9 @@ export function CustomTableBuilder({
       return;
     }
 
-    flightIdRef.current += 1;
-    setTableFlight({
-      id: flightIdRef.current,
+    // Mismo id que la copia preparada: no se vuelve a montar, solo arranca.
+    setTableFlight((prepared) => ({
+      id: prepared?.id ?? ++flightIdRef.current,
       pieces: table.pieces,
       image: table.emptyImage,
       filled: filledImages,
@@ -308,7 +339,7 @@ export function CustomTableBuilder({
         x: targetRect.left + targetRect.width / 2,
         y: targetRect.top + targetRect.height / 2,
       },
-    });
+    }));
   }
 
   function handleTableFlightComplete() {
@@ -329,6 +360,7 @@ export function CustomTableBuilder({
         }
       : undefined;
     cancelOriginRef.current = origin;
+    if (origin && !reduceMotion) onCancelStart(origin, filledImages);
     if (reduceMotion) {
       onCancel(origin, filledImages, assemblyRef.current);
       return;
@@ -462,7 +494,7 @@ export function CustomTableBuilder({
           <div className="absolute inset-0 flex items-center justify-center">
             {/* Cuando arranca el vuelo se desmonta el original: la única tabla que
                 queda en pantalla es el clon que viaja hasta la bolsa. */}
-            {!tableFlight && (
+            {(!tableFlight || tableFlight.paused) && (
               <motion.div
                 ref={boardRef}
                 layoutId={`custom-table-${table.pieces}`}

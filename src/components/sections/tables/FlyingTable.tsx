@@ -12,6 +12,8 @@ export type TableFlight = {
   from: { x: number; y: number; width: number; height: number };
   /** Centro del botón de la bolsa en el header. */
   to: { x: number; y: number };
+  /** Mientras la tabla original se endereza, la copia espera sin mostrarse. */
+  paused?: boolean;
 };
 
 type FlyingTableProps = {
@@ -26,6 +28,7 @@ export function FlyingTable({ flight, onComplete }: FlyingTableProps) {
   return (
     <FlyingToCart
       key={flight.id}
+      paused={flight.paused}
       from={flight.from}
       to={flight.to}
       onComplete={onComplete}

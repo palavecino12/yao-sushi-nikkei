@@ -189,10 +189,10 @@ export function TablesCarousel({
         data-carousel-scroller
         role="region"
         aria-roledescription="carrusel"
-        aria-label={carouselLabel}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 snug:pb-5 ${
+         aria-label={carouselLabel}
+         tabIndex={0}
+         onKeyDown={handleKeyDown}
+         className={`desk-fade-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain pb-8 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 snug:pb-5 ${
           isReady ? "opacity-100" : "opacity-0"
         } ${
           // Al volver del armado la tabla baja desde arriba: extendemos el área
@@ -203,7 +203,9 @@ export function TablesCarousel({
         }`}
       >
         {/* En mobile cada tabla ocupa su ancho real y el gap es menor; el padding lateral se mide en JS. */}
-        <ul ref={listRef} className="flex w-max gap-6 sm:gap-1.5">
+        {/* Las cajas de snap son estables, pero las tablas se superponen para
+            que las vecinas queden visibles detrás de la protagonista. */}
+        <ul ref={listRef} className="flex w-max gap-0 sm:gap-1.5">
           {tables.map((table, index) => {
             const side = index < activeIndex ? -1 : 1;
             const shouldLeave = isLeaving && index !== activeIndex;
@@ -239,7 +241,7 @@ export function TablesCarousel({
                       : 0,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className={`shrink-0 snap-center sm:w-[var(--card-w)] ${index === 0 ? "mr-6 sm:mr-0" : ""}`}
+              className="-ml-16 flex w-[var(--card-w)] shrink-0 snap-center items-center justify-center first:ml-0 sm:-ml-20 sm:first:ml-0 desk:-ml-[calc(var(--card-w)*0.2)] desk:first:ml-0"
             >
               {isCustom ? (
                 <EmptyTableCard

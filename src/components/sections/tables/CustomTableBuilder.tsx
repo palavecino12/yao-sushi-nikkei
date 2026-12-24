@@ -22,6 +22,7 @@ type CustomTableBuilderProps = {
   table: SushiTable;
   initialAssembly: Record<number, string>; // índice de lugar -> nombre del roll
   rollImages: Record<string, string>;
+  initialFilled?: Record<number, string>; // imágenes ya cargadas del borrador
   onConfirm: (
     assembly: Record<number, string>,
     filled: Record<number, string>, // índice de lugar -> imagen del roll
@@ -51,6 +52,7 @@ export function CustomTableBuilder({
   table,
   initialAssembly,
   rollImages,
+  initialFilled = {},
   onConfirm,
   onCancel,
 }: CustomTableBuilderProps) {
@@ -59,7 +61,16 @@ export function CustomTableBuilder({
   const [flights, setFlights] = useState<PieceFlight[]>([]);
   // Imagen ya descargada de cada roll (la del carrusel). La usan el vuelo, la
   // tabla y el carrito, así ninguno espera una descarga nueva.
-  const [pieceImages, setPieceImages] = useState<Record<string, string>>({});
+  // Al retomar una tabla se recupera la del borrador: no se vuelve al original,
+  // que no está descargado y dejaría la pieza invisible mientras llega.
+  const [pieceImages, setPieceImages] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      Object.entries(initialFilled).map(([slot, image]) => [
+        initialAssembly[Number(slot)],
+        image,
+      ]),
+    ),
+  );
   const [risingPieces, setRisingPieces] = useState<RisingPiece[]>([]);
   const [closingAction, setClosingAction] = useState<"confirm" | "cancel" | null>(null);
   const [tableFlight, setTableFlight] = useState<TableFlight | null>(null);

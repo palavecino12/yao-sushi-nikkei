@@ -232,6 +232,7 @@ export function TablesExperience() {
             table={selectedTable}
             initialAssembly={tableDrafts[selectedTable.pieces]?.assembly ?? {}}
             rollImages={rollImages}
+            initialFilled={tableDrafts[selectedTable.pieces]?.filled}
             onConfirm={handleConfirm}
             onCancel={handleCancel}
           />

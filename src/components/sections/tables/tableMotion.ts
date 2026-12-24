@@ -8,7 +8,7 @@ export const TABLE_MOTION = {
   /** s: giro de la tabla al entrar al armado (0° -> 90°) y morph compartido. */
   openBoardS: 0.55,
   /** s: giro de la tabla al volver del armado (90° -> 0°) y morph compartido. */
-  cancelMorphS: 0.55,
+  cancelMorphS: 0.7,
   /** s: salida de la UI del armado al cancelar (la tabla queda visible). */
   cancelExitS: 0.15,
   /** s: giro de la tabla al confirmar antes de volar al carrito (90° -> 0°). */
@@ -16,7 +16,7 @@ export const TABLE_MOTION = {
   /** s: retraso de entrada de las tablas vecinas al volver. */
   neighborEnterDelayS: 0.05,
   /** s: retraso de entrada del encabezado al volver. */
-  headerReturnDelayS: 0.08,
+  headerReturnDelayS: 0.15,
 } as const;
 
 export const TABLE_TIMERS = {

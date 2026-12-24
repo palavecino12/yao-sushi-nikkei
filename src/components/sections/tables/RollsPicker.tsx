@@ -243,7 +243,7 @@ export function RollsPicker({
         >
           <ul
             ref={listRef}
-            className="flex w-max items-end gap-2 [--roll-w:min(38vw,9rem)] short:[--roll-w:7.5rem]"
+            className="flex w-max items-end gap-2 [--roll-w:min(42vw,10rem)] short:[--roll-w:8.5rem]"
           >
             {rollCards.map((roll, index) => {
               const count = counts[roll.name] ?? 0;
@@ -255,7 +255,7 @@ export function RollsPicker({
               return (
                 <li
                   key={roll.name}
-                  className={`relative w-[var(--roll-w)] shrink-0 snap-center rounded-3xl p-2 shadow-[0_8px_20px_-8px_rgba(18,13,12,0.45)] transition-colors duration-200 motion-reduce:transition-none ${
+                  className={`relative w-[var(--roll-w)] shrink-0 snap-center rounded-3xl p-1.5 shadow-[0_8px_20px_-8px_rgba(18,13,12,0.45)] transition-colors duration-200 motion-reduce:transition-none ${
                     isActive ? "z-20" : "z-0"
                   } ${hasPieces ? "bg-blush" : "bg-white"}`}
                 >
@@ -396,7 +396,7 @@ function RollPickerCard({
         }
         className="block w-full rounded-2xl text-center transition-transform duration-150 enabled:cursor-pointer enabled:active:scale-[0.98] disabled:cursor-not-allowed motion-reduce:transition-none motion-reduce:active:scale-100"
       >
-        <div className="relative aspect-square w-full">
+        <div className="relative aspect-[1.08/1] w-full">
           <motion.div
             ref={rollRef}
             style={{
@@ -426,18 +426,18 @@ function RollPickerCard({
           </motion.div>
         </div>
 
-        <p className="-mt-2 mb-1 flex min-h-12 items-center justify-center text-center text-sm font-bold leading-tight sm:text-base">
+        <p className="-mt-1 mb-0 flex min-h-10 items-center justify-center text-center text-sm font-bold leading-tight sm:text-base">
           {roll.name}
         </p>
       </button>
 
-      <div className="mt-2 flex items-center justify-center gap-2">
+      <div className="mt-1 flex items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => onRemove(roll.name)}
           disabled={!canRemove}
           aria-label={`Quitar una pieza de ${roll.name}`}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-white font-display text-2xl leading-none text-bordo shadow-[2px_2px_0_0_var(--color-ink)] transition-transform enabled:cursor-pointer enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-white font-display text-2xl leading-none text-bordo shadow-[2px_2px_0_0_var(--color-ink)] transition-transform enabled:cursor-pointer enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
         >
           −
         </button>
@@ -449,7 +449,7 @@ function RollPickerCard({
           onClick={() => onAdd(roll.name, getSourcePose())}
           disabled={!canIncrement}
           aria-label={`Agregar una pieza de ${roll.name}`}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-sol font-display text-2xl leading-none text-white shadow-[2px_2px_0_0_var(--color-ink)] transition-transform enabled:cursor-pointer enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sol font-display text-2xl leading-none text-white shadow-[2px_2px_0_0_var(--color-ink)] transition-transform enabled:cursor-pointer enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 sm:h-11 sm:w-11"
         >
           +
         </button>

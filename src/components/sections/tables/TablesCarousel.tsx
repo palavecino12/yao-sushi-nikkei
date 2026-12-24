@@ -34,6 +34,10 @@ type TablesCarouselProps = {
   returnMode?: "cancel" | "added" | null;
   /** `eager` cuando el apartado está por verse. */
   imageLoading?: "eager" | "lazy";
+  /** Piezas de la tarjeta que queda cubierta por la animación de retorno. */
+  hiddenReturnPieces?: number | null;
+  /** Rolls que quedaron guardados en cada tabla para armar. */
+  draftFilled?: Record<number, Record<number, string>>;
 };
 
 export function TablesCarousel({
@@ -44,6 +48,8 @@ export function TablesCarousel({
   leavingPieces = null,
   returnMode = null,
   imageLoading = "lazy",
+  hiddenReturnPieces = null,
+  draftFilled = {},
 }: TablesCarouselProps) {
   const isCustom = variant === "custom";
   const carouselLabel = isCustom ? "Tablas para armar" : "Tablas combinadas del día";
@@ -51,7 +57,6 @@ export function TablesCarousel({
   const isLeaving = leavingPieces !== null;
   const isReturning = returnMode !== null;
   const isCancelReturn = returnMode === "cancel";
-  const returningPieces = isCancelReturn ? initialPieces : undefined;
   const reduceMotion = useReducedMotion();
   // Durante el morph de retorno se bloquea solo el cambio horizontal; el
   // scroll vertical de la página sigue disponible.
@@ -255,7 +260,7 @@ export function TablesCarousel({
          tabIndex={0}
          onKeyDown={handleKeyDown}
          {...(lockHorizontal ? {} : swipe.handlers)}
-         className={`desk-fade-x select-none snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-touch-callout:none] pb-8 pt-3 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-5 short:pt-2 snug:pb-5 sm:pt-4 ${
+         className={`desk-fade-x select-none snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [-webkit-touch-callout:none] pb-10 pt-3 transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden short:pb-8 short:pt-2 snug:pb-8 sm:pb-10 sm:pt-4 desk:pb-8 desk:pt-4 ${
           // Con movimiento reducido el cambio de tabla es instantáneo y durante
           // el morph de retorno no se cambia de tabla: se bloquea el arrastre
           // horizontal nativo sin tocar el gesto vertical de la página.
@@ -310,20 +315,22 @@ export function TablesCarousel({
                 isActive={index === activeIndex}
                 onSelect={goTo}
                 onActivate={isCustom ? onSelectTable : undefined}
-                layoutId={
-                  isCustom &&
-                  onSelectTable &&
-                  (isCancelReturn
-                    ? table.pieces === returningPieces
-                    : returnMode !== "added" && index === activeIndex)
-                    ? `custom-table-${table.pieces}`
-                    : undefined
-                }
-                returnFromHorizontal={
-                  isCancelReturn && table.pieces === returningPieces
-                }
-                loading={imageLoading}
-              />
+                 layoutId={
+                   isCustom &&
+                   onSelectTable &&
+                   returnMode !== "cancel" &&
+                   returnMode !== "added" &&
+                   index === activeIndex
+                     ? `custom-table-${table.pieces}`
+                     : undefined
+                 }
+                 returnFromHorizontal={false}
+                  hiddenDuringReturn={
+                    returnMode === "cancel" && table.pieces === hiddenReturnPieces
+                  }
+                  filled={isCustom ? draftFilled[table.pieces] : undefined}
+                  loading={imageLoading}
+               />
             </motion.li>
             );
           })}
@@ -362,7 +369,7 @@ function TableInfo({
   const price = isCustom ? table.customPrice : table.dailyPrice;
 
   return (
-    <div className="mx-auto mt-3 flex min-h-36 max-w-xl flex-col items-center short:mt-2 short:min-h-32 snug:mt-1 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
+    <div className="mx-auto mt-1 flex min-h-28 max-w-xl flex-col items-center short:mt-0 short:min-h-24 snug:mt-0 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
       {/* Selector directo de tamaño: en escritorio no hace falta deslizar. */}
       <div role="group" aria-label="Cantidad de piezas" className="mb-6 hidden gap-2 desk:flex desklow:mb-3">
         {tables.map((option, index) => (
@@ -393,21 +400,21 @@ function TableInfo({
           </span>
           <span className="font-display text-2xl short:text-xl desk:text-4xl">piezas</span>
         </p>
-        <p className="menu-product-price menu-product-price-dark mt-3 text-3xl short:mt-1.5 short:text-2xl sm:text-4xl desk:mt-4 desk:text-5xl desklow:mt-2 desklow:!text-3xl">
+        <p className="menu-product-price menu-product-price-dark mt-1.5 text-3xl short:mt-1 short:text-2xl sm:text-4xl desk:mt-4 desk:text-5xl desklow:mt-2 desklow:!text-3xl">
           {formatPrice(price)}
         </p>
         {isCustom ? (
           <button
             type="button"
             onClick={() => onSelectTable?.(table.pieces)}
-            className="add-button mt-4 desk:mt-6 desklow:mt-3"
+            className="add-button mt-2.5 desk:mt-6 desklow:mt-3"
           >
             <PlateIcon className="size-6" />
             Armar esta tabla
           </button>
         ) : (
           <AddToOrder
-            className="mt-4 desk:mt-6 desk:!self-start desklow:mt-3"
+            className="mt-2.5 desk:mt-6 desk:!self-start desklow:mt-3"
             item={{
               id: `table-daily-${table.pieces}`,
               name: `Tabla combinada · ${table.pieces} piezas`,

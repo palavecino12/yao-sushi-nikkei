@@ -26,7 +26,18 @@ type CustomTableBuilderProps = {
     assembly: Record<number, string>,
     filled: Record<number, string>, // índice de lugar -> imagen del roll
   ) => void;
-  onCancel: () => void;
+  onCancel: (
+    origin?: TableReturnOrigin,
+    filled?: Record<number, string>,
+    assembly?: Record<number, string>,
+  ) => void;
+};
+
+export type TableReturnOrigin = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 };
 
 const BOARD_WIDTH = "var(--board-w, min(86vw, 24rem, 44svh))";
@@ -58,6 +69,7 @@ export function CustomTableBuilder({
   // toques seguidos antes de que React vuelva a renderizar.
   const assemblyRef = useRef(assembly);
   const boardRef = useRef<HTMLDivElement>(null);
+  const cancelOriginRef = useRef<TableReturnOrigin | undefined>(undefined);
   const rollsRef = useRef<RollsPickerHandle>(null);
   const flightIdRef = useRef(0);
   // Etapa del cierre al sumar: girar la tabla, volar al carrito o terminar.
@@ -296,8 +308,18 @@ export function CustomTableBuilder({
 
   function handleCancel() {
     if (isClosing) return;
+    const rect = boardRef.current?.getBoundingClientRect();
+    const origin = rect
+      ? {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          width: rect.width,
+          height: rect.height,
+        }
+      : undefined;
+    cancelOriginRef.current = origin;
     if (reduceMotion) {
-      onCancel();
+      onCancel(origin, filledImages, assemblyRef.current);
       return;
     }
     setClosingAction("cancel");
@@ -380,12 +402,12 @@ export function CustomTableBuilder({
     if (closingAction !== "cancel") return;
 
     const timer = window.setTimeout(
-      () => onCancel(),
+      () => onCancel(cancelOriginRef.current, filledImages, assemblyRef.current),
       reduceMotion ? 0 : TABLE_TIMERS.cancelExitMs,
     );
 
     return () => window.clearTimeout(timer);
-  }, [closingAction, onCancel, reduceMotion]);
+  }, [closingAction, filledImages, onCancel, reduceMotion]);
 
   // Arranca la etapa de giro apenas se confirma con animación activa.
   useEffect(() => {

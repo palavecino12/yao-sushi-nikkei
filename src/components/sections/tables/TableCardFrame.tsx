@@ -24,6 +24,10 @@ type TableCardFrameProps = {
   returnFromHorizontal?: boolean;
   /** Id del producto para medir desde dónde arranca el vuelo al carrito. */
   productImageId?: string;
+  /** Identifica la tabla visible para animar el retorno fuera de los recortes. */
+  cardId?: number;
+  /** Oculta la tarjeta destino mientras llega la copia animada del armado. */
+  hiddenDuringReturn?: boolean;
   children: ReactNode;
 };
 
@@ -42,6 +46,8 @@ export function TableCardFrame({
   layoutId,
   returnFromHorizontal = false,
   productImageId,
+  cardId,
+  hiddenDuringReturn = false,
   children,
 }: TableCardFrameProps) {
   const reduceMotion = useReducedMotion();
@@ -173,10 +179,11 @@ export function TableCardFrame({
         style={{
           height: `${heightPercent * 100}%`,
           scale,
-          opacity,
+          opacity: hiddenDuringReturn ? 0 : opacity,
           rotate,
           transformOrigin: "center bottom",
         }}
+        data-table-card={cardId}
         // `will-change`: cada tabla es una capa propia. Sin esto, cada frame del
         // deslizamiento volvía a pintar la foto, la sombra y los contornos.
         className={`relative shrink-0 overflow-hidden rounded-xl shadow-xl shadow-black/40 will-change-transform ${shape}`}

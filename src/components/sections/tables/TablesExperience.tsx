@@ -8,18 +8,29 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { rollPhotos, rolls } from "@/data/rolls";
 import { combinedTableInfo, sushiTables } from "@/data/tables";
 import { usePreloadImages } from "@/lib/usePreloadImages";
-import { CustomTableBuilder } from "./CustomTableBuilder";
+import { CustomTableBuilder, type TableReturnOrigin } from "./CustomTableBuilder";
 import { PICKER_IMAGE_QUALITY, PICKER_IMAGE_SIZES } from "./RollsPicker";
-import { BOARD_IMAGE_SIZES } from "./TableBoard";
+import { BOARD_IMAGE_SIZES, TableBoard } from "./TableBoard";
 import { TABLE_PHOTO_QUALITY, TABLE_PHOTO_SIZES } from "./TableCard";
 import { TablesCarousel } from "./TablesCarousel";
 import { TABLE_MOTION, TABLE_TIMERS } from "./tableMotion";
 
 type Mode = "daily" | "custom";
 type Assembly = Record<number, string>; // índice de lugar -> nombre del roll
+type TableDraft = {
+  assembly: Assembly;
+  filled: Record<number, string>;
+};
 // "cancel": vuelve con el morph compartido (giro 90°→0° hasta su lugar);
 // "added": viajó al carrito y el carrusel reaparece con una entrada derecha y suave.
 type ReturnMode = "cancel" | "added";
+
+type TableReturnFlight = {
+  pieces: number;
+  origin: TableReturnOrigin;
+  target?: TableReturnOrigin;
+  filled: Record<number, string>;
+};
 
 const rollImages = Object.fromEntries(
   rolls.map((roll, index) => [roll.name, rollPhotos[index % rollPhotos.length]]),
@@ -63,6 +74,8 @@ export function TablesExperience() {
   const [openingPieces, setOpeningPieces] = useState<number | null>(null);
   const [returnPieces, setReturnPieces] = useState<number>(sushiTables[0].pieces);
   const [returnMode, setReturnMode] = useState<ReturnMode | null>(null);
+  const [cancelFlight, setCancelFlight] = useState<TableReturnFlight | null>(null);
+  const [tableDrafts, setTableDrafts] = useState<Record<number, TableDraft>>({});
   const isReturning = returnMode !== null;
   const rootRef = useRef<HTMLDivElement>(null);
   const isNear = usePreloadImages(rootRef, tableImages);
@@ -74,6 +87,35 @@ export function TablesExperience() {
       ? null
       : (sushiTables.find((table) => table.pieces === selectedPieces) ?? null);
   const activeMode = modeOptions.find((option) => option.value === mode) ?? modeOptions[0];
+
+  // El destino se mide después de montar el carrusel. La tabla que vuelve se
+  // dibuja en una capa fija para que ningún overflow de la pantalla la recorte.
+  useEffect(() => {
+    if (!cancelFlight || reduceMotion || cancelFlight.target) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const card = document.querySelector<HTMLElement>(
+        `[data-table-card="${cancelFlight.pieces}"]`,
+      );
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      setCancelFlight((current) =>
+        current && current.pieces === cancelFlight.pieces
+          ? {
+              ...current,
+              target: {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+                width: rect.width,
+                height: rect.height,
+              },
+            }
+          : current,
+      );
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [cancelFlight, reduceMotion]);
 
   // Primero salen las tablas vecinas y el encabezado; recién después se monta el armado.
   useEffect(() => {
@@ -148,13 +190,35 @@ export function TablesExperience() {
         },
       });
     }
-    // La tabla armada no se guarda: el carrusel vuelve con todas las tablas vacías.
+    setTableDrafts((current) => {
+      if (!(selectedPieces in current)) return current;
+      const next = { ...current };
+      delete next[selectedPieces];
+      return next;
+    });
     setReturnPieces(selectedPieces);
     setReturnMode("added");
     setSelectedPieces(null);
   }
 
-  function handleCancel() {
+  function handleCancel(
+    origin?: TableReturnOrigin,
+    filled: Record<number, string> = {},
+    assembly: Assembly = {},
+  ) {
+    if (selectedPieces !== null) {
+      setTableDrafts((current) => ({
+        ...current,
+        [selectedPieces]: { assembly, filled },
+      }));
+    }
+    if (selectedPieces !== null && origin && !reduceMotion) {
+      setCancelFlight({
+        pieces: selectedPieces,
+        origin,
+        filled,
+      });
+    }
     setReturnMode("cancel");
     setSelectedPieces(null);
   }
@@ -166,7 +230,7 @@ export function TablesExperience() {
           <CustomTableBuilder
             key={`build-${selectedTable.pieces}`}
             table={selectedTable}
-            initialAssembly={{}}
+            initialAssembly={tableDrafts[selectedTable.pieces]?.assembly ?? {}}
             rollImages={rollImages}
             onConfirm={handleConfirm}
             onCancel={handleCancel}
@@ -231,11 +295,70 @@ export function TablesExperience() {
               onSelectTable={mode === "custom" ? handleSelectTable : undefined}
               leavingPieces={openingPieces}
               returnMode={returnMode}
+              hiddenReturnPieces={cancelFlight?.pieces ?? null}
+              draftFilled={Object.fromEntries(
+                Object.entries(tableDrafts).map(([pieces, draft]) => [Number(pieces), draft.filled]),
+              )}
               imageLoading={isNear ? "eager" : "lazy"}
             />
           </motion.div>
         )}
       </div>
+      {cancelFlight?.target && !reduceMotion && (
+        <TableReturnOverlay
+          flight={cancelFlight as TableReturnFlight & { target: TableReturnOrigin }}
+          onComplete={() => setCancelFlight(null)}
+        />
+      )}
     </LayoutGroup>
+  );
+}
+
+function TableReturnOverlay({
+  flight,
+  onComplete,
+}: {
+  flight: TableReturnFlight & { target: TableReturnOrigin };
+  onComplete: () => void;
+}) {
+  const { origin, target } = flight;
+  const startWidth = origin.height;
+  const startHeight = origin.width;
+  const image = sushiTables.find((table) => table.pieces === flight.pieces)?.emptyImage;
+
+  if (!image) return null;
+
+  return (
+    <motion.div
+      initial={{
+        left: origin.x - startWidth / 2,
+        top: origin.y - startHeight / 2,
+        width: startWidth,
+        height: startHeight,
+        rotate: 90,
+      }}
+      animate={{
+        left: target.x - target.width / 2,
+        top: target.y - target.height / 2,
+        width: target.width,
+        height: target.height,
+        rotate: 0,
+      }}
+      transition={{
+        duration: TABLE_MOTION.cancelMorphS,
+        ease: TABLE_MOTION.ease,
+      }}
+      onAnimationComplete={onComplete}
+      aria-hidden="true"
+      className="pointer-events-none fixed z-[80] overflow-hidden rounded-xl shadow-xl shadow-black/40"
+      style={{ transformOrigin: "center center" }}
+    >
+      <TableBoard
+        pieces={flight.pieces}
+        image={image}
+        filled={flight.filled}
+        loading="eager"
+      />
+    </motion.div>
   );
 }

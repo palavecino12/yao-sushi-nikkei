@@ -22,6 +22,8 @@ type TableCardProps = {
   onActivate?: (pieces: number) => void;
   layoutId?: string;
   returnFromHorizontal?: boolean;
+  hiddenDuringReturn?: boolean;
+  filled?: Record<number, string>;
   loading: "eager" | "lazy";
 };
 
@@ -40,6 +42,8 @@ export const TableCard = memo(function TableCard({
   onActivate,
   layoutId,
   returnFromHorizontal,
+  hiddenDuringReturn,
+  filled,
   loading,
 }: TableCardProps) {
   const isCustom = variant === "custom";
@@ -58,7 +62,9 @@ export const TableCard = memo(function TableCard({
       layoutId={layoutId}
       returnFromHorizontal={returnFromHorizontal}
       productImageId={!isCustom && isActive ? `table-daily-${table.pieces}` : undefined}
-    >
+      cardId={table.pieces}
+      hiddenDuringReturn={hiddenDuringReturn}
+      >
       {/* La foto va primero: el vuelo al carrito toma el primer <img> de la tarjeta. */}
       <Layer isVisible={!isCustom}>
         {/* Las fotos tienen mucho margen: la caja recorta a la forma de la tabla. */}
@@ -75,7 +81,12 @@ export const TableCard = memo(function TableCard({
         />
       </Layer>
       <Layer isVisible={isCustom}>
-        <TableBoard pieces={table.pieces} image={table.emptyImage} loading={loading} />
+        <TableBoard
+          pieces={table.pieces}
+          image={table.emptyImage}
+          filled={filled}
+          loading={loading}
+        />
       </Layer>
     </TableCardFrame>
   );

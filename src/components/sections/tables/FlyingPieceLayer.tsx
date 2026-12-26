@@ -89,14 +89,18 @@ export function FlyingPieceLayer({
  * pantalla, así sale de la caché y la pieza se ve desde el primer frame.
  * Con `next/image` se pedía otra variante y llegaba cuando el vuelo ya terminaba.
  */
-function PieceImage({ src }: { src: string }) {
+function PieceImage({ src, shadowScale = 1 }: { src: string; shadowScale?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt=""
       draggable={false}
-      className="absolute inset-0 size-full object-contain drop-shadow-[0_10px_8px_rgba(18,13,12,0.22)]"
+      className="absolute inset-0 size-full object-contain"
+      // La sombra acompaña el tamaño de la caja: 10/8 px en la caja base.
+      style={{
+        filter: `drop-shadow(0 ${10 * shadowScale}px ${8 * shadowScale}px rgb(18 13 12 / 0.22))`,
+      }}
     />
   );
 }
@@ -196,25 +200,29 @@ function RisingPieceView({
   piece: RisingPiece;
   onComplete: () => void;
 }) {
-  const fromX = piece.from.x - PIECE_BOX / 2;
-  const fromY = piece.from.y - PIECE_BOX / 2;
-  const toX = piece.to.x - PIECE_BOX / 2;
-  const toY = piece.to.y - PIECE_BOX / 2;
+  // Cada pieza se dibuja a su tamaño real en pantalla y no en `PIECE_BOX`: al vaciar
+  // una tabla de 100 son 100 capas a la vez, y con la caja grande agotaban la memoria
+  // de video en Android.
+  const box = piece.from.size;
+  const fromX = piece.from.x - box / 2;
+  const fromY = piece.from.y - box / 2;
+  const toX = piece.to.x - box / 2;
+  const toY = piece.to.y - box / 2;
 
   const style = {
-    width: PIECE_BOX,
-    height: PIECE_BOX,
+    width: box,
+    height: box,
     transformOrigin: "center center",
     animationDuration: `${piece.duration}s`,
     animationDelay: `${piece.delay}s`,
     "--rise-from-x": `${fromX}px`,
     "--rise-from-y": `${fromY}px`,
     "--rise-from-rotate": `${piece.from.rotation}deg`,
-    "--rise-from-scale": `${piece.from.size / PIECE_BOX}`,
+    "--rise-from-scale": "1",
     "--rise-to-x": `${toX}px`,
     "--rise-to-y": `${toY}px`,
     "--rise-to-rotate": `${piece.to.rotation}deg`,
-    "--rise-to-scale": `${piece.to.size / PIECE_BOX}`,
+    "--rise-to-scale": `${piece.to.size / box}`,
   } as CSSProperties;
 
   return (
@@ -222,9 +230,10 @@ function RisingPieceView({
       aria-hidden="true"
       style={style}
       onAnimationEnd={() => onComplete()}
-      className="piece-rise pointer-events-none fixed left-0 top-0 z-[100] will-change-transform"
+      // Sin `will-change`: la animación CSS ya la compone en la placa de video.
+      className="piece-rise pointer-events-none fixed left-0 top-0 z-[100]"
     >
-      <PieceImage src={piece.image} />
+      <PieceImage src={piece.image} shadowScale={box / PIECE_BOX} />
     </div>
   );
 }

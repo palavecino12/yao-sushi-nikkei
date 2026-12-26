@@ -92,13 +92,13 @@ export function StarterPlate({
     >
       <motion.div
         style={{ scale, rotate: counterRotation }}
-        className="relative size-full"
+        className="moving-layer relative size-full"
       >
         {/* Halo cálido: da luz al plato activo y lo separa de la mesa. */}
         <motion.div
           aria-hidden
           style={{ opacity: glowOpacity, scale: glowScale }}
-          className="absolute inset-[-8%] rounded-full bg-[radial-gradient(circle,rgba(255,244,228,0.55)_0%,rgba(244,223,224,0.32)_42%,rgba(244,223,224,0)_70%)]"
+          className="absolute inset-[-8%] moving-layer rounded-full bg-[radial-gradient(circle,rgba(255,244,228,0.55)_0%,rgba(244,223,224,0.32)_42%,rgba(244,223,224,0)_70%)]"
         />
         {/* Sombra del plato en capas: contacto corta + ambiente amplia. */}
         <div

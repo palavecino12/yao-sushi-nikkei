@@ -246,6 +246,11 @@ Reglas de esta etapa:
   gesto que debía pasar de pantalla. No restringir `touch-action` (bloquea el zoom).
 - Una pantalla con `.screen-scroll` / `.screen-section` no debe sobrar por unos pocos píxeles:
   ese sobrante también se come el primer gesto. Ajustar el aire antes que dejar scroll interno.
+- Lo que gira o escala al deslizar un carrusel lleva la clase `moving-layer` y su contenedor
+  usa `lib/useMovingLayers`: tiene capa propia solo mientras se mueve (sin eso Android repinta
+  las fotos en cada cuadro; con la capa fija se ven algo suavizadas en reposo).
+- Cuando hay muchos elementos animados a la vez (vaciar una tabla de 100), dibujarlos a su
+  tamaño en pantalla y no sumar `will-change`: cada uno es una capa y la memoria se dispara.
 - Las animaciones de vuelo reutilizan el archivo ya cargado (`currentSrc`) en un `<img>`;
   pedir otra variante con `next/image` hace que la imagen llegue tarde.
 - No usar `scroll-behavior: smooth` de forma global ni `background-attachment: fixed` en la

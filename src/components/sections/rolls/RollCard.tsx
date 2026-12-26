@@ -82,7 +82,7 @@ export function RollCard({
           rotate,
           transformOrigin: "center bottom",
         }}
-        className="relative aspect-square w-full shrink-0"
+        className="relative aspect-square w-full shrink-0 moving-layer"
       >
         {/* Sombra de contacto debajo del roll, suave y sin recortar la imagen. */}
         <div

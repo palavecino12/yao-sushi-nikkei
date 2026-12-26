@@ -171,6 +171,11 @@ body {
     }
   }
 
+  /* Capa propia solo mientras el carrusel se mueve (ver `lib/useMovingLayers`). */
+  [data-moving] .moving-layer {
+    will-change: transform, opacity;
+  }
+
   /* Letras blancas con borde grueso, como los títulos del menú. */
   .title-sticker {
     position: relative;

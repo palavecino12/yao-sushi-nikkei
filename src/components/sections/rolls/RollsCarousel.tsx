@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { rollPhotos, type Roll } from "@/data/rolls";
+import { useMovingLayers } from "@/lib/useMovingLayers";
 import { RollCard } from "./RollCard";
 
 type RollsCarouselProps = {
@@ -38,6 +39,8 @@ export function RollsCarousel({
   // El gesto táctil ya tiene interpolación nativa. Seguir un spring agregaba
   // retraso visual y hacía que las tarjetas terminaran después del snap.
   const cardScrollX = scrollX;
+  const rootRef = useRef<HTMLDivElement>(null);
+  useMovingLayers(rootRef, scrollX);
 
   // Las posiciones de snap se miden para centrar la primera y la última aunque
   // el ancho visible cambie, y la animación usa un índice fraccional continuo.
@@ -157,7 +160,7 @@ export function RollsCarousel({
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div ref={rootRef} className="relative h-full w-full">
       <div
         ref={scrollerRef}
         role="region"

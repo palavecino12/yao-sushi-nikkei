@@ -30,6 +30,7 @@ import { AddToOrder } from "@/components/order/AddToOrder";
 import type { Starter } from "@/data/starters";
 import { formatPrice } from "@/lib/formatPrice";
 import { DESK_QUERY, useIsDesk } from "@/lib/useIsDesk";
+import { useMovingLayers } from "@/lib/useMovingLayers";
 import { StarterPlate } from "./StarterPlate";
 import { TurntableTable } from "./TurntableTable";
 import {
@@ -106,6 +107,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
   const stepPx = useMotionValue(1);
 
   const { scrollX } = useScroll({ container: scrollerRef, axis: "x" });
+  useMovingLayers(containerRef, scrollX);
 
   // Progreso continuo, sin tope: cada 5 pasos la mesa gira 360° y la escena
   // vuelve exactamente a la misma posición, lo que hace invisible el loop.
@@ -601,7 +603,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
             top: geometry.tableCenterY - geometry.tableRadius,
             rotate: rotation,
           }}
-          className="pointer-events-none absolute z-10"
+          className="pointer-events-none absolute moving-layer z-10"
         >
           <TurntableTable size={geometry.tableSize} />
 

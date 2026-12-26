@@ -21,6 +21,7 @@ import {
 } from "react";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { rollPhotos, rolls, type Roll } from "@/data/rolls";
+import { useMovingLayers } from "@/lib/useMovingLayers";
 import { TABLE_MOTION } from "./tableMotion";
 
 const rollCards = rolls.map((roll, index) => ({
@@ -92,6 +93,7 @@ export function RollsPicker({
   );
   const layoutVersion = useMotionValue(0);
   const { scrollX } = useScroll({ container: scrollerRef });
+  useMovingLayers(scrollerRef, scrollX);
   // Medimos las posiciones de snap para centrar la primera y la última tarjeta,
   // y animamos con un índice fraccional continuo igual que el carrusel de rolls.
   const progress = useTransform(() => {
@@ -405,7 +407,7 @@ function RollPickerCard({
               opacity: rollOpacity,
               transformOrigin: "center bottom",
             }}
-            className="pointer-events-none absolute inset-0 z-10"
+            className="moving-layer pointer-events-none absolute inset-0 z-10"
           >
             {/* Sombra de contacto debajo del roll, suave y sin recortar la imagen. */}
             <div

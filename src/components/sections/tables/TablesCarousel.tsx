@@ -22,7 +22,7 @@ import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
 import { TableCard } from "./TableCard";
 import { TABLE_MOTION } from "./tableMotion";
-import { useSwipeSteps } from "./useSwipeSteps";
+import { isAndroid, useSwipeSteps } from "./useSwipeSteps";
 
 type TablesCarouselProps = {
   tables: SushiTable[];
@@ -219,19 +219,25 @@ export function TablesCarousel({
 
   const swipe = useSwipeSteps(scrollerRef, positionsRef, reduceMotion, syncActive);
   const cancelSwipe = swipe.cancel;
+  const settleSwipe = swipe.settle;
 
   // Referencia estable para que `memo` evite renderizar las tablas que no cambian.
   const goTo = useCallback(
     (index: number) => {
       if (lockHorizontal) return;
       const target = Math.min(tables.length - 1, Math.max(0, index));
+      // Al tocar una tabla vecina, Android viaja al mismo ritmo que al deslizar.
+      if (isAndroid()) {
+        settleSwipe(target);
+        return;
+      }
       cancelSwipe();
       scrollerRef.current?.scrollTo({
         left: positionsRef.current[target] ?? 0,
         behavior: reduceMotion ? "instant" : "smooth",
       });
     },
-    [cancelSwipe, lockHorizontal, reduceMotion, tables.length],
+    [cancelSwipe, lockHorizontal, reduceMotion, settleSwipe, tables.length],
   );
 
   function handleKeyDown(event: React.KeyboardEvent) {

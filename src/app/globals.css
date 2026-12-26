@@ -27,34 +27,40 @@
 }
 
 /*
- * Papel del menú, dibujado con código (sin imagen): un SVG con tres capas de ruido
- * (vetas largas y suaves, manchitas finas y grano) sobre blanco. Se repite cada 600px.
- * Para cambiarlo: más fuerte o más suave = subir o bajar el primer número de cada `values`
- * de las `feColorMatrix`; otro tamaño de veta = `baseFrequency`.
- * Vive en una variable para usarlo igual en el fondo de la página y en el header.
+ * Papel del menú: un mosaico sin cortes en `public/images/backgrounds/papel.webp`, sobre
+ * blanco. Para que las vetas se vean más grandes o más chicas, cambiar `--paper-size`.
+ * Vive en variables para usarlo igual en el fondo de la página y en el header.
  */
 :root {
-  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.02' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4 0 0 0 0 0.4 0 0 0 0 0.4 0.16 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.26 0.32' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4 0 0 0 0 0.4 0 0 0 0 0.4 0.26 0 0 0 -0.108'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f1%29'/%3E%3Cfilter id='f2' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4 0 0 0 0 0.4 0 0 0 0 0.4 0.14 0 0 0 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f2%29'/%3E%3C/svg%3E");
+  --paper-texture: url("/images/backgrounds/papel.webp");
+  --paper-size: 400px auto;
+  /* Velo blanco sobre la textura: más alto = marcas más sutiles. */
+  --paper-veil: 50%;
   /* Ola del header como máscara: deja ver el papel solo dentro de la curva. */
   --wave-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V28C1320 60 1200 60 1080 34S840 6 720 32 480 62 360 36 120 4 0 32Z'/%3E%3C/svg%3E");
 }
 
-/* `fixed` ancla el papel a la ventana: el del header y el de la página coinciden al scrollear. */
+/*
+ * El papel vive acá para que el fondo de la página, el header claro, la ola y el carrito
+ * compartan exactamente la misma textura atenuada.
+ */
 .paper-bg,
+.paper-wave,
 body {
   background-color: #fff;
-  background-image: var(--paper-texture);
-  background-size: 600px 600px;
+  background-image:
+    linear-gradient(
+      rgb(255 255 255 / var(--paper-veil)),
+      rgb(255 255 255 / var(--paper-veil))
+    ),
+    var(--paper-texture);
+  background-size: auto, var(--paper-size);
   /* `fixed` obliga al navegador móvil a recomponer la textura durante cada gesto. */
   background-attachment: scroll;
 }
 
 /* Ola con papel: se usa debajo del header cuando es claro. */
 .paper-wave {
-  background-color: #fff;
-  background-image: var(--paper-texture);
-  background-size: 600px 600px;
-  background-attachment: scroll;
   -webkit-mask: var(--wave-mask) center / 100% 100% no-repeat;
   mask: var(--wave-mask) center / 100% 100% no-repeat;
 }

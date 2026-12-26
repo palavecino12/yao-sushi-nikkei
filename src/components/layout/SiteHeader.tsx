@@ -75,6 +75,7 @@ function Brand({ surface }: { surface: HeaderSurface }) {
   return (
     <Link
       href="/"
+      data-scroll-top
       aria-label="YAO Sushi Nikkei — Ir al inicio"
       className={`flex items-center gap-2.5 py-2 motion-safe:transition-colors ${
         surface === "claro" ? "text-bordo" : "text-white"
@@ -125,7 +126,7 @@ export function SiteHeader() {
                 <DesktopNav surface={headerStyle.surface} activeId={activeId} />
                 {/* Siempre visible (también en celular): es la forma de llegar a las sucursales. */}
                 <Link href="/sucursales" className="sticker-button">
-                  <PinIcon className="h-6 w-5 text-sol max-[23rem]:hidden" />
+                  <PinIcon className="h-6 w-5 text-sol max-[20rem]:hidden" />
                   Sucursales
                 </Link>
               </>

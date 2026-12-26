@@ -33,9 +33,9 @@ export function Contact() {
             <Link href="/sucursales" className="button-solid">
               Elegí tu sucursal
             </Link>
-            <Link href="#tablas" className="button-outline">
-              Seguir mirando la carta
-            </Link>
+            <a href="#menu" className="button-outline">
+              Ir al inicio del menú
+            </a>
             {site.instagramUrl && (
               <a
                 href={site.instagramUrl}

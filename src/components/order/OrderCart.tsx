@@ -210,7 +210,7 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
             <p className="font-display text-2xl text-bordo desk:text-4xl">Tu bolsa está vacía</p>
             <p className="text-sm">Elegí una entrada o una tabla para empezar.</p>
             <button type="button" onClick={onClose} className="add-button">
-              Mirar la carta
+              Mirar el menú
             </button>
           </div>
         ) : (

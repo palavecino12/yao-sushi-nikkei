@@ -1,3 +1,4 @@
+import { animate } from "motion";
 import {
   useCallback,
   useEffect,
@@ -28,7 +29,7 @@ const SETTLE_HOLD_MAX = 1100;
  * dura el viaje corta esa inercia; `scrollTo` sigue funcionando. En iPhone no hace falta.
  */
 function stopMomentum(scroller: HTMLElement) {
-  if (/Android/i.test(navigator.userAgent)) scroller.style.overflowX = "hidden";
+  if (isAndroid()) scroller.style.overflowX = "hidden";
 }
 
 type VerticalScroll = {
@@ -59,7 +60,20 @@ type Settle = {
   holdStart: number;
   lastDrift: number;
   onScrollEnd: () => void;
+  /** Viaje animado a mano (solo Android). */
+  travel?: { stop: () => void };
 };
+
+/**
+ * Viaje de una tabla a otra en Android. El scroll suave nativo de Chrome dura mucho menos
+ * que el de iPhone y casi no se veía el movimiento, así que ahí lo animamos nosotros.
+ * Para hacerlo más lento o más rápido, cambiar `duration` (segundos).
+ */
+const ANDROID_TRAVEL = { duration: 0.55, ease: [0.25, 0.6, 0.3, 1] as const };
+
+export function isAndroid() {
+  return /Android/i.test(navigator.userAgent);
+}
 
 /** Scrolls verticales de los ancestros, para distinguir un swipe vertical de uno horizontal. */
 function measureVerticalScrolls(start: HTMLElement): VerticalScroll[] {
@@ -139,6 +153,7 @@ export function useSwipeSteps(
   }, [onSettle]);
 
   const detachSettle = useCallback((settle: Settle) => {
+    settle.travel?.stop();
     window.clearTimeout(settle.timer);
     if (settle.raf) cancelAnimationFrame(settle.raf);
     settle.scroller.removeEventListener("scrollend", settle.onScrollEnd);
@@ -226,15 +241,18 @@ export function useSwipeSteps(
 
   useEffect(() => cancel, [cancel]);
 
-  function nearest(x: number) {
-    return positionsRef.current.reduce(
-      (best, position, i, all) =>
-        Math.abs(x - position) < Math.abs(x - all[best]) ? i : best,
-      0,
-    );
-  }
+  const nearest = useCallback(
+    (x: number) =>
+      positionsRef.current.reduce(
+        (best, position, i, all) =>
+          Math.abs(x - position) < Math.abs(x - all[best]) ? i : best,
+        0,
+      ),
+    [positionsRef],
+  );
 
-  function settle(index: number) {
+  /** Lleva el carrusel hasta la tabla `index`. */
+  const settle = useCallback((index: number) => {
     const scroller = scrollerRef.current;
     const positions = positionsRef.current;
     if (!scroller || positions.length === 0) return;
@@ -261,7 +279,6 @@ export function useSwipeSteps(
     // del arrastre y después se pide el scroll suave hasta la tabla elegida.
     stopMomentum(scroller);
     scroller.scrollTo({ left: from, behavior: "instant" });
-    scroller.scrollTo({ left: to, behavior: "smooth" });
 
     const settle: Settle = {
       index: target,
@@ -275,6 +292,19 @@ export function useSwipeSteps(
       onScrollEnd: () => holdSettle(settle),
     };
     settleRef.current = settle;
+
+    if (isAndroid()) {
+      settle.travel = animate(from, to, {
+        ...ANDROID_TRAVEL,
+        onUpdate: (left) => {
+          scroller.scrollLeft = left;
+        },
+        onComplete: () => holdSettle(settle),
+      });
+      return;
+    }
+
+    scroller.scrollTo({ left: to, behavior: "smooth" });
     settle.timer = window.setTimeout(
       () => holdSettle(settle),
       SETTLE_FALLBACK,
@@ -288,7 +318,7 @@ export function useSwipeSteps(
         passive: true,
       });
     });
-  }
+  }, [clearSettle, holdSettle, positionsRef, reduceMotion, scrollerRef]);
 
   function onTouchStart(event: TouchEvent<HTMLDivElement>) {
     const scroller = event.currentTarget;
@@ -379,6 +409,7 @@ export function useSwipeSteps(
 
   return {
     cancel,
+    settle,
     handlers: {
       onTouchStart,
       onTouchMove,

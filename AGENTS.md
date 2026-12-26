@@ -316,7 +316,8 @@ componentes.
   con `scrollend` más un respaldo de 700 ms. No volver a escribir `scrollLeft` cuadro por
   cuadro ni a usar un spring sobre el scroll: el dedo, el snap y la escena se desincronizan.
   En Android, además, pone `overflow-x: hidden` mientras dura el viaje para cortar la inercia
-  del dedo (si no, la tabla tiembla al centrarse).
+  del dedo (si no, la tabla tiembla al centrarse). El viaje en Android lo anima
+  `ANDROID_TRAVEL` con duración propia, porque el scroll suave de Chrome es muy corto.
 - Un gesto vertical scrollea la página y no toca el carrusel. Dos gestos cortos seguidos
   avanzan dos tablas; tocar durante un viaje completa el salto en curso y arranca desde esa
   tabla. El gesto de una sola tabla, el tope en las puntas y el bloqueo de `touch-pan-y` solo

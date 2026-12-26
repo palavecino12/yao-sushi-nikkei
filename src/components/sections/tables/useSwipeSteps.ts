@@ -21,6 +21,16 @@ const SETTLE_QUIET = 120;
 /** Tope de seguridad para el anclaje contra inercia residual. */
 const SETTLE_HOLD_MAX = 1100;
 
+/**
+ * En Android la inercia del dedo sigue viva después de soltar y empuja contra el viaje
+ * suave: el anclaje la corregía cuadro por cuadro y la tabla "temblaba" al centrarse
+ * (salvo en las puntas, donde el borde la frena). Sacar el scroll horizontal mientras
+ * dura el viaje corta esa inercia; `scrollTo` sigue funcionando. En iPhone no hace falta.
+ */
+function stopMomentum(scroller: HTMLElement) {
+  if (/Android/i.test(navigator.userAgent)) scroller.style.overflowX = "hidden";
+}
+
 type VerticalScroll = {
   element: Element;
   top: number;
@@ -139,6 +149,7 @@ export function useSwipeSteps(
     if (!settle) return null;
     settleRef.current = null;
     detachSettle(settle);
+    settle.scroller.style.overflowX = "";
     return settle;
   }, [detachSettle]);
 
@@ -248,6 +259,7 @@ export function useSwipeSteps(
 
     // Un solo viaje manejado por el navegador: primero se frena la inercia
     // del arrastre y después se pide el scroll suave hasta la tabla elegida.
+    stopMomentum(scroller);
     scroller.scrollTo({ left: from, behavior: "instant" });
     scroller.scrollTo({ left: to, behavior: "smooth" });
 

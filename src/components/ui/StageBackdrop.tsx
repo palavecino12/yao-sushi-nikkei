@@ -36,8 +36,6 @@ export function StageBackdrop({ tone = "dark" }: StageBackdropProps) {
       <div className="absolute inset-x-0 bottom-0 h-[55%] bg-[linear-gradient(to_top,rgba(87,0,6,0.6)_0%,rgba(87,0,6,0.22)_45%,rgba(87,0,6,0)_100%)]" />
       {/* Viñeta. */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_38%,rgba(18,13,12,0.4)_100%)]" />
-      {/* Grano de impresión. */}
-      <div className="grain-dark absolute inset-0" />
     </div>
   );
 }

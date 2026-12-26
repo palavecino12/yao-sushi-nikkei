@@ -44,11 +44,11 @@ export function RollCard({
   // al centro crecen, se opacan y se enderezan de forma progresiva.
   const depth = reduceMotion ? 0 : 1;
   const scale = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
-    1 - 0.18 * depth,
-    1 - 0.07 * depth,
+    1 - 0.32 * depth,
+    1 - 0.14 * depth,
     1,
-    1 - 0.07 * depth,
-    1 - 0.18 * depth,
+    1 - 0.14 * depth,
+    1 - 0.32 * depth,
   ]);
   const opacity = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [0.6, 0.82, 1, 0.82, 0.6]);
 

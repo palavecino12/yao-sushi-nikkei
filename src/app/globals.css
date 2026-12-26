@@ -37,13 +37,6 @@
   --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.02' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4 0 0 0 0 0.4 0 0 0 0 0.4 0.16 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.26 0.32' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4 0 0 0 0 0.4 0 0 0 0 0.4 0.26 0 0 0 -0.108'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f1%29'/%3E%3Cfilter id='f2' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4 0 0 0 0 0.4 0 0 0 0 0.4 0.14 0 0 0 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f2%29'/%3E%3C/svg%3E");
   /* Ola del header como máscara: deja ver el papel solo dentro de la curva. */
   --wave-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V28C1320 60 1200 60 1080 34S840 6 720 32 480 62 360 36 120 4 0 32Z'/%3E%3C/svg%3E");
-  /*
-   * Grano de impresión para fondos oscuros (por ejemplo el bordó de Yao Poke).
-   * Es ruido fractal en escala de grises: con `overlay` a baja opacidad rompe el
-   * color plano sin cambiar el tono. Para que se note más o menos, mover la
-   * `opacity` de `.grain-dark` en `@layer components`.
-   */
-  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* `fixed` ancla el papel a la ventana: el del header y el de la página coinciden al scrollear. */
@@ -322,18 +315,6 @@ body {
       rgb(0 0 0 / 0.14) 0 1px,
       transparent 1px 3px
     );
-  }
-
-  /* Capa de grano sutil para fondos oscuros: se aplica a un contenedor posicionado. */
-  .grain-dark::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: var(--grain-dark);
-    background-size: 240px 240px;
-    opacity: 0.12;
-    mix-blend-mode: overlay;
   }
 
   /* Botones "pastilla" con ícono, como el "reserva ahora" de las historias. */

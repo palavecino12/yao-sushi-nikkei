@@ -1,5 +1,3 @@
-import type { Branch } from "@/data/branches";
-
 /** Datos para dibujar la tabla armada en la miniatura del carrito. */
 export type OrderTable = {
   pieces: number;
@@ -25,20 +23,19 @@ export function orderTotal(items: OrderItem[]) {
   return items.reduce((total, item) => total + item.price * item.quantity, 0);
 }
 
-export function orderMessage(branch: Branch, items: OrderItem[]) {
-  const lines = items.map((item) => {
-    const detail = item.detail ? ` (${item.detail})` : "";
-    return `- ${item.quantity} x ${item.name}${detail}: $${(
+export function orderMessage(items: OrderItem[]) {
+  const lines = items.flatMap((item) => {
+    const line = `- ${item.quantity} ${item.name}: $${(
       item.price * item.quantity
     ).toLocaleString("es-AR")}`;
+    return item.detail ? [line, `  Piezas: ${item.detail}`] : [line];
   });
 
   return [
-    "¡Hola YAO! Quiero hacer este pedido:",
+    "¡Hola YAO! Quiero hacer un pedido:",
     "",
     ...lines,
     "",
     `Total: $${orderTotal(items).toLocaleString("es-AR")}`,
-    `Sucursal: ${branch.name}`,
   ].join("\n");
 }

@@ -168,20 +168,20 @@ export function TablesExperience() {
     if (selectedPieces === null) return;
     const table = sushiTables.find((item) => item.pieces === selectedPieces);
     if (table) {
-      // Agrupamos por roll: "6 x Salmón" se lee mucho mejor que repetir el nombre seis veces.
+      // Agrupamos por pieza: "6 de Salmón" se lee mucho mejor que repetir el nombre seis veces.
       const counts: Record<string, number> = {};
       for (const rollName of Object.values(assembly)) {
         counts[rollName] = (counts[rollName] ?? 0) + 1;
       }
       const detail = Object.entries(counts)
         .sort(([first], [second]) => first.localeCompare(second, "es"))
-        .map(([rollName, amount]) => `${amount} x ${rollName}`)
+        .map(([rollName, amount]) => `${amount} de ${rollName}`)
         .join(", ");
 
       // `filled` guarda la foto de cada lugar para dibujar la tabla llena en el carrito.
       addItem({
         id: `table-custom-${table.pieces}-${detail}`,
-        name: `Tabla para armar · ${table.pieces} piezas`,
+        name: `Tabla para armar de ${table.pieces} piezas`,
         price: table.customPrice,
         image: table.emptyImage,
         detail,

@@ -423,7 +423,7 @@ function TableInfo({
             className="mt-2.5 desk:mt-6 desk:!self-start desklow:mt-3"
             item={{
               id: `table-daily-${table.pieces}`,
-              name: `Tabla combinada · ${table.pieces} piezas`,
+              name: `Tabla combinada de ${table.pieces} piezas`,
               price: table.dailyPrice,
               image: table.image,
             }}

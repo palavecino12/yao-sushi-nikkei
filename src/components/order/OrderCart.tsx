@@ -5,8 +5,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { TakeawayBagIcon } from "@/components/ui/Icons";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { ChevronDownIcon, PinIcon, TakeawayBagIcon, TrashIcon } from "@/components/ui/Icons";
 import { TableBoard } from "@/components/sections/tables/TableBoard";
 import { Wave } from "@/components/ui/Wave";
 import { formatPrice } from "@/lib/formatPrice";
@@ -204,77 +204,108 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
         </div>
         <Wave className="shrink-0 text-bordo" />
 
-        {items.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 px-6 pb-8 pt-4 text-center desk:flex-1 desk:justify-center desk:gap-6">
-            <TakeawayBagIcon className="size-20 desk:size-40" />
-            <p className="font-display text-2xl text-bordo desk:text-4xl">Tu bolsa está vacía</p>
-            <p className="text-sm">Elegí una entrada o una tabla para empezar.</p>
-            <button type="button" onClick={onClose} className="add-button">
-              Mirar el menú
-            </button>
-          </div>
-        ) : (
-          <>
-            <ul className="min-h-24 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-3 pt-1 desk:space-y-4 desk:px-8 desk:pb-6 desk:pt-3">
-              {items.map((item) => (
-                <OrderLine key={`${item.id}-${item.detail ?? ""}`} item={item} />
-              ))}
-            </ul>
+        <AnimatePresence mode="wait" initial={false}>
+          {items.length === 0 ? (
+            <motion.div
+              key="vacia"
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.12 : 0.2, ease: "easeOut" }}
+              className="flex flex-col items-center gap-4 px-6 pb-8 pt-4 text-center desk:flex-1 desk:justify-center desk:gap-6"
+            >
+              <TakeawayBagIcon className="size-20 desk:size-40" />
+              <p className="font-display text-2xl text-bordo desk:text-4xl">Tu bolsa está vacía</p>
+              <p className="text-sm">Elegí una entrada o una tabla para empezar.</p>
+              <button type="button" onClick={onClose} className="add-button">
+                Mirar el menú
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="pedido"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0, transition: { duration: 0.12 } }
+                  : {
+                      opacity: 0,
+                      y: 8,
+                      transition: { duration: 0.18, ease: "easeOut" },
+                    }
+              }
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <ul className="min-h-24 flex-1 overflow-y-auto overscroll-contain px-4 pb-3 pt-1 desk:px-8 desk:pb-6 desk:pt-3">
+                <AnimatePresence initial={false}>
+                  {items.map((item) => (
+                    <OrderLine key={`${item.id}-${item.detail ?? ""}`} item={item} />
+                  ))}
+                </AnimatePresence>
+              </ul>
 
-            <div className="shrink-0 border-t-2 border-ink bg-white px-4 py-3 desk:px-8 desk:py-4">
-              {branch ? (
-                <div className="flex items-center justify-between gap-3">
-                  <p className="min-w-0">
-                    <span className="block text-xs font-bold text-bordo">
-                      Pedís en
-                    </span>
-                    <span className="block truncate font-display text-xl leading-tight text-bordo">
-                      {branch.name}
-                    </span>
-                  </p>
-                  <Link
-                    href="/sucursales"
-                    onClick={startBranchPick}
-                    className="shrink-0 rounded-full border-2 border-bordo bg-white px-3 py-1.5 text-xs font-bold text-bordo shadow-[2px_2px_0_0_var(--color-ink)] active:translate-y-0.5"
-                  >
-                    Cambiar
-                  </Link>
-                </div>
-              ) : (
-                <Link
-                  href="/sucursales"
-                  onClick={startBranchPick}
-                  className="flex min-h-11 w-full items-center justify-center rounded-full border-2 border-bordo bg-white px-4 text-center text-sm font-bold text-bordo shadow-[2px_2px_0_0_var(--color-ink)] active:translate-y-0.5"
-                >
-                  Elegir sucursal para continuar
-                </Link>
-              )}
-            </div>
-
-            <div className="shrink-0 border-t-2 border-ink bg-blush px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 desk:px-8 desk:pb-6 desk:pt-5">
-              <p className="mb-2 hidden justify-between text-sm font-medium desk:flex">
-                <span>Productos</span>
-                <span className="tabular-nums">{count}</span>
-              </p>
-              <div className="flex items-baseline justify-between font-display text-2xl text-bordo desk:border-t-4 desk:border-dotted desk:border-bordo/40 desk:pt-3 desk:text-3xl">
-                <span>Total</span>
-                <span className="tabular-nums desk:text-5xl">{formatPrice(total)}</span>
+              <div className="shrink-0 border-t-2 border-ink bg-white px-4 py-3 desk:px-8 desk:py-4">
+                {branch ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="min-w-0">
+                      <span className="block text-xs font-bold text-bordo">
+                        Pedís en
+                      </span>
+                      <span className="block truncate font-display text-xl leading-tight text-bordo">
+                        {branch.name}
+                      </span>
+                    </p>
+                    <Link
+                      href="/sucursales"
+                      onClick={startBranchPick}
+                      className="shrink-0 rounded-full border-2 border-bordo bg-white px-3 py-1.5 text-xs font-bold text-bordo shadow-[2px_2px_0_0_var(--color-ink)] active:translate-y-0.5"
+                    >
+                      Cambiar
+                    </Link>
+                  </div>
+                ) : (
+                  <div>
+                    <Link
+                      href="/sucursales"
+                      onClick={startBranchPick}
+                      className="add-button w-full !min-h-12 !gap-2 !border-ink !bg-bordo !px-4 !text-xl !shadow-[4px_4px_0_0_var(--color-ink)] desk:!min-h-14 desk:!text-2xl"
+                    >
+                      <PinIcon className="size-5 shrink-0 text-sol desk:size-6" />
+                      Elegir sucursal para continuar
+                    </Link>
+                    <p className="mt-2 text-center text-xs font-medium text-ink/60">
+                      Sin sucursal no podemos enviar tu pedido.
+                    </p>
+                  </div>
+                )}
               </div>
 
-              {branch && (
-                <a
-                  href={whatsappUrl(branch.whatsapp, orderMessage(branch, items))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={clearItems}
-                  className="add-button mt-2 w-full desk:mt-4 desk:!min-h-14 desk:!text-2xl"
-                >
-                  Aceptar y enviar por WhatsApp
-                </a>
-              )}
-            </div>
-          </>
-        )}
+              <div className="shrink-0 border-t-2 border-ink bg-blush px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 desk:px-8 desk:pb-6 desk:pt-5">
+                <p className="mb-2 hidden justify-between text-sm font-medium desk:flex">
+                  <span>Productos</span>
+                  <span className="tabular-nums">{count}</span>
+                </p>
+                <div className="flex items-baseline justify-between font-display text-2xl text-bordo desk:border-t-4 desk:border-dotted desk:border-bordo/40 desk:pt-3 desk:text-3xl">
+                  <span>Total</span>
+                  <span className="tabular-nums desk:text-5xl">{formatPrice(total)}</span>
+                </div>
+
+                {branch && (
+                  <a
+                    href={whatsappUrl(branch.whatsapp, orderMessage(items))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={clearItems}
+                    className="add-button mt-2 w-full desk:mt-4 desk:!min-h-14 desk:!text-2xl"
+                  >
+                    Aceptar y enviar por WhatsApp
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.aside>
     </>
   );
@@ -283,9 +314,33 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
 /** Un renglón del pedido. El detalle de una tabla armada se despliega solo si se pide. */
 function OrderLine({ item }: { item: OrderItem }) {
   const { removeItem, setQuantity } = useOrder();
+  const reduceMotion = useReducedMotion();
+  const [detailOpen, setDetailOpen] = useState(false);
+  const detailId = useId();
 
   return (
-    <li className="rounded-2xl border-2 border-ink bg-white p-3 shadow-[3px_3px_0_0_var(--color-ink)] desk:p-4">
+    <motion.li
+      layout={false}
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={
+        reduceMotion
+          ? { opacity: 0, transition: { duration: 0.12 } }
+          : {
+              opacity: 0,
+              x: -14,
+              height: 0,
+              marginBottom: 0,
+              paddingTop: 0,
+              paddingBottom: 0,
+              borderTopWidth: 0,
+              borderBottomWidth: 0,
+              transition: { duration: 0.22, ease: "easeOut" },
+            }
+      }
+      transition={{ duration: reduceMotion ? 0.12 : 0.2, ease: "easeOut" }}
+      className="mb-3 overflow-hidden rounded-2xl border-2 border-ink bg-white p-3 shadow-[3px_3px_0_0_var(--color-ink)] last:mb-0 desk:mb-4 desk:p-4"
+    >
       <div className="flex gap-3 desk:gap-5">
         {item.table ? (
           <div className="relative flex size-16 shrink-0 desk:size-24 items-center justify-center overflow-hidden rounded-xl bg-bordo p-1">
@@ -316,21 +371,26 @@ function OrderLine({ item }: { item: OrderItem }) {
           <p className="mt-1 font-display text-xl leading-none text-bordo desk:mt-2 desk:text-3xl">
             {formatPrice(item.price * item.quantity)}
           </p>
-          <button
-            type="button"
-            onClick={() => removeItem(item.id)}
-            className="mt-1 cursor-pointer text-xs font-bold text-bordo underline"
-          >
-            Quitar
-          </button>
         </div>
         <div className="stepper self-end">
           <button
             type="button"
-            onClick={() => setQuantity(item.id, item.quantity - 1)}
-            aria-label={`Quitar una unidad de ${item.name}`}
+            onClick={() =>
+              item.quantity > 1
+                ? setQuantity(item.id, item.quantity - 1)
+                : removeItem(item.id)
+            }
+            aria-label={
+              item.quantity > 1
+                ? `Quitar una unidad de ${item.name}`
+                : `Eliminar ${item.name} del pedido`
+            }
           >
-            −
+            {item.quantity > 1 ? (
+              "−"
+            ) : (
+              <TrashIcon className="size-6" />
+            )}
           </button>
           <span className="min-w-5 text-center font-display text-lg">{item.quantity}</span>
           <button
@@ -344,17 +404,53 @@ function OrderLine({ item }: { item: OrderItem }) {
       </div>
 
       {item.detail && (
-        <details className="mt-2 border-t border-bordo/30 pt-2 text-xs">
-          <summary className="cursor-pointer font-bold text-bordo">Ver rolls elegidos</summary>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {item.detail.split(", ").map((roll) => (
-              <li key={roll} className="rounded-full bg-blush px-2 py-1 font-medium">
-                {roll}
-              </li>
-            ))}
-          </ul>
-        </details>
+        <div className="mt-2 border-t border-bordo/30 pt-2 text-xs">
+          <button
+            type="button"
+            aria-expanded={detailOpen}
+            aria-controls={detailId}
+            onClick={() => setDetailOpen((open) => !open)}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 text-left font-bold text-bordo"
+          >
+            Ver piezas seleccionadas
+            <motion.span
+              aria-hidden="true"
+              animate={{ rotate: detailOpen && !reduceMotion ? 180 : 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="grid shrink-0 place-items-center"
+            >
+              <ChevronDownIcon className="size-4" />
+            </motion.span>
+          </button>
+          <AnimatePresence initial={false}>
+            {detailOpen && (
+              <motion.div
+                key="piezas"
+                id={detailId}
+                initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{
+                  duration: reduceMotion ? 0.12 : 0.2,
+                  ease: "easeOut",
+                }}
+                className="overflow-hidden"
+              >
+                <ul className="flex flex-wrap gap-1.5 pt-2">
+                  {item.detail.split(", ").map((roll) => (
+                    <li
+                      key={roll}
+                      className="rounded-full bg-blush px-2 py-1 font-medium"
+                    >
+                      {roll}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       )}
-    </li>
+    </motion.li>
   );
 }

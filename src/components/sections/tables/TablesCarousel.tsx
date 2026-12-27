@@ -350,7 +350,7 @@ function TableInfo({
   const price = isCustom ? table.customPrice : (promoPrice ?? table.dailyPrice);
   const hasPromo = day !== null && promoPrice !== undefined;
   const promoNote =
-    day !== null && hasPromo ? ` · promo ${weekdayNames[day]} (efectivo o transferencia)` : "";
+    day !== null && hasPromo ? ` (promo ${weekdayNames[day]})` : "";
 
   return (
     <div className="mx-auto mt-1 flex min-h-28 max-w-xl flex-col items-center short:mt-0 short:min-h-24 snug:mt-0 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
@@ -418,6 +418,7 @@ function TableInfo({
               id: productId,
               name: `Tabla combinada de ${table.pieces} piezas${promoNote}`,
               price,
+              note: hasPromo ? "Solo con efectivo o transferencia" : undefined,
               image: table.image,
             }}
           />

@@ -59,6 +59,20 @@ body {
   background-attachment: scroll;
 }
 
+/*
+ * En sucursales el lienzo de atrás también es bordó. En iPhone el rebote del scroll
+ * deja ver el fondo al final de cada gesto: si quedara el papel blanco, destella
+ * contra el rojo.
+ */
+html:has(.sucursales-snap) {
+  background-color: var(--color-bordo);
+}
+
+html:has(.sucursales-snap) body {
+  background-color: var(--color-bordo);
+  background-image: none;
+}
+
 /* Ola con papel: se usa debajo del header cuando es claro. */
 .paper-wave {
   -webkit-mask: var(--wave-mask) center / 100% 100% no-repeat;
@@ -151,6 +165,15 @@ body {
    */
   .sucursales-snap .branch-screen {
     overflow-y: visible;
+  }
+
+  /*
+   * Fondo propio del contenedor que scrollea en táctil: tapa cualquier rendija entre
+   * pantallas y corta el encadenado del rebote con el documento.
+   */
+  .sucursales-snap {
+    background-color: var(--color-bordo);
+    overscroll-behavior-y: contain;
   }
 
   .screen-scroll {

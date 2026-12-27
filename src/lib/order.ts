@@ -10,6 +10,8 @@ export type OrderItemInput = {
   name: string;
   price: number;
   detail?: string;
+  /** Aviso que acompaña al producto en el carrito. */
+  note?: string;
   /** Foto para mostrar en el carrito. */
   image?: string;
   table?: OrderTable;
@@ -25,17 +27,19 @@ export function orderTotal(items: OrderItem[]) {
 
 export function orderMessage(items: OrderItem[]) {
   const lines = items.flatMap((item) => {
-    const line = `- ${item.quantity} ${item.name}: $${(
+    const line = `• ${item.quantity} ${item.name} — $${(
       item.price * item.quantity
     ).toLocaleString("es-AR")}`;
     return item.detail ? [line, `  Piezas: ${item.detail}`] : [line];
   });
 
   return [
-    "¡Hola YAO! Quiero hacer un pedido:",
+    "¡Hola YAO! Quiero hacer este pedido:",
     "",
     ...lines,
     "",
     `Total: $${orderTotal(items).toLocaleString("es-AR")}`,
+    "",
+    "¡Gracias!",
   ].join("\n");
 }

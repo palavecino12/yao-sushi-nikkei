@@ -365,6 +365,11 @@ function OrderLine({ item }: { item: OrderItem }) {
         )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold leading-tight desk:text-lg">{item.name}</p>
+          {item.note && (
+            <p className="mt-0.5 text-xs font-medium leading-snug text-ink/60 desk:text-sm">
+              {item.note}
+            </p>
+          )}
           <p className="mt-1 hidden text-sm text-ink/60 desk:block">{formatPrice(item.price)} c/u</p>
           <p className="mt-1 font-display text-xl leading-none text-bordo desk:mt-2 desk:text-3xl">
             {formatPrice(item.price * item.quantity)}

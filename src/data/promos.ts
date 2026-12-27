@@ -71,7 +71,5 @@ export const sushiLibre = {
   pricePerPerson: 22900,
   paymentNote: "Valor por persona en efectivo",
   image: "/Sushi-buffet/sushi-libre.webp",
-  /** Sucursales que toman reservas (slugs de `data/branches.ts`). */
-  branchSlugs: ["juan-b-justo", "maipu", "san-martin-sur"],
   reservationMessage: "¡Hola YAO! Quiero reservar para el sushi libre.",
 };

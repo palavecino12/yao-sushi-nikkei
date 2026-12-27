@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { memo } from "react";
+import { pseudoRandom } from "@/lib/math";
 
 type TableBoardProps = {
   pieces: number; // cantidad de contornos a dibujar
@@ -164,11 +165,6 @@ function getSlots(pieces: number, board: BoardArea): Slot[] {
   }
 
   return slots;
-}
-
-function pseudoRandom(seed: number) {
-  const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
-  return value - Math.floor(value);
 }
 
 // Mezcla las formas redondeadas para que no queden piezas finitas ni

@@ -4,18 +4,13 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
 import { useIsDesk, useIsDeskLow } from "@/lib/useIsDesk";
+import type { Roll } from "@/data/rolls";
 
 export const HOT_ROLL_IMAGE_SIZES = "(min-width: 1024px) 650px, 90vw";
 export const HOT_ROLL_IMAGE_QUALITY = 90;
 
-type HotRoll = {
-  name: string;
-  description: string;
-  image: string;
-};
-
 type HotRollsShowcaseProps = {
-  hotRolls: HotRoll[];
+  hotRolls: Roll[];
   activeIndex: number;
   onActiveChange: (index: number) => void;
   imageLoading: "eager" | "lazy";

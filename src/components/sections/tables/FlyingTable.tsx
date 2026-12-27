@@ -10,7 +10,7 @@ export type TableFlight = {
   filled: Record<number, string>;
   /** Centro y tamaño del tablero ya vertical en pantalla. */
   from: { x: number; y: number; width: number; height: number };
-  /** Centro del botón de la bolsa en el header. */
+  /** Centro del botón flotante de la bolsa. */
   to: { x: number; y: number };
   /** Mientras la tabla original se endereza, la copia espera sin mostrarse. */
   paused?: boolean;
@@ -21,7 +21,7 @@ type FlyingTableProps = {
   onComplete: () => void;
 };
 
-/** Tabla armada que viaja hasta la bolsa del header con el vuelo compartido. */
+/** Tabla armada que viaja hasta la bolsa flotante con el vuelo compartido. */
 export function FlyingTable({ flight, onComplete }: FlyingTableProps) {
   if (!flight) return null;
 

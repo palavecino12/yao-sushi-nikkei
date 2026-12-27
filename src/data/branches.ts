@@ -3,7 +3,6 @@ export type Branch = {
   name: string;
   address: string;
   locality?: string;
-  note?: string;
   /** Número en formato internacional para wa.me (sin + ni espacios). */
   whatsapp: string;
   whatsappDisplay: string;
@@ -21,7 +20,6 @@ export const branches: Branch[] = [
     name: "Juan B. Justo",
     address: "Av. Juan B. Justo 459",
     locality: "Ciudad de Mendoza",
-    note: "Nuevo local",
     whatsapp: "5492613436003",
     whatsappDisplay: "+54 9 261 343-6003",
     mapsUrl:

@@ -26,6 +26,7 @@ import { useWeekday } from "@/lib/useWeekday";
 import { TableCard } from "./TableCard";
 import { TABLE_MOTION } from "./tableMotion";
 import { isAndroid, useSwipeSteps } from "./useSwipeSteps";
+import { fractionalIndex, keyTarget, nearestIndex } from "@/lib/carousel";
 
 type TablesCarouselProps = {
   tables: SushiTable[];
@@ -84,17 +85,7 @@ export function TablesCarousel({
     layoutVersion.get();
     const positions = positionsRef.current;
     if (positions.length === 0) return activeIndexRef.current;
-
-    const x = cardScrollX.get();
-    if (x <= positions[0]) return 0;
-
-    for (let i = 0; i < positions.length - 1; i++) {
-      if (x <= positions[i + 1]) {
-        const span = positions[i + 1] - positions[i];
-        return span === 0 ? i : i + (x - positions[i]) / span;
-      }
-    }
-    return positions.length - 1;
+    return fractionalIndex(positions, cardScrollX.get());
   });
 
   const [activeIndex, setActiveIndex] = useState(initialIndex);
@@ -126,22 +117,6 @@ export function TablesCarousel({
     });
     return () => scroller.removeEventListener("wheel", blockHorizontalWheel);
   }, [lockHorizontal]);
-
-  function nearestIndex(x: number) {
-    const positions = positionsRef.current;
-    if (positions.length === 0) return 0;
-
-    let best = 0;
-    let bestDistance = Infinity;
-    for (let i = 0; i < positions.length; i++) {
-      const distance = Math.abs(x - positions[i]);
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = i;
-      }
-    }
-    return best;
-  }
 
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -216,7 +191,7 @@ export function TablesCarousel({
   }, [layoutVersion, scrollX]);
 
   useMotionValueEvent(scrollX, "change", (x) => {
-    const index = nearestIndex(x);
+    const index = nearestIndex(positionsRef.current, x);
     setActiveIndex((previous) => (previous === index ? previous : index));
   });
 
@@ -245,16 +220,10 @@ export function TablesCarousel({
 
   function handleKeyDown(event: React.KeyboardEvent) {
     if (lockHorizontal) return;
-    const moves: Record<string, number> = {
-      ArrowLeft: activeIndex - 1,
-      ArrowRight: activeIndex + 1,
-      Home: 0,
-      End: tables.length - 1,
-    };
-    if (event.key in moves) {
-      event.preventDefault();
-      goTo(moves[event.key]);
-    }
+    const target = keyTarget(event.key, activeIndex, tables.length);
+    if (target === undefined) return;
+    event.preventDefault();
+    goTo(target);
   }
 
   return (
@@ -333,7 +302,6 @@ export function TablesCarousel({
                      ? `custom-table-${table.pieces}`
                      : undefined
                  }
-                 returnFromHorizontal={false}
                   hiddenDuringReturn={
                     returnMode === "cancel" && table.pieces === hiddenReturnPieces
                   }

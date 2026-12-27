@@ -8,6 +8,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { quadratic } from "@/lib/math";
 
 // Ease-in-out suave: el producto arranca despacio, acompaña el recorrido y frena
 // al llegar a la bolsa.
@@ -35,12 +36,6 @@ type FlyingToCartProps = {
   /** Ya montado y casi invisible, esperando para arrancar. */
   paused?: boolean;
 };
-
-/** Punto de una curva de Bézier cuadrática. */
-function quadratic(a: number, control: number, b: number, t: number) {
-  const inverse = 1 - t;
-  return inverse * inverse * a + 2 * inverse * t * control + t * t * b;
-}
 
 /** Interpola linealmente entre fotogramas `[progreso, valor]`. */
 function piecewise(t: number, frames: readonly (readonly [number, number])[]) {
@@ -71,7 +66,7 @@ function tiltFor(dx: number, dy: number) {
 
 /**
  * Capa fija fuera del árbol de la página (en `body`) que lleva un producto o
- * una tabla hasta la bolsa del header. El contenido se encoge a lo largo del
+ * una tabla hasta la bolsa flotante. El contenido se encoge a lo largo del
  * recorrido y se desvanece recién sobre la bolsa.
  */
 export function FlyingToCart({
@@ -118,7 +113,7 @@ function FlyingToCartView({
   const controlY = (fromY + toY) / 2 - lift * 2;
 
   const duration = Math.min(0.75, Math.max(0.55, 0.48 + distance / 1800));
-  // Tamaño final: entra en la bolsa del header como un ícono chico.
+  // Tamaño final: entra en la bolsa como un ícono chico.
   const longestSide = Math.max(from.width, from.height);
   const targetScale = Math.max(0.08, Math.min(0.22, 42 / longestSide));
 

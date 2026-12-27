@@ -12,9 +12,10 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
-import { rollPhotos, type Roll } from "@/data/rolls";
+import type { Roll } from "@/data/rolls";
 import { useMovingLayers } from "@/lib/useMovingLayers";
 import { RollCard } from "./RollCard";
+import { fractionalIndex, keyTarget, nearestIndex } from "@/lib/carousel";
 
 type RollsCarouselProps = {
   rolls: Roll[];
@@ -46,19 +47,7 @@ export function RollsCarousel({
   // el ancho visible cambie, y la animación usa un índice fraccional continuo.
   const progress = useTransform(() => {
     layoutVersion.get();
-    const positions = positionsRef.current;
-    if (positions.length === 0) return 0;
-
-    const x = cardScrollX.get();
-    if (x <= positions[0]) return 0;
-
-    for (let i = 0; i < positions.length - 1; i++) {
-      if (x <= positions[i + 1]) {
-        const span = positions[i + 1] - positions[i];
-        return span === 0 ? i : i + (x - positions[i]) / span;
-      }
-    }
-    return positions.length - 1;
+    return fractionalIndex(positionsRef.current, cardScrollX.get());
   });
 
   const [isReady, setIsReady] = useState(false);
@@ -66,22 +55,6 @@ export function RollsCarousel({
   useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
-
-  function nearestIndex(x: number) {
-    const positions = positionsRef.current;
-    if (positions.length === 0) return 0;
-
-    let best = 0;
-    let bestDistance = Infinity;
-    for (let i = 0; i < positions.length; i++) {
-      const distance = Math.abs(x - positions[i]);
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = i;
-      }
-    }
-    return best;
-  }
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -134,7 +107,7 @@ export function RollsCarousel({
   }, [layoutVersion]);
 
   useMotionValueEvent(scrollX, "change", (x) => {
-    const index = nearestIndex(x);
+    const index = nearestIndex(positionsRef.current, x);
     if (index !== activeIndexRef.current) onActiveChange(index);
   });
 
@@ -147,16 +120,10 @@ export function RollsCarousel({
   }
 
   function handleKeyDown(event: React.KeyboardEvent) {
-    const moves: Record<string, number> = {
-      ArrowLeft: activeIndex - 1,
-      ArrowRight: activeIndex + 1,
-      Home: 0,
-      End: rolls.length - 1,
-    };
-    if (event.key in moves) {
-      event.preventDefault();
-      goTo(moves[event.key]);
-    }
+    const target = keyTarget(event.key, activeIndex, rolls.length);
+    if (target === undefined) return;
+    event.preventDefault();
+    goTo(target);
   }
 
   return (
@@ -180,7 +147,6 @@ export function RollsCarousel({
               <RollCard
                 roll={roll}
                 index={index}
-                image={rollPhotos[index % rollPhotos.length]}
                 progress={progress}
                 isActive={index === activeIndex}
                 onSelect={() => goTo(index)}

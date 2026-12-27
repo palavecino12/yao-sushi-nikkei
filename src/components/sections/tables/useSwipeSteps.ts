@@ -1,4 +1,4 @@
-import { animate } from "motion";
+import { animate } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -6,6 +6,7 @@ import {
   type RefObject,
   type TouchEvent,
 } from "react";
+import { nearestIndex } from "@/lib/carousel";
 
 /** Recorrido horizontal a partir del cual es un arrastre y no un toque. */
 const DRAG_START = 8;
@@ -241,16 +242,6 @@ export function useSwipeSteps(
 
   useEffect(() => cancel, [cancel]);
 
-  const nearest = useCallback(
-    (x: number) =>
-      positionsRef.current.reduce(
-        (best, position, i, all) =>
-          Math.abs(x - position) < Math.abs(x - all[best]) ? i : best,
-        0,
-      ),
-    [positionsRef],
-  );
-
   /** Lleva el carrusel hasta la tabla `index`. */
   const settle = useCallback((index: number) => {
     const scroller = scrollerRef.current;
@@ -348,7 +339,7 @@ export function useSwipeSteps(
       time: performance.now(),
       scrollLeft: scroller.scrollLeft,
       // Dos gestos seguidos avanzan dos tablas, aunque el primero no haya terminado.
-      from: nearest(scroller.scrollLeft),
+      from: nearestIndex(positionsRef.current, scroller.scrollLeft),
       verticals: measureVerticalScrolls(scroller),
       axis: null,
     };

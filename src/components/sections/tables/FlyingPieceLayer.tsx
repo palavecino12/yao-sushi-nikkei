@@ -8,6 +8,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { quadratic } from "@/lib/math";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 // Cajita base del clon (px). Se escala con transform hasta el tamaño del roll
@@ -103,12 +104,6 @@ function PieceImage({ src, shadowScale = 1 }: { src: string; shadowScale?: numbe
       }}
     />
   );
-}
-
-/** Punto de una curva de Bézier cuadrática. */
-function quadratic(a: number, control: number, b: number, t: number) {
-  const inverse = 1 - t;
-  return inverse * inverse * a + 2 * inverse * t * control + t * t * b;
 }
 
 function FlyingPiece({

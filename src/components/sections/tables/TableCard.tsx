@@ -21,7 +21,6 @@ type TableCardProps = {
   onSelect: (index: number) => void;
   onActivate?: (pieces: number) => void;
   layoutId?: string;
-  returnFromHorizontal?: boolean;
   hiddenDuringReturn?: boolean;
   filled?: Record<number, string>;
   loading: "eager" | "lazy";
@@ -41,7 +40,6 @@ export const TableCard = memo(function TableCard({
   onSelect,
   onActivate,
   layoutId,
-  returnFromHorizontal,
   hiddenDuringReturn,
   filled,
   loading,
@@ -60,7 +58,6 @@ export const TableCard = memo(function TableCard({
       shape={shape}
       heightPercent={table.photoScale}
       layoutId={layoutId}
-      returnFromHorizontal={returnFromHorizontal}
       productImageId={!isCustom && isActive ? `table-daily-${table.pieces}` : undefined}
       cardId={table.pieces}
       hiddenDuringReturn={hiddenDuringReturn}

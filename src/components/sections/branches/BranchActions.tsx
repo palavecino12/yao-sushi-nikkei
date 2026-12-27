@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { CalendarIcon, PinIcon, TakeawayBagIcon } from "@/components/ui/Icons";
@@ -11,11 +11,13 @@ import { sushiLibre } from "@/data/promos";
 import { formatPrice } from "@/lib/formatPrice";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { useOrder } from "@/components/order/OrderProvider";
+import { useReducedMotion } from "motion/react";
 
 type BranchActionsProps = {
   branch: Branch;
   onOpenMap: () => void;
   isMapLayoutOpen: boolean;
+  isReserving: boolean;
 };
 
 /** Ver mapa va primero y la acción de la sucursal queda en el segundo lugar. */
@@ -23,9 +25,10 @@ export function BranchActions({
   branch,
   onOpenMap,
   isMapLayoutOpen,
+  isReserving,
 }: BranchActionsProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const reduceMotion = useReducedMotion();
   const {
     items,
     setBranchSlug,
@@ -34,7 +37,6 @@ export function BranchActions({
     saveReservationDraft,
     clearReservationDraft,
   } = useOrder();
-  const isReserving = searchParams.get("modo") === "reserva";
   const [isReservationOpen, setIsReservationOpen] = useState(false);
   const [people, setPeople] = useState(1);
   const peopleHelpId = useId();
@@ -66,7 +68,7 @@ export function BranchActions({
     if (pendingDraft) clearReservationDraft();
     setIsReservationOpen(false);
     document.getElementById("sucursales")?.scrollIntoView({
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
       block: "start",
     });
   };
@@ -92,12 +94,10 @@ export function BranchActions({
         )}
         <div className="flex w-full max-w-xs flex-col items-center gap-2">
           {isReserving ? (
-            <>
-              <button type="button" onClick={openReservation} className="button-pill w-full">
-                <CalendarIcon className="size-6 shrink-0" />
-                {pendingDraft ? "Continuar reserva" : "Reservar aquí"}
-              </button>
-            </>
+            <button type="button" onClick={openReservation} className="button-pill w-full">
+              <CalendarIcon className="size-6 shrink-0" />
+              {pendingDraft ? "Continuar reserva" : "Reservar aquí"}
+            </button>
           ) : (
             <Link href="/#menu" onClick={chooseBranch} className="button-pill w-full">
               <TakeawayBagIcon className="size-6 shrink-0" />

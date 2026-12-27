@@ -32,9 +32,7 @@ type TableReturnFlight = {
   filled: Record<number, string>;
 };
 
-const rollImages = Object.fromEntries(
-  rolls.map((roll, index) => [roll.name, rollPhotos[index % rollPhotos.length]]),
-);
+const rollImages = Object.fromEntries(rolls.map((roll) => [roll.name, roll.image]));
 
 // Todo lo que se puede llegar a ver en el apartado, en cualquiera de los dos modos.
 const tableImages = [
@@ -211,11 +209,7 @@ export function TablesExperience() {
     setCancelFlight({ pieces: selectedPieces, origin, filled });
   }
 
-  function handleCancel(
-    _origin?: TableReturnOrigin,
-    filled: Record<number, string> = {},
-    assembly: Assembly = {},
-  ) {
+  function handleCancel(filled: Record<number, string>, assembly: Assembly) {
     if (selectedPieces !== null) {
       setTableDrafts((current) => ({
         ...current,

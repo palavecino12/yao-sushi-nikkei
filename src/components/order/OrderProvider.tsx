@@ -60,10 +60,6 @@ function readReservationDraft(): ReservationDraft | null {
   return reservationDraftCache;
 }
 
-function getReservationDraft() {
-  return readReservationDraft();
-}
-
 function getServerReservationDraft() {
   return null;
 }
@@ -123,14 +119,14 @@ const OrderContext = createContext<OrderContextValue | null>(null);
 
 export function OrderProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<OrderItem[]>([]);
-  const [branchSlug, setBranchSlugState] = useState<string | null>(null);
+  const [branchSlug, setBranchSlug] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState<OrderContextValue["lastAdded"]>(null);
   const [flights, setFlights] = useState<ProductFlight[]>([]);
   const flightIdRef = useRef(0);
   const reservationDraft = useSyncExternalStore(
     subscribeReservationDraft,
-    getReservationDraft,
+    readReservationDraft,
     getServerReservationDraft,
   );
 
@@ -209,18 +205,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const setBranchSlug = useCallback((slug: string) => {
-    setBranchSlugState(slug);
-  }, []);
-
   const clearItems = useCallback(() => setItems([]), []);
 
-  const saveReservationDraft = useCallback((draft: ReservationDraft) => {
-    writeReservationDraft(draft);
-  }, []);
-  const clearReservationDraft = useCallback(() => {
-    writeReservationDraft(null);
-  }, []);
+  const clearReservationDraft = useCallback(() => writeReservationDraft(null), []);
 
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
@@ -246,7 +233,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       closeCart,
       lastAdded,
       reservationDraft,
-      saveReservationDraft,
+      saveReservationDraft: writeReservationDraft,
       clearReservationDraft,
     }),
     [
@@ -257,14 +244,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       addItemFlying,
       removeItem,
       setQuantity,
-      setBranchSlug,
       clearItems,
       isCartOpen,
       openCart,
       closeCart,
       lastAdded,
       reservationDraft,
-      saveReservationDraft,
       clearReservationDraft,
     ],
   );

@@ -5,7 +5,6 @@ import { ChevronDownIcon, PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
 import { Sparkles } from "@/components/ui/Sparkles";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { useSearchParams } from "next/navigation";
 import { branches } from "@/data/branches";
 
 /**
@@ -13,10 +12,7 @@ import { branches } from "@/data/branches";
  * direcciones funciona como índice: cada columna lleva a la pantalla de su sucursal
  * (el `id` de cada <section> es el `slug` de `data/branches.ts`).
  */
-export function BranchesIntro() {
-  const searchParams = useSearchParams();
-  const isReserving = searchParams.get("modo") === "reserva";
-
+export function BranchesIntro({ isReserving }: { isReserving: boolean }) {
   return (
     <section
       id="sucursales"

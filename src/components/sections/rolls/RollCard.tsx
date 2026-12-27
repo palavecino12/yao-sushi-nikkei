@@ -15,7 +15,6 @@ export const ROLL_IMAGE_QUALITY = 90;
 type RollCardProps = {
   roll: Roll;
   index: number;
-  image: string;
   progress: MotionValue<number>; // índice fraccional continuo del carrusel
   isActive: boolean;
   onSelect: () => void;
@@ -25,7 +24,6 @@ type RollCardProps = {
 export function RollCard({
   roll,
   index,
-  image,
   progress,
   isActive,
   onSelect,
@@ -90,7 +88,7 @@ export function RollCard({
           className="pointer-events-none absolute bottom-[15%] left-1/2 h-[7%] w-[58%] -translate-x-1/2 rounded-[50%] bg-ink/20 blur-md"
         />
         <Image
-          src={image}
+          src={roll.image}
           alt={`Roll ${roll.name}`}
           fill
           sizes={ROLL_IMAGE_SIZES}

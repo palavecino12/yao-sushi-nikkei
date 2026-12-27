@@ -67,6 +67,13 @@ async function optimizeImages(directory) {
     }
 }
 
+try {
+    await fs.access(INPUT_DIR);
+} catch {
+    console.error(`No existe "${INPUT_DIR}/". Creala y poné ahí las imágenes originales.`);
+    process.exit(1);
+}
+
 await optimizeImages(INPUT_DIR);
 
 console.log("\nOptimización finalizada.");

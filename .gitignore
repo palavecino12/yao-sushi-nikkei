@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# imágenes originales, antes de optimizar
+/assets-original
+
 # next.js
 /.next/
 /out/

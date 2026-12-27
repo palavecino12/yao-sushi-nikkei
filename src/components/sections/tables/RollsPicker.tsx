@@ -20,14 +20,10 @@ import {
   type Ref,
 } from "react";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
-import { rollPhotos, rolls, type Roll } from "@/data/rolls";
+import { rolls, type Roll } from "@/data/rolls";
 import { useMovingLayers } from "@/lib/useMovingLayers";
 import { TABLE_MOTION } from "./tableMotion";
-
-const rollCards = rolls.map((roll, index) => ({
-  ...roll,
-  image: rollPhotos[index % rollPhotos.length],
-}));
+import { fractionalIndex, keyTarget, nearestIndex } from "@/lib/carousel";
 
 export const PICKER_IMAGE_SIZES = "(min-width: 1024px) 220px, 42vw";
 export const PICKER_IMAGE_QUALITY = 90;
@@ -98,19 +94,7 @@ export function RollsPicker({
   // y animamos con un índice fraccional continuo igual que el carrusel de rolls.
   const progress = useTransform(() => {
     layoutVersion.get();
-    const positions = positionsRef.current;
-    if (positions.length === 0) return 0;
-
-    const x = scrollX.get();
-    if (x <= positions[0]) return 0;
-
-    for (let i = 0; i < positions.length - 1; i++) {
-      if (x <= positions[i + 1]) {
-        const span = positions[i + 1] - positions[i];
-        return span === 0 ? i : i + (x - positions[i]) / span;
-      }
-    }
-    return positions.length - 1;
+    return fractionalIndex(positionsRef.current, scrollX.get());
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -119,22 +103,6 @@ export function RollsPicker({
   useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
-
-  function nearestIndex(x: number) {
-    const positions = positionsRef.current;
-    if (positions.length === 0) return 0;
-
-    let best = 0;
-    let bestDistance = Infinity;
-    for (let i = 0; i < positions.length; i++) {
-      const distance = Math.abs(x - positions[i]);
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = i;
-      }
-    }
-    return best;
-  }
 
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -185,12 +153,12 @@ export function RollsPicker({
   }, [layoutVersion]);
 
   useMotionValueEvent(scrollX, "change", (x) => {
-    const index = nearestIndex(x);
+    const index = nearestIndex(positionsRef.current, x);
     setActiveIndex((previous) => (previous === index ? previous : index));
   });
 
   function goTo(index: number) {
-    const target = Math.min(rollCards.length - 1, Math.max(0, index));
+    const target = Math.min(rolls.length - 1, Math.max(0, index));
     scrollerRef.current?.scrollTo({
       left: positionsRef.current[target] ?? 0,
       behavior: reduceMotion ? "instant" : "smooth",
@@ -198,21 +166,15 @@ export function RollsPicker({
   }
 
   function handleKeyDown(event: React.KeyboardEvent) {
-    const moves: Record<string, number> = {
-      ArrowLeft: activeIndex - 1,
-      ArrowRight: activeIndex + 1,
-      Home: 0,
-      End: rollCards.length - 1,
-    };
-    if (event.key in moves) {
-      event.preventDefault();
-      goTo(moves[event.key]);
-    }
+    const target = keyTarget(event.key, activeIndex, rolls.length);
+    if (target === undefined) return;
+    event.preventDefault();
+    goTo(target);
   }
 
   return (
     <div className="relative mt-3 w-full text-ink short:mt-0">
-      <CarouselArrows index={activeIndex} total={rollCards.length} noun="Roll" onChange={goTo} />
+      <CarouselArrows index={activeIndex} total={rolls.length} noun="Roll" onChange={goTo} />
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { x: "100%", opacity: 0 }}
         animate={
@@ -247,7 +209,7 @@ export function RollsPicker({
             ref={listRef}
             className="flex w-max items-end gap-2 [--roll-w:min(42vw,10rem)] short:[--roll-w:8.5rem]"
           >
-            {rollCards.map((roll, index) => {
+            {rolls.map((roll, index) => {
               const count = counts[roll.name] ?? 0;
               const hasPieces = count > 0;
               const canRemove = count > 0 && !isClosing;
@@ -286,7 +248,7 @@ export function RollsPicker({
 }
 
 type RollPickerCardProps = {
-  roll: Roll & { image: string };
+  roll: Roll;
   index: number;
   progress: MotionValue<number>;
   isActive: boolean;

@@ -23,10 +23,10 @@ export function AdditionalSauces() {
         <ul className="mt-7 grid w-full max-w-md gap-3 sm:grid-cols-2 desk:col-start-2 desk:row-start-1 desk:mt-0 desk:max-w-none desk:grid-cols-1 desk:gap-4 desklow:mb-16 desklow:gap-2.5">
           {extraSauces.map((sauce) => (
             <li
-              key={sauce}
+              key={sauce.name}
               className="rounded-2xl border-2 border-bordo bg-white px-4 py-3 font-display text-xl text-bordo shadow-[3px_3px_0_0_var(--color-ink)] desk:px-7 desk:py-4 desk:text-3xl desklow:py-2 desklow:text-2xl"
             >
-              {sauce}
+              {sauce.name}
             </li>
           ))}
         </ul>

@@ -1,14 +1,12 @@
 "use client";
 
 import {
-  animate,
   motion,
-  useMotionValue,
   useReducedMotion,
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { TABLE_MOTION } from "./tableMotion";
 
 type TableCardFrameProps = {
@@ -20,8 +18,6 @@ type TableCardFrameProps = {
   shape: string;
   heightPercent: number; // alto relativo de la tabla dentro de la tarjeta (0 a 1)
   layoutId?: string;
-  /** Vuelve del armado: arranca acostada (90°) y se endereza en su lugar. */
-  returnFromHorizontal?: boolean;
   /** Id del producto para medir desde dónde arranca el vuelo al carrito. */
   productImageId?: string;
   /** Identifica la tabla visible para animar el retorno fuera de los recortes. */
@@ -44,7 +40,6 @@ export function TableCardFrame({
   shape,
   heightPercent,
   layoutId,
-  returnFromHorizontal = false,
   productImageId,
   cardId,
   hiddenDuringReturn = false,
@@ -74,41 +69,13 @@ export function TableCardFrame({
 
   // Las tablas vecinas se inclinan con la esquina superior hacia el centro y
   // se enderezan de forma progresiva al llegar al medio.
-  const neighborRotate = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
+  const rotate = useTransform(offset, [-1, -0.5, 0, 0.5, 1], [
     12 * depth,
     6 * depth,
     0,
     -6 * depth,
     -12 * depth,
   ]);
-
-  // Al volver del armado la tabla arranca acostada (90°) y se endereza mientras
-  // el morph compartido la lleva a su lugar en el carrusel. El valor se
-  // reinicia a 0 cuando termina el retorno o el efecto se limpia, para que
-  // ninguna interrupción pueda dejar una tabla inclinada.
-  const returnRotate = useMotionValue(
-    returnFromHorizontal && !reduceMotion ? 90 : 0,
-  );
-
-  useEffect(() => {
-    if (!returnFromHorizontal || reduceMotion) return;
-    returnRotate.set(90);
-    const controls = animate(returnRotate, 0, {
-      duration: TABLE_MOTION.cancelMorphS,
-      ease: TABLE_MOTION.ease,
-    });
-    return () => controls.stop();
-  }, [reduceMotion, returnFromHorizontal, returnRotate]);
-
-  useEffect(() => {
-    if (returnFromHorizontal && !reduceMotion) return;
-    returnRotate.set(0);
-  }, [reduceMotion, returnFromHorizontal, returnRotate]);
-
-  const rotate = useTransform(
-    [neighborRotate, returnRotate],
-    ([neighbor, comeback]) => (neighbor as number) + (comeback as number),
-  );
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;

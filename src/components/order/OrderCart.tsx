@@ -1,6 +1,6 @@
 "use client";
 
-// Acceso al pedido (vive en el header para no tapar la carta) y panel "Mi pedido":
+// Bolsa flotante del pedido (la monta `SiteHeader`, visible solo dentro de la carta) y panel "Mi pedido":
 // lista con fotos que scrollea, y abajo, siempre a la vista, total, sucursal y envío.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";

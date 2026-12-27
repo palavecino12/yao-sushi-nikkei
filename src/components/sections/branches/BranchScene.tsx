@@ -18,13 +18,14 @@ type BranchSceneProps = {
   /** Posición (empieza en 0): decide el espejado del fondo y el cielo de estrellitas. */
   index: number;
   total: number;
+  isReserving: boolean;
 };
 
 /**
  * Una pantalla por sucursal, con el look de las historias: tarjeta roja con el gato
  * asomando, mapa con marco negro y acciones dentro de la tarjeta.
  */
-export function BranchScene({ branch, index, total }: BranchSceneProps) {
+export function BranchScene({ branch, index, total, isReserving }: BranchSceneProps) {
   const [isMapOpen, setIsMapOpen] = useState(false);
   // Se mantiene mientras termina la animación de cierre para que el grid no salte.
   const [isMapLayoutOpen, setIsMapLayoutOpen] = useState(false);
@@ -144,6 +145,7 @@ export function BranchScene({ branch, index, total }: BranchSceneProps) {
             </AnimatePresence>
             <BranchActions
               branch={branch}
+              isReserving={isReserving}
               isMapLayoutOpen={isMapLayoutOpen}
               onOpenMap={openMap}
             />

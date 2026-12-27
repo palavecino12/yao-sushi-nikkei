@@ -1,13 +1,14 @@
 export type Roll = {
   name: string;
   description: string;
+  image: string;
 };
 
 // Fotos de rolls disponibles. Todavía no sabemos qué roll del menú muestra cada
-// una, así que las tarjetas las usan en ciclo hasta confirmar el mapeo real.
+// una, así que se reparten en ciclo hasta confirmar el mapeo real.
 export const rollPhotos = [1, 2, 3, 4, 5].map((n) => `/rolls/roll-${n}.webp`);
 
-export const rolls: Roll[] = [
+const menuRolls: Omit<Roll, "image">[] = [
   { name: "Yao Mex", description: "Queso finlandia, kanikama y mango, coronado de doritos" },
   { name: "Cevichado Roll", description: "Kanikama, palta y ceviche de salmón" },
   { name: "New York", description: "Salmón, palta y sésamo mixto" },
@@ -24,7 +25,12 @@ export const rolls: Roll[] = [
   { name: "Doble Cheese Caramel", description: "Langostino apanado y queso, cubierto por más queso y almendras caramelizadas" },
 ];
 
-export const hotRolls = [
+export const rolls: Roll[] = menuRolls.map((roll, index) => ({
+  ...roll,
+  image: rollPhotos[index % rollPhotos.length],
+}));
+
+export const hotRolls: Roll[] = [
   {
     name: "Hot Salmón",
     description: "Roll apanado de salmón grillado y queso finlandia",
@@ -37,10 +43,10 @@ export const hotRolls = [
   },
 ];
 
-export const extraSauces = [
-  "Salsa de soja",
-  "Salsa teriyaki",
-  "Salsa wine",
-  "Salsa honey",
-  "Salsa rocoto dulce",
+export const extraSauces: { name: string }[] = [
+  { name: "Salsa de soja" },
+  { name: "Salsa teriyaki" },
+  { name: "Salsa wine" },
+  { name: "Salsa honey" },
+  { name: "Salsa rocoto dulce" },
 ];

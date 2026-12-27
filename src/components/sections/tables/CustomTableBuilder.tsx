@@ -17,6 +17,7 @@ import {
 import { FlyingTable, type TableFlight } from "./FlyingTable";
 import { TableBoard } from "./TableBoard";
 import { TABLE_MOTION, TABLE_TIMERS } from "./tableMotion";
+import { pseudoRandom } from "@/lib/math";
 
 type CustomTableBuilderProps = {
   table: SushiTable;
@@ -33,9 +34,8 @@ type CustomTableBuilderProps = {
     filled: Record<number, string>,
   ) => void;
   onCancel: (
-    origin?: TableReturnOrigin,
-    filled?: Record<number, string>,
-    assembly?: Record<number, string>,
+    filled: Record<number, string>,
+    assembly: Record<number, string>,
   ) => void;
 };
 
@@ -47,11 +47,6 @@ export type TableReturnOrigin = {
 };
 
 const BOARD_WIDTH = "var(--board-w, min(86vw, 24rem, 44svh))";
-
-function pseudoRandom(seed: number) {
-  const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
-  return value - Math.floor(value);
-}
 
 export function CustomTableBuilder({
   table,
@@ -86,7 +81,6 @@ export function CustomTableBuilder({
   // toques seguidos antes de que React vuelva a renderizar.
   const assemblyRef = useRef(assembly);
   const boardRef = useRef<HTMLDivElement>(null);
-  const cancelOriginRef = useRef<TableReturnOrigin | undefined>(undefined);
   const rollsRef = useRef<RollsPickerHandle>(null);
   const flightIdRef = useRef(0);
   // Etapa del cierre al sumar: girar la tabla, volar al carrito o terminar.
@@ -359,12 +353,11 @@ export function CustomTableBuilder({
           height: rect.height,
         }
       : undefined;
-    cancelOriginRef.current = origin;
-    if (origin && !reduceMotion) onCancelStart(origin, filledImages);
     if (reduceMotion) {
-      onCancel(origin, filledImages, assemblyRef.current);
+      onCancel(filledImages, assemblyRef.current);
       return;
     }
+    if (origin) onCancelStart(origin, filledImages);
     setClosingAction("cancel");
   }
 
@@ -445,7 +438,7 @@ export function CustomTableBuilder({
     if (closingAction !== "cancel") return;
 
     const timer = window.setTimeout(
-      () => onCancel(cancelOriginRef.current, filledImages, assemblyRef.current),
+      () => onCancel(filledImages, assemblyRef.current),
       reduceMotion ? 0 : TABLE_TIMERS.cancelExitMs,
     );
 

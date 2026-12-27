@@ -20,7 +20,7 @@ type FlyingProductProps = {
   onComplete: () => void;
 };
 
-/** Producto que viaja hasta la bolsa del header. */
+/** Producto que viaja hasta la bolsa flotante. */
 export function FlyingProduct({ flight, onComplete }: FlyingProductProps) {
   const { item } = flight;
   if (!item.image) return null;

@@ -101,7 +101,7 @@ export function MenuIntro() {
             </nav>
 
             <nav aria-label="Apartados del menú" className="mt-6 w-full desk:hidden short:mt-4">
-              <ul className="grid auto-rows-fr grid-cols-3 gap-0.5 overflow-hidden rounded-2xl bg-white/90 text-white shadow-[4px_4px_0_0_var(--color-ink)]">
+              <ul className="grid grid-cols-3 grid-rows-2 gap-0.5 overflow-hidden rounded-2xl bg-white/90 text-white shadow-[4px_4px_0_0_var(--color-ink)]">
                 {tiles.map((item) => {
                   const className =
                     "flex h-full min-h-14 w-full items-center justify-center bg-bordo px-1 py-3 text-center text-[0.72rem] font-bold uppercase leading-tight transition-colors hover:bg-white hover:text-bordo focus-visible:bg-white focus-visible:text-bordo short:min-h-12 short:py-2 sm:text-sm";

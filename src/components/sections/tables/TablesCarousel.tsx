@@ -16,10 +16,13 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AddToOrder } from "@/components/order/AddToOrder";
+import { PromoButton } from "@/components/promos/PromoButton";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { PlateIcon } from "@/components/ui/Icons";
+import { findPromoPrice, weekdayNames } from "@/data/promos";
 import type { SushiTable } from "@/data/tables";
 import { formatPrice } from "@/lib/formatPrice";
+import { useWeekday } from "@/lib/useWeekday";
 import { TableCard } from "./TableCard";
 import { TABLE_MOTION } from "./tableMotion";
 import { isAndroid, useSwipeSteps } from "./useSwipeSteps";
@@ -372,7 +375,14 @@ function TableInfo({
 }) {
   const reduceMotion = useReducedMotion();
   const isCustom = variant === "custom";
-  const price = isCustom ? table.customPrice : table.dailyPrice;
+  // La promo del día vale solo para las combinadas; también es el precio que va al pedido.
+  const day = useWeekday();
+  const productId = `table-daily-${table.pieces}`;
+  const promoPrice = isCustom || day === null ? undefined : findPromoPrice(productId, day);
+  const price = isCustom ? table.customPrice : (promoPrice ?? table.dailyPrice);
+  const hasPromo = day !== null && promoPrice !== undefined;
+  const promoNote =
+    day !== null && hasPromo ? ` · promo ${weekdayNames[day]} (efectivo o transferencia)` : "";
 
   return (
     <div className="mx-auto mt-1 flex min-h-28 max-w-xl flex-col items-center short:mt-0 short:min-h-24 snug:mt-0 desk:col-start-1 desk:row-start-2 desk:mx-0 desk:mt-8 desk:items-start desk:self-start desklow:mt-4">
@@ -400,15 +410,30 @@ function TableInfo({
         }}
         className="flex flex-col items-center text-center desk:items-start desk:text-left"
       >
-        <p className="flex items-baseline gap-2 leading-none">
-          <span className="font-display text-5xl short:text-4xl sm:text-6xl desk:text-8xl desklow:!text-6xl">
-            {table.pieces}
+        {hasPromo && day !== null && (
+          <div className="mb-2 short:mb-1 desk:mb-3 desklow:mb-2">
+            <PromoButton day={day} />
+          </div>
+        )}
+        <div className="flex items-center justify-center gap-3 px-3 short:gap-2 desk:justify-start desk:gap-4 desk:px-0">
+          <div className="flex items-stretch gap-3 short:gap-2">
+            <p className="flex flex-col items-center gap-0 font-display leading-none text-white desk:items-start">
+              <span className="text-4xl short:text-3xl sm:text-5xl desk:text-6xl desklow:!text-5xl">
+                {table.pieces}
+              </span>
+              <span className="-mt-2 text-xl text-white/70 short:text-lg sm:text-2xl desk:text-3xl desklow:!text-2xl">
+                piezas
+              </span>
+            </p>
+            <span
+              aria-hidden="true"
+              className="h-10 w-px shrink-0 self-center bg-blush short:h-9 sm:h-14 desk:h-16 desklow:!h-14"
+            />
+          </div>
+          <span className="menu-product-price menu-product-price-dark text-3xl short:text-2xl sm:text-4xl desk:text-5xl desklow:!text-3xl">
+            {formatPrice(price)}
           </span>
-          <span className="font-display text-2xl short:text-xl desk:text-4xl">piezas</span>
-        </p>
-        <p className="menu-product-price menu-product-price-dark mt-1.5 text-3xl short:mt-1 short:text-2xl sm:text-4xl desk:mt-4 desk:text-5xl desklow:mt-2 desklow:!text-3xl">
-          {formatPrice(price)}
-        </p>
+        </div>
         {isCustom ? (
           <button
             type="button"
@@ -422,9 +447,9 @@ function TableInfo({
           <AddToOrder
             className="mt-2.5 desk:mt-6 desk:!self-start desklow:mt-3"
             item={{
-              id: `table-daily-${table.pieces}`,
-              name: `Tabla combinada de ${table.pieces} piezas`,
-              price: table.dailyPrice,
+              id: productId,
+              name: `Tabla combinada de ${table.pieces} piezas${promoNote}`,
+              price,
               image: table.image,
             }}
           />

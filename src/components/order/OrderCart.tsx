@@ -122,7 +122,7 @@ export function OrderCart({ visible = true }: { visible?: boolean }) {
 }
 
 function OrderPanel({ onClose }: { onClose: () => void }) {
-  const { items, branch, clearItems, startBranchPick } = useOrder();
+  const { items, branch, clearItems } = useOrder();
   const reduceMotion = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const total = orderTotal(items);
@@ -258,7 +258,6 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
                     </p>
                     <Link
                       href="/sucursales"
-                      onClick={startBranchPick}
                       className="shrink-0 rounded-full border-2 border-bordo bg-white px-3 py-1.5 text-xs font-bold text-bordo shadow-[2px_2px_0_0_var(--color-ink)] active:translate-y-0.5"
                     >
                       Cambiar
@@ -268,7 +267,6 @@ function OrderPanel({ onClose }: { onClose: () => void }) {
                   <div>
                     <Link
                       href="/sucursales"
-                      onClick={startBranchPick}
                       className="add-button w-full !min-h-12 !gap-2 !border-ink !bg-bordo !px-4 !text-xl !shadow-[4px_4px_0_0_var(--color-ink)] desk:!min-h-14 desk:!text-2xl"
                     >
                       <PinIcon className="size-5 shrink-0 text-sol desk:size-6" />

@@ -3,6 +3,7 @@
 import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
+import { useIsDesk, useIsDeskLow } from "@/lib/useIsDesk";
 
 export const HOT_ROLL_IMAGE_SIZES = "(min-width: 1024px) 650px, 90vw";
 export const HOT_ROLL_IMAGE_QUALITY = 90;
@@ -27,6 +28,8 @@ export function HotRollsShowcase({
   imageLoading,
 }: HotRollsShowcaseProps) {
   const reduceMotion = useReducedMotion();
+  const isDesk = useIsDesk();
+  const isDeskLow = useIsDeskLow();
   // Aura, vapor y vaivén corren sin fin: solo mientras la pantalla se ve.
   const stageRef = useRef<HTMLDivElement>(null);
   const inView = useInView(stageRef);
@@ -54,10 +57,49 @@ export function HotRollsShowcase({
         className="pointer-events-none absolute inset-0 z-0 m-auto size-[min(82vw,22rem)] rounded-full bg-[radial-gradient(circle,rgba(227,34,39,0.42)_0%,rgba(227,34,39,0.16)_48%,rgba(227,34,39,0)_72%)] short:size-[min(70vw,18rem)]"
       />
 
+      {/* Plato propio del roll secundario en escritorio, fuera del círculo rojo. */}
+      {hotRolls.length > 1 && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-[calc(50%+var(--roll-stage)*0.6)] top-[calc(50%+var(--roll-stage)*0.32)] z-[5] hidden size-[calc(var(--roll-stage)*0.36)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blush shadow-[6px_6px_0_0_var(--color-bordo)] desk:block desklow:top-[calc(50%+var(--roll-stage)*0.26)] desklow:size-[calc(var(--roll-stage)*0.32)]"
+        />
+      )}
+
       {isLooping && <Steam />}
 
       {hotRolls.map((roll, index) => {
         const isActive = index === activeIndex;
+        const pose = isActive
+          ? {
+              x: "0%",
+              y: "0%",
+              scale: 1,
+              rotate: reduceMotion ? 0 : -5,
+              opacity: 1,
+            }
+          : isDesk
+            ? isDeskLow
+              ? {
+                  x: "60%",
+                  y: "26%",
+                  scale: 0.38,
+                  rotate: reduceMotion ? 0 : 10,
+                  opacity: 1,
+                }
+              : {
+                  x: "60%",
+                  y: "32%",
+                  scale: 0.42,
+                  rotate: reduceMotion ? 0 : 10,
+                  opacity: 1,
+                }
+            : {
+                x: "46%",
+                y: "-12%",
+                scale: 0.62,
+                rotate: reduceMotion ? 0 : 14,
+                opacity: reduceMotion ? 0.75 : 0.8,
+              };
 
         return (
           <motion.button
@@ -66,22 +108,11 @@ export function HotRollsShowcase({
             onClick={toggle}
             aria-label={roll.name}
             aria-pressed={isActive}
-            animate={
-              reduceMotion
-                ? {
-                    x: isActive ? 0 : "46%",
-                    y: isActive ? 0 : "-12%",
-                    scale: isActive ? 1 : 0.62,
-                    rotate: 0,
-                    opacity: isActive ? 1 : 0.75,
-                  }
-                : {
-                    x: isActive ? 0 : "46%",
-                    y: isActive ? 0 : "-12%",
-                    scale: isActive ? 1 : 0.62,
-                    rotate: isActive ? -5 : 14,
-                    opacity: isActive ? 1 : 0.8,
-                  }
+            animate={pose}
+            whileHover={
+              isDesk && !isActive && !reduceMotion
+                ? { scale: isDeskLow ? 0.4 : 0.44, rotate: 4 }
+                : undefined
             }
             transition={
               reduceMotion

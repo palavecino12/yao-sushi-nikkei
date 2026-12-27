@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Branches } from "@/components/sections/branches/Branches";
 
@@ -12,7 +13,9 @@ export default function SucursalesPage() {
   return (
     <div className="page-scroll sucursales-snap">
       <main>
-        <Branches />
+        <Suspense fallback={null}>
+          <Branches />
+        </Suspense>
       </main>
       <SiteFooter />
     </div>

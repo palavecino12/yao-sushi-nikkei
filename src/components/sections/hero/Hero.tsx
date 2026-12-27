@@ -37,15 +37,15 @@ export function Hero() {
           <SushiNikkeiWordmark outline={36} className="w-68 text-white stroke-bordo sm:w-88 desk:w-[min(35vw,31rem,49svh)]" />
         </h1>
         {/* Bajada con la letra de la marca, chica y entre dos trazos para no competir con el nombre. */}
-        <p className="mt-4 flex items-center gap-3 font-display text-base uppercase leading-tight tracking-[0.12em] text-bordo before:h-[3px] before:w-6 before:rounded-full before:bg-sol after:h-[3px] after:w-6 after:rounded-full after:bg-sol sm:text-lg desk:mt-6 desk:text-2xl desk:before:hidden desklow:mt-3 desklow:text-lg">
+        <p className="mt-4 flex items-center gap-3 font-display text-base uppercase leading-tight tracking-[0.12em] text-bordo before:h-[3px] before:w-6 before:rounded-full before:bg-sol after:h-[3px] after:w-6 after:rounded-full after:bg-sol sm:text-lg desk:mt-6 desk:text-2xl desklow:mt-3 desklow:text-lg">
           <span>
-            Una nueva forma <br className="desk:hidden" />
+            Una nueva forma <br />
             de disfrutar sushi
           </span>
         </p>
         <div className="mt-8 hidden gap-4 desk:flex desklow:mt-4">
-          <a href="#menu" className="add-button !min-h-14 !px-8 !text-2xl">Ver el menú</a>
           <Link href="/sucursales" className="sticker-button !min-h-14 !px-6 !text-2xl">Elegí tu sucursal</Link>
+          <a href="#menu" className="add-button !min-h-14 !px-8 !text-2xl">Ver el menú</a>
         </div>
         </div>
 

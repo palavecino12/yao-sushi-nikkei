@@ -501,6 +501,15 @@ body {
 
 /* Animaciones: solo si la persona no pidió reducir el movimiento. */
 @media (prefers-reduced-motion: no-preference) {
+  /* Las cartitas emergentes (promos y reservas) entran desde abajo. */
+  .sheet[open] {
+    animation: sheet-in 0.25s ease-out;
+  }
+
+  @keyframes sheet-in {
+    from { opacity: 0; translate: 0 2rem; }
+  }
+
   .hero-sun {
     animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }

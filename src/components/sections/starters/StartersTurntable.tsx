@@ -471,7 +471,7 @@ export function StartersTurntable({ starters }: { starters: Starter[] }) {
         }}
         className={`pointer-events-none absolute z-30 flex ${
           isDesk
-            ? "inset-y-0 left-0 flex-col items-start justify-center gap-10 pl-[max(2rem,calc((100vw-84rem)/2+2rem))] pr-4 text-left"
+            ? "inset-y-0 left-0 flex-col items-start justify-center gap-10 pl-8 pr-4 text-left"
             : "inset-x-0 top-6 justify-between sm:top-10"
         }`}
       >

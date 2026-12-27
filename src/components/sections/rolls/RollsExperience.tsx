@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
-  type Variants,
 } from "motion/react";
 import { useRef, useState } from "react";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
@@ -50,14 +48,6 @@ export function RollsExperience() {
 
   const activeRoll = mode === "rolls" ? rolls[rollIndex] : hotRolls[hotIndex];
 
-  const panelVariants: Variants = {
-    enter: (dir: number) =>
-      reduceMotion ? { opacity: 0 } : { opacity: 0, x: dir * 28 },
-    center: { opacity: 1, x: 0 },
-    exit: (dir: number) =>
-      reduceMotion ? { opacity: 0 } : { opacity: 0, x: dir * -28 },
-  };
-
   function selectMode(nextMode: Mode) {
     if (nextMode === mode) return;
     setDirection(nextMode === "hot" ? 1 : -1);
@@ -85,38 +75,59 @@ export function RollsExperience() {
         <div className="relative isolate flex h-[calc(var(--roll-stage)_+_4.5rem)] w-full items-center justify-center short:h-[calc(var(--roll-stage)_+_2.25rem)] desk:col-start-2 desk:row-span-full desk:row-start-1 desk:h-[calc(var(--roll-stage)_*_1.3)] desk:min-w-0 desk:self-center">
           {/* El sol del logo como pedestal del roll protagonista (escritorio). */}
           <span aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 hidden size-[calc(var(--roll-stage)_*_0.94)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sol shadow-[10px_10px_0_0_var(--color-bordo)] desk:block" />
-          <AnimatePresence mode="wait" initial={false} custom={direction}>
-            <motion.div
-              key={mode}
-              id="rolls-panel"
-              custom={direction}
-              variants={panelVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                duration: reduceMotion ? 0.15 : 0.28,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="flex h-full w-full items-center justify-center"
-            >
-              {mode === "rolls" ? (
-                <RollsCarousel
-                  rolls={rolls}
-                  activeIndex={rollIndex}
-                  onActiveChange={setRollIndex}
-                  imageLoading={imageLoading}
-                />
-              ) : (
-                <HotRollsShowcase
-                  hotRolls={hotRolls}
-                  activeIndex={hotIndex}
-                  onActiveChange={setHotIndex}
-                  imageLoading={imageLoading}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+          {/* Los dos modos quedan montados para que sus imágenes puedan cargar
+              antes del cambio, como las dos caras de las tablas. */}
+          <motion.div
+            id="rolls-panel"
+            initial={false}
+            animate={
+              mode === "rolls"
+                ? { opacity: 1, x: 0 }
+                : { opacity: 0, x: reduceMotion ? 0 : -direction * 28 }
+            }
+            transition={{
+              duration: reduceMotion ? 0.15 : 0.28,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            aria-hidden={mode !== "rolls"}
+            style={{
+              zIndex: mode === "rolls" ? 1 : 0,
+              pointerEvents: mode === "rolls" ? "auto" : "none",
+            }}
+            className="absolute inset-0 flex h-full w-full items-center justify-center"
+          >
+            <RollsCarousel
+              rolls={rolls}
+              activeIndex={rollIndex}
+              onActiveChange={setRollIndex}
+              imageLoading={imageLoading}
+            />
+          </motion.div>
+          <motion.div
+            initial={false}
+            animate={
+              mode === "hot"
+                ? { opacity: 1, x: 0 }
+                : { opacity: 0, x: reduceMotion ? 0 : direction * 28 }
+            }
+            transition={{
+              duration: reduceMotion ? 0.15 : 0.28,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            aria-hidden={mode !== "hot"}
+            style={{
+              zIndex: mode === "hot" ? 1 : 0,
+              pointerEvents: mode === "hot" ? "auto" : "none",
+            }}
+            className="absolute inset-0 flex h-full w-full items-center justify-center"
+          >
+            <HotRollsShowcase
+              hotRolls={hotRolls}
+              activeIndex={hotIndex}
+              onActiveChange={setHotIndex}
+              imageLoading={imageLoading}
+            />
+          </motion.div>
           {mode === "hot" && (
             <CarouselArrows index={hotIndex} total={hotRolls.length} noun="Hot roll" onChange={setHotIndex} />
           )}

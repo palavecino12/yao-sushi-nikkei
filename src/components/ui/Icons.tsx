@@ -58,6 +58,25 @@ export function CutleryIcon({ className = "" }: IconProps) {
   );
 }
 
+/** Calendario: ícono del botón Reservar del sushi libre. */
+export function CalendarIcon({ className = "" }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x={3} y={5} width={18} height={16} rx={3} />
+      <path d="M8 3v4M16 3v4M3 10h18" />
+    </svg>
+  );
+}
+
 /** Bolsa de delivery de la casa: papel con solapa, manijas y un maki de sello. */
 export function TakeawayBagIcon({ className = "" }: IconProps) {
   return (

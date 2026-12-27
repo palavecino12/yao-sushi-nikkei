@@ -1,8 +1,11 @@
+"use client";
+
 import { Reveal } from "@/components/motion/Reveal";
 import { ChevronDownIcon, PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
 import { Sparkles } from "@/components/ui/Sparkles";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { useSearchParams } from "next/navigation";
 import { branches } from "@/data/branches";
 
 /**
@@ -11,10 +14,13 @@ import { branches } from "@/data/branches";
  * (el `id` de cada <section> es el `slug` de `data/branches.ts`).
  */
 export function BranchesIntro() {
+  const searchParams = useSearchParams();
+  const isReserving = searchParams.get("modo") === "reserva";
+
   return (
     <section
       id="sucursales"
-      aria-label="Dónde encontrarnos"
+      aria-label={isReserving ? "Dónde deseás reservar" : "Dónde encontrarnos"}
       className="screen-section branch-screen"
     >
       <div className="relative isolate flex min-h-full flex-col bg-vino pt-6 sm:pt-10">
@@ -29,7 +35,7 @@ export function BranchesIntro() {
                 ¿Dónde
                 <PinIcon className="bob absolute right-0 -top-[0.3em] h-[1.05em] w-[0.9em] text-sol" />
               </span>{" "}
-              encontrarnos?
+              {isReserving ? "deseás reservar?" : "encontrarnos?"}
             </SectionTitle>
 
             <p className="section-subtitle mt-4 text-white">

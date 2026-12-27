@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Reveal } from "@/components/motion/Reveal";
 import { PinIcon } from "@/components/ui/Icons";
 import { LogoBadge } from "@/components/ui/LogoBadge";
@@ -25,6 +26,14 @@ type BranchSceneProps = {
  */
 export function BranchScene({ branch, index, total }: BranchSceneProps) {
   const [isMapOpen, setIsMapOpen] = useState(false);
+  // Se mantiene mientras termina la animación de cierre para que el grid no salte.
+  const [isMapLayoutOpen, setIsMapLayoutOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  const openMap = () => {
+    setIsMapLayoutOpen(true);
+    setIsMapOpen(true);
+  };
 
   useEffect(() => {
     if (!isMapOpen) return;
@@ -51,10 +60,10 @@ export function BranchScene({ branch, index, total }: BranchSceneProps) {
           </div>
 
           <article
-            className={`relative rounded-[2.5rem] bg-fuego px-5 pb-10 pt-12 shadow-[8px_8px_0_0_var(--color-ink)] short:pb-9 short:pt-10 sm:px-8 md:px-12 md:pb-12 md:pt-16 desk:grid desk:min-h-[26rem] desk:grid-cols-[1.2fr_1fr] desk:items-center desk:gap-12 desk:px-16 ${
-              isMapOpen
+            className={`relative rounded-[2.5rem] bg-fuego px-5 pb-10 pt-12 shadow-[8px_8px_0_0_var(--color-ink)] short:pb-9 short:pt-10 sm:px-8 md:px-12 md:pb-12 md:pt-16 desk:min-h-[26rem] desk:px-16 ${
+              isMapLayoutOpen
                 ? "md:grid md:grid-cols-[1fr_1.15fr] md:items-center md:gap-10"
-                : ""
+                : "desk:grid desk:grid-cols-[1.2fr_1fr] desk:items-center desk:gap-12"
             }`}
           >
             <div className="text-center md:text-left">
@@ -89,18 +98,54 @@ export function BranchScene({ branch, index, total }: BranchSceneProps) {
             </div>
 
             {/* Marco negro redondeado, como el mapa de la historia. */}
-            <div className={`relative mt-5 md:mt-0 ${isMapOpen ? "" : "desk:hidden"}`}>
-              <BranchMap
-                branchName={branch.name}
-                mapQuery={branch.mapQuery}
-                mapsUrl={branch.mapsUrl}
-                isOpen={isMapOpen}
-              />
-            </div>
+            <AnimatePresence
+              initial={false}
+              onExitComplete={() => setIsMapLayoutOpen(false)}
+            >
+              {isMapOpen && (
+                <motion.div
+                  key="branch-map"
+                  id={`map-${branch.slug}`}
+                  className="relative overflow-hidden md:col-start-2"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.34,
+                    ease: [0.2, 0.8, 0.2, 1],
+                  }}
+                >
+                  <motion.div
+                    className="pr-1.5 pb-1.5 pt-5 md:pt-0"
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { opacity: 0, y: 14, scale: 0.97 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 10, scale: 0.98 }
+                    }
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.3,
+                      ease: [0.2, 0.8, 0.2, 1],
+                    }}
+                  >
+                    <BranchMap
+                      branchName={branch.name}
+                      mapQuery={branch.mapQuery}
+                      mapsUrl={branch.mapsUrl}
+                    />
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             <BranchActions
               branch={branch}
-              isMapOpen={isMapOpen}
-              onOpenMap={() => setIsMapOpen(true)}
+              isMapLayoutOpen={isMapLayoutOpen}
+              onOpenMap={openMap}
             />
           </article>
         </Reveal>

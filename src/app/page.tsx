@@ -5,6 +5,7 @@ import { Hero } from "@/components/sections/hero/Hero";
 import { MenuIntro } from "@/components/sections/menu/MenuIntro";
 import { Poke } from "@/components/sections/poke/Poke";
 import { Rolls } from "@/components/sections/rolls/Rolls";
+import { SushiLibre } from "@/components/sections/sushi-libre/SushiLibre";
 import { Starters } from "@/components/sections/starters/Starters";
 import { Tables } from "@/components/sections/tables/Tables";
 
@@ -17,6 +18,7 @@ export default function Home() {
       <main>
         <Hero />
         <MenuIntro />
+        <SushiLibre />
         <Starters />
         <Rolls />
         <Tables />

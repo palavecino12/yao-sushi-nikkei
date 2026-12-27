@@ -22,6 +22,7 @@ export const menuSections: {
   image?: string;
 }[] = [
   { id: "menu", label: "Menú", header: { surface: "bordo" } },
+  { id: "sushi-libre", label: "Sushi libre", header: { surface: "bordo" }, inIndex: true, image: "/Sushi-buffet/sushi-libre.webp" },
   { id: "entradas", label: "Entradas", header: { surface: "claro" }, inIndex: true, image: "/starters/Langostinos-apanados.webp" },
   { id: "rolls", label: "Rolls", header: { surface: "bordo" }, inIndex: true, image: "/rolls/roll-4.webp" },
   { id: "tablas", label: "Tablas", header: { surface: "claro" }, inIndex: true, image: "/tables/tabla-45piezas.webp" },

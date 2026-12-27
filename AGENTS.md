@@ -404,6 +404,7 @@ componentes.
 | Quiero... | Toco... |
 | --- | --- |
 | Cambiar precios, productos o textos de carta | `src/data/` |
+| Cambiar promos del día o sushi libre (la promo de hoy, hora de Mendoza, es el precio que va al pedido) | `src/data/promos.ts` |
 | Cambiar direcciones, WhatsApp o links de Maps de sucursales | `src/data/branches.ts` |
 | Cargar Instagram | `src/data/site.ts` |
 | Cambiar un color de marca | `@theme inline` en `src/app/globals.css` |

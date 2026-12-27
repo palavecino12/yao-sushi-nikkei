@@ -4,26 +4,18 @@ type BranchMapProps = {
   branchName: string;
   mapQuery: string;
   mapsUrl: string;
-  isOpen: boolean;
 };
 
 const mapHeight =
   "h-[clamp(9rem,25dvh,22rem)] short:h-[clamp(7rem,20dvh,22rem)] md:h-[clamp(14rem,42dvh,26rem)]";
 
-export function BranchMap({
-  branchName,
-  mapQuery,
-  mapsUrl,
-  isOpen,
-}: BranchMapProps) {
-  if (!isOpen) return null;
-
+export function BranchMap({ branchName, mapQuery, mapsUrl }: BranchMapProps) {
   const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
     mapQuery,
   )}&output=embed`;
 
   return (
-    <div className="mt-5 overflow-hidden rounded-[1.75rem] border-4 border-ink bg-blush shadow-[5px_5px_0_0_var(--color-ink)] md:mt-0">
+    <div className="overflow-hidden rounded-[1.75rem] border-4 border-ink bg-blush shadow-[5px_5px_0_0_var(--color-ink)]">
       <iframe
         title={`Mapa de la sucursal ${branchName}`}
         src={mapEmbedUrl}

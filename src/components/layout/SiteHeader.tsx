@@ -44,9 +44,13 @@ function useActiveMenuSection(
     const update = () => {
       frame = 0;
       const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 64;
+      // Adelantamos el cambio: la nueva pantalla ya debe haber entrado un cuarto
+      // del área visible para que el header acompañe el gesto antes del snap final.
+      const activationLine =
+        headerBottom + Math.max(0, (window.innerHeight - headerBottom) * 0.25);
       let current: string | null = null;
       for (const section of sections) {
-        if (section.element.getBoundingClientRect().top <= headerBottom + 1) {
+        if (section.element.getBoundingClientRect().top <= activationLine) {
           current = section.id;
         }
       }

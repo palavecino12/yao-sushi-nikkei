@@ -26,11 +26,15 @@ export function PromosMenuButton({ className, children }: PromosMenuButtonProps)
       >
         {children}
       </button>
-      {isOpen && (
-        <Sheet title="Promos diarias" onClose={() => setIsOpen(false)}>
-          <PromoList day={day} />
-        </Sheet>
-      )}
+      <Sheet
+        title="Promos diarias"
+        onClose={() => setIsOpen(false)}
+        withHeaderWave
+        animation="order"
+        open={isOpen}
+      >
+        <PromoList day={day} />
+      </Sheet>
     </>
   );
 }

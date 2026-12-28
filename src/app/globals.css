@@ -525,7 +525,7 @@ html:has(.sucursales-snap) body {
 /* Animaciones: solo si la persona no pidió reducir el movimiento. */
 @media (prefers-reduced-motion: no-preference) {
   /* Las cartitas emergentes (promos y reservas) entran desde abajo. */
-  .sheet[open] {
+  .sheet[open]:not([data-motion="order"]) {
     animation: sheet-in 0.25s ease-out;
   }
 
